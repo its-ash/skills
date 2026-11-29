@@ -49,6 +49,7 @@ applyTo: "*"
   documentation:docs drift,docs-as-code,AGENTS.md,llms.txt,onboarding guide,CodeTour,CONTEXT.md,growth log→codebase-onboarding,code-tour,context-and-decisions,docs-as-code,growth-log;
   dotnet:C# 14/15,F# 10,.NET 10/11,ASP.NET Core,EF Core,HybridCache,xUnit/MTP,WPF/WinUI 3→csharp-testing,fsharp-testing,windows-desktop-e2e;
   flutter:Flutter 3.50+,Dart 3.14+,pubspec.yaml,Riverpod,Bloc,Impeller,Wasm,Build Hooks→dart-flutter-patterns,flutter-code-review;
+  forex-crm-tester:forex CRM,MT4/MT5,Client Cabinet,IB/Sub-IB rebates,PAMM/MAM HWM,Copy Trading,DEAL_TYPE_CREDIT,RTS,NBP,Maker-Checker,VoIP masking,brokerage QA→trader-funding-margin,ib-subib-commissions,copy-pamm-mam,rbac-sales-admin-security,mt4-mt5-reconciliation;
   frontend-development:React 19.3,Next.js 16,MUI v9,TanStack,Vue 3.6,Nuxt 4,Angular 22,Vite 8,Astro 7,PWA,Expo 58→nextjs,react-patterns,react-performance,mui,vue,nuxt,angular,vite,astro,d3-visualization,progressive-web-app,react-native;
   fullstack-development:new web app,stack choice,scaffolding,monorepo,Turborepo,BetterAuth,Prisma 7,Drizzle,deploy;
   git-workflow:git 2.50+,branch,switch,worktree,commit message,rebase,release,gh issue/PR,Jira,Linear,open-source→github-ops,conventional-commit-review,issue-review,jira-integration,opensource-pipeline,project-flow-ops;

@@ -1,0 +1,24 @@
+@REF:mt4-mt5-reconciliation
+§REL{../SKILL.md:parent+workflow;trader-funding-margin.md:balance_credit;ib-subib-commissions.md:volume_cutoff;copy-pamm-mam.md:Hedging_Netting}
+§WHEN{MT4,MT5,Manager_API,Web_API,Order_Deal_Position,ENUM_DEAL_TYPE,partial_fills,composite_key,UNKNOWN_withdrawal,hybrid_sync,DST_rollover,retcodes}
+§R{
+  source_of_truth:MT4/MT5_trade_server≡single_source_of_truth;sync=hybrid(Manager_API_push+scheduled_polling_sweep);
+  mt4_vs_mt5:{MT4:hedging_only,combined_history,2_bal_ops(Balance,Credit);MT5:3_tier(Order→Deal→Position),group∈{Hedging,Netting},8_Manager_bal_ops,18_MQL5_ENUM_DEAL_TYPE};
+  composite_key:never_invent_logins(let_MT_assign)∧key_always=(server_id,login)∧dedup_unique=(server_id,deal_ticket);
+  unknown_state:Manager_API_timeout_no_ticket⇒record_UNKNOWN(¬FAILED)∧halt_auto_retry∧reconcile_by(external_ref/deal_ID);
+  server_time:dynamic_broker_GMT_offset(GMT+2_winter/GMT+3_US_DST)¬hardcoded_UTC
+}
+§PAT:SCENARIOS{
+  MT-01(@P0,Order_vs_Deal_Partial_Fills):1_MT5_5.00_lot_market_order_fills_as_3_deals(2.00,1.00,2.00_lots@3_prices)⇒CRM_ledger+IB_volume_ingest_all_3_unique_deal_tickets∧compute_VWAP_open_price(0_dropped,0_double_counted);
+  MT-02(@P0,Multi_Server_Composite_Key):MT5-Live-01∧MT5-Live-02_both_assign_login_100045_to_diff_clients⇒CRM_keys_on(server_id,login);deposit_to(MT5-Live-01,100045)¬collides_or_displays_on(MT5-Live-02,100045);
+  MT-03(@P0,ENUM_DEAL_TYPE_Isolation):account_receives(BALANCE,CREDIT,BONUS,CHARGE,CORRECTION,COMMISSION_AGENT_DAILY,BUY_CANCELED)⇒exact_ledger_bucket_mapping;CREDIT¬inflates_withdrawable_cash;BUY_CANCELED_zeroes_trade_P&L+reconciles_separate_balance_adj;
+  MT-04(@P0,Dropped_Socket_UNKNOWN_Balance_Op):network_drops_mid_Manager_API_withdrawal_call(timeout,no_ticket)⇒status=UNKNOWN(¬FAILED),0_blind_auto_retry,reconciliation_sweep_checks_MT5_by_ext_ref/deal_ID(prevents_double_payout);
+  MT-05(@P0,Hybrid_Sync_Reconnect_Dedup):Manager_API_socket_drops_silently_then_reconnects_overlapping_polling_sweep⇒heartbeat_detects_dead_socket→backoff_reconnect→catchup_reconcile_pre_live_events;DB_unique(server_id,deal_ticket)⇒single_writer_dedup;
+  MT-06(@P1,Server_TZ_DST_Clock_Drift):MT5_shifts_GMT+2→GMT+3_on_US_DST_while_EU_lags_1-2w∨SQL_Export_Server_drifts_from_Main⇒dynamic_GMT_offset_conversion;daily_IB_cutoff,23:59:59_PAMM_statements,triple_swap_rollover_reconcile_without_1h_shift;NTP_drift_alert_flags_desync;
+  MT-07(@P1,MT5_Return_Codes_Account_Rights):hits_10019(NO_MONEY),10014(INVALID_VOLUME),10016(INVALID_STOPS),10026(AUTOTRADING_DISABLED),read_only,archived⇒safe_accurate_CRM_err(no_stuck_pending_funds);Manager_API_toggles(EA_access,read_only,archive/restore)_sync_immediately_to_MT5
+}
+§CHK{
+  assert_deal_tickets_never_order_IDs;
+  assert_composite_key(server_id,login)_in_every_multi_server_query;
+  state_explicit_MT5_group_mode(Hedging|Netting)_and_server_TZ_offset_in_every_test_plan
+}

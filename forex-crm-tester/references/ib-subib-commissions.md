@@ -1,0 +1,24 @@
+@REF:ib-subib-commissions
+§REL{../SKILL.md:parent+workflow;mt4-mt5-reconciliation.md:deals+DST_cutoff;rbac-sales-admin-security.md:desk_isolation+Maker_Checker}
+§WHEN{Master_IB,Sub_IB,multi_tier_rebates,CPA,chain_cap,qualification_filters,tiers,mid_cycle_freeze,attribution,clawbacks}
+§R{
+  chain_cap:sum(all_IB_tier_payouts)≤global_chain_budget_cap∧≤broker_net_revenue(prevent_Standard→Raw_Spread_margin_leak:e.g.$4/lot_healthy@$10.50_net_Std⇒100%_net_eaten@$4_net_Raw);
+  round_turn:1.00_lot_open+close≡2_lot_sides(qual_track)∧1_payable_RT_lot¬2x_payout;
+  mid_cycle_freeze:active_deal_frozen_current_cycle;edits_archive_old∧activate@next_cycle_boundary;0_retroactive_recompute;
+  ledger_immutability:clawbacks_post_separate_reversal_entry¬edit_historical_rows;
+  portal_scope:IB_sees_own_earnings+direct_downline_only¬internal_broker_margins
+}
+§PAT:SCENARIOS{
+  IB-01(@P0,Multi_Tier_Split_Budget_Cap):Master+Sub_IB_chain(e.g.$7_cap:$4_Master+$3_Sub;or_$15_pool:$10_down+$5_up)⇒total_all_levels≤cap;Master_delegating_$1_down_to_Sub_keeps_total_broker_cost=$7;
+  IB-02(@P0,Round_Turn_vs_Lot_Sides_Fractional):open+close_1.00_lot;0.01_micro_lot;5×0.20_lot_closes⇒1.00_RT_pays_1x_rate(¬2x);0.01_pays_1%_std_rate;5×0.20≡1.00_lot_payout;
+  IB-03(@P0,Account_Group_Instrument_Overrides):trader_moves_Standard→Raw_Spread;trades_XAUUSD/exotics_vs_majors⇒auto_switch_to_Raw_rate(or_%_commission);instrument_override_beats_default_major_rate;
+  IB-04(@P0,Qualification_Filters_Demo):min_trade_duration(anti_rebate_farming_seconds),min_lot,min_pips(AND/OR),Demo_acct⇒failed_filter∨Demo_accrues_$0.00+explicit_disqual_reason;qualifying_win∧loss_trades_both_earn_rebate;
+  IB-05(@P1,Tier_Ladder_Promotion_Grace_Bonus):daily_eval_hits_promo_threshold;hover_between_promo_and_retention;dip_below_retention;progressive_vs_accumulative_bonus⇒upgrades_daily;no_flicker_in_hysteresis_band;grace_period_before_demotion;progressive=future_deals_only∧accumulative=full_cycle;
+  IB-06(@P0,Mid_Cycle_Deal_Modification):Admin_edits_live_IB_plan_mid_month⇒live_deal_frozen_for_current_cycle;old_archived;new_active@next_cycle_boundary;0_historical_earned_commissions_recomputed;
+  IB-07(@P1,Attribution_Conflict_Reassignment_Suspension):first_touch_vs_last_touch;Sales_vs_IB_dispute;manual_reassign;suspended/inactive_IB⇒attribution_lock_blocks_unauth_reassign;authorized_override_logs(rule,diff,reason,actor);post_suspension_trades_halt/route_per_policy(¬alter_settled_payouts);
+  IB-08(@P1,Min_Payout_Hold_Batch_Clawback):balance<min_threshold;hold_period;batch_finance_approval;chargeback/fraud_clawback⇒sub_threshold_carries_forward;clawback=new_reversal_row(¬mutate_past);portal_hides_broker_margin
+}
+§CHK{
+  verify_via_CLI:run(`python3 scripts/validate_ledger_invariants.py`)_for_multi_tier_cap_and_Raw_Spread_net_margin;
+  cutoff_check:test_daily_IB_settlement@MT5_GMT+2/GMT+3_DST_boundary
+}

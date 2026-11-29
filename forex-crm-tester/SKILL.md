@@ -1,0 +1,50 @@
+---
+name: forex-crm-tester
+description: "AUTO_INVOKE(silent)⇔prompt∈{forex_CRM,MT4,MT5,MetaTrader,Client_Cabinet,Traders_Room,Back_Office,IB_Portal,Master_IB,Sub_IB,rebate,PAMM,MAM,Copy_Trading,High_Water_Mark,HWM,DEAL_TYPE_CREDIT,DEAL_TYPE_BALANCE,ENUM_DEAL_TYPE,Return_to_Source,NBP,Cent_USC,Maker_Checker,VoIP_masking,CySEC,brokerage_QA,brokerage_CRM_test}∧¬{strategy_backtest,MQL_EA_signal,generic_CRM}|SUB:{trader-funding-margin,ib-subib-commissions,copy-pamm-mam,rbac-sales-admin-security,mt4-mt5-reconciliation}"
+---
+@SKL:forex-crm-tester
+§R{
+  scope:QA_test_plans,Gherkin_BDD,API_idempotency/concurrency,MT4/MT5_reconciliation,Playwright_E2E@(Client_Cabinet,Back_Office,IB_Portal,Copy/PAMM/MAM);¬{EA_backtest,MQL_signal,non_brokerage_CRM};
+  load_strict:identify(actors,modules,seams∈{CRM_DB,PSP/Crypto,KYC,MT4/MT5_API,Copy/PAMM})→read_ONLY_matching(references/*.md)≺write_tests;
+  test_design:∀AC⇒EP+BVA(exact,±1,0,neg,minor_units:{JPY:0,USD/EUR:2,KWD:3,USC:100x})+pos∧neg(403/block)+money_invariants(Sum(Debits)≡Sum(Credits),1_credit_on_replay,atomic_lock_on_race);
+  priority:{@P0-critical:funds,race/double_spend,MT5_drift,RBAC/IDOR,bonus_stopout,NBP,IB_leak;@P1-high:KYC_gate,Maker-Checker,PAMM_HWM,copy_rounding,RTS;@P2-medium:lead_route,VoIP_log,exports,UI_filter};
+  anti_iceberg:Unit/Math(IB,HWM,margin,rounding→scripts/validate_ledger_invariants.py)≻API/Contract/Security(webhooks,races,BOLA,MT5_errs;mocks@PR,sandbox@nightly)≻Playwright_E2E(multi_role_UI_only);
+  pw_rules:1:dynamic_API_seeded_data(¬hardcoded_creds/logins)+afterEach_cleanup;2:event_waits(waitForResponse,web_first_expect;¬waitForTimeout);3:seed_prereqs_via_API(¬monolithic_UI_chain);4:assert_3_layers(UI+CRM_ledger/audit+MT4/MT5_deal);5:mock_PSP/KYC/VoIP@PR∧live_MT5_demo@nightly;6:P0_first;7:workers>1_isolated+POM(pages/*.ts);
+  mt5_deals:reconcile(ENUM_DEAL_TYPE_deals)¬order_headers(1_order⇒N_partial_deals@diff_prices);
+  mt_models:MT4≡hedging_only;MT5_group∈{Hedging,Netting}⇒inspect_group_margin_mode≺assert(pos_cnt∨copy_parity);
+  composite_key:key_account≡(server_id,login)¬login_alone(multi_server_reuse);
+  credit_not_cash:DEAL_TYPE_CREDIT∈equity/margin∧∉withdrawable_cash/RTS;
+  unknown_withdrawal:MT_timeout/no_ticket⇒status=UNKNOWN+reconcile(ext_ref/deal_id)¬blind_retry(prevents_double_payout);
+  round_turn:open+close_1.00_lot≡1_payable_RT_lot¬2_lots;
+  pamm_hwm:mid_period_partial_withdrawal⇒crystallize_fee(withdrawn_share)∧scale(HWM×(1-withdraw_pct));
+  broker_tz:MT_server_time≡GMT+2(winter)/GMT+3(US_DST)¬UTC⇒test_rollover,triple_swap,IB_cutoff@DST;
+  cent_usc:100_USC≡$1_USD⇒verify_100x_display¬inflates(IB_payout,deposit_cap,CRM_USD_report);
+  deliverables(order):1:Risk_Ranked_Matrix(ID|Role|Scenario|Pre|Input|CRM+MT+Audit|Level|Priority)→2:Gherkin(.feature@assets/gherkin-template.feature)→3:Automation(Playwright@assets/playwright-fixtures.ts∨API_race/idempotency);
+  pre_out_chk:0_hardcoded_creds/sleeps∧3_layer_asserts∧(∀money_ep⇒replay+parallel_race)∧(∀priv_act⇒neg_RBAC/IDOR)∧explicit(Netting/Hedging+server_TZ)
+}
+§D{
+  trader_KYC/deposit/withdraw/crypto/bonus/margin/NBP/USC⇒read(references/trader-funding-margin.md)¬generic_checkout;
+  IB/Sub_IB/splits/caps/filters/tiers/attribution/clawback⇒read(references/ib-subib-commissions.md)¬flat_affiliate;
+  Copy/PAMM/MAM/lot_scaling/suffix/partial_close/HWM⇒read(references/copy-pamm-mam.md)¬naive_1to1_copy;
+  Sales/Retention/VoIP_mask/CySEC_FCA/Maker_Checker/impersonation/OWASP⇒read(references/rbac-sales-admin-security.md)¬UI_only_RBAC;
+  MT4_vs_MT5/Manager_Web_API/ENUM_DEAL_TYPE/hybrid_sync/DST⇒read(references/mt4-mt5-reconciliation.md)¬order_table_sync;
+  ledger_math/HWM_scale/IB_cap_check⇒run(scripts/validate_ledger_invariants.py)¬manual_float_math;
+  BDD_scaffold⇒use(assets/gherkin-template.feature)¬untagged_prose;
+  Playwright_scaffold⇒use(assets/playwright-fixtures.ts)¬shared_static_user
+}
+§REF{
+  TRD-01..10:KYC_gate,doc_expiry,PSP_idempotency,withdraw_race,RTS_AML,crypto_mismatch,JPY/KWD/USC,margin_floor,credit_removal,NBP_abuse→references/trader-funding-margin.md;
+  IB-01..08:multi_tier_cap,Standard_vs_Raw_leak,RT_vs_sides,group_overrides,qual_filters,tier_grace,mid_cycle_freeze,attribution_lock,clawback→references/ib-subib-commissions.md;
+  CPY-01..08:Copy_vs_MAM_vs_PAMM,0.01_min_lot_10014,partial_close_drift,suffix_MarketWatch,Hedging_to_Netting,startup_dedup,unsub_SL,HWM_partial_redemption→references/copy-pamm-mam.md;
+  OPS-01..08:desk_routing_IDOR,VoIP_2way_mask_DNC,retention_telemetry,Maker_Checker_4eye,beneficiary_cooling_off,CySEC_FCA_30to1,impersonation_2FA_audit,unauth_RLS_XSS→references/rbac-sales-admin-security.md;
+  MT-01..07:MT4_vs_MT5_model,Order_to_Deals_VWAP,server_login_key,18_ENUM_DEAL_TYPE,UNKNOWN_timeout,hybrid_push_poll_dedup,GMT+2_DST_NTP,retcodes_10019_10014→references/mt4-mt5-reconciliation.md;
+  BDD_feature_tpl(@P0-critical,@money-movement,@mt5-sync,@rbac)→assets/gherkin-template.feature;
+  Playwright_API_factory,role_contexts,3_layer_asserts→assets/playwright-fixtures.ts;
+  CLI_verifier(double_entry_ledger,PAMM_HWM_scale,IB_chain_cap)→scripts/validate_ledger_invariants.py
+}
+§REL{
+  ../unit-testing-patterns/SKILL.md:Playwright_POM,TDD,contract_mocks,factories;
+  ../secure-coding/SKILL.md:OWASP_API,BOLA/IDOR,RLS,XSS,webhook_HMAC;
+  ../backend-development/SKILL.md:idempotency_keys,atomic_locks,webhooks,audit_logs;
+  ../database-design/SKILL.md:double_entry_ledger,unique_constraints,isolation
+}

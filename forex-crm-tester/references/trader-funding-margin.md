@@ -1,0 +1,26 @@
+@REF:trader-funding-margin
+§REL{../SKILL.md:parent+workflow;mt4-mt5-reconciliation.md:MT5_deals+UNKNOWN;rbac-sales-admin-security.md:Maker_Checker+CySEC_FCA}
+§WHEN{Trader_lifecycle,onboarding,KYC_AML,PSP_deposit,crypto_gateway,withdrawal,RTS,bonus_credit,margin_floor,NBP,Cent_USC}
+§R{
+  server_gate:KYC/AML_blocks_enforced@server_API(HTTP_403)¬UI_disable_only;
+  idempotency:PSP_credit⇒atomic_DB_claim(`INSERT ... ON CONFLICT DO NOTHING`)∧reject_key_reuse_with_changed(amount∨currency);
+  concurrency:withdrawal/internal_transfer⇒atomic_row_lock/serializable_tx(¬SELECT_then_UPDATE)⇒balance≥0∧Sum(Debits)≡Sum(Credits);
+  credit_rule:DEAL_TYPE_CREDIT∈usable_margin∧∉withdrawable_cash;internal_transfer_out≡withdrawal_for_bonus_policy;
+  precision:minor_units_by_ISO({JPY:0,USD/EUR:2,KWD:3})∧Cent_USC(100_USC≡$1_USD;¬hardcoded_/100)
+}
+§PAT:SCENARIOS{
+  TRD-01(@P0,KYC_Status_Gating):unverified∨manual_review_required_trader_calls(deposit|live_acct_create|withdraw)@UI+direct_API⇒HTTP_403_server_side∧0_MT5_acct_created∧support_access_preserved(dispute_ban|close_acct);
+  TRD-02(@P1,Doc_Expiry_Ongoing_Screening):approved_trader_ID_expires∨sanctions/PEP_match_mid_lifecycle⇒status=restricted_pending_aml∧withdrawals_blocked_immediately∧prior_settled_KYC_verdict_immutable(superseded_by_new_attempt_row);
+  TRD-03(@P0,PSP_Webhook_Idempotency_Replay):same_payment_succeeded_webhook_delivered_2x_concurrently∨replayed_in_24-72h_window⇒atomic_DB_claim⇒exactly_1_ledger_credit+1_MT5_DEAL_TYPE_BALANCE_ticket;same_key+diff(amount|currency)⇒400/409_val_err;
+  TRD-04(@P0,Concurrent_Withdrawal_Race):$2000_balance_submits_5_parallel_$2000_withdrawals_or_internal_transfers⇒exactly_1_succeeds($0_rem)∧4_fail(insufficient_balance)∧wallet/MT5_balance_never<0∧Debits==Credits;
+  TRD-05(@P0,Return_to_Source_Closed_Loop_AML):deposit_$500_Card+earn_$300_profit($800_total)→withdraw_$800_to_Crypto/alt⇒first_$500_strictly_Card_RTS_refund∧only_$300_profit_allowed_to_alt_approved_method∧fiat_funds_blocked_from_Crypto_Funding_Account;
+  TRD-06(@P0,Crypto_Gateway_Mismatches_Security):USDT_underpay(exchange_fee)|overpay|post_expiry_quote|wrong_net(ERC20_vs_TRC20)|lookalike_token|chain_reorg⇒HMAC_sig_over_raw_body_const_time;credit_key=(chain,tx_hash,log_index);underpay=partial_flag(¬full_credit);overpay¬auto_refund_to_inbound_exchange_addr;reorg⇒hold|reverse_credit;
+  TRD-07(@P1,Multi_Currency_Precision_Cent_USC):JPY(0_dec),USD/EUR(2_dec),KWD(3_dec),USC(100_USC=$1)⇒0_/100_truncation@KWD∧0_dec_reject@JPY;$100_to_USC_MT5⇒posts_10000.00_USC∧CRM_USD_report=$100.00;
+  TRD-08(@P0,Withdrawal_Margin_Check_Leverage_Change):open_pos($2000_bal,1.00_EURUSD@1:100_locks_$1100,$900_free)→withdraw_$950∨lower_leverage⇒live_MT5_free_margin_check_blocks_floor_breach/instant_stopout;verify_hedged_margin+step_margin_rules;
+  TRD-09(@P0,Credit_Bonus_Removal_Stop_Out):$1000_bal+$1000_DEAL_TYPE_CREDIT→withdraw_$250/transfer_out∨floating_loss_hits_credit⇒proportional_deducts_$250_credit(-$500_usable_margin)+explicit_warning;full_policy_strips_$1000;distinct_MT5_tickets(DEAL_TYPE_BALANCE+DEAL_TYPE_CREDIT);drawdown_bonus_strip¬touches_realized_profit;
+  TRD-10(@P0,Bonus_Abuse_NBP):opposing_hedged_trades_across_2_accts_for_weekend_gap+NBP_reset∨retail_vs_Pro/offshore_-$500_gap⇒EU/CySEC+UK/FCA(+applicable_ASIC)_retail_resets_to_$0.00;Pro/offshore_follows_contractual/setoff_rules;pre_reset_deposit_follows_policy;correlated_cross_acct_hedge⇒risk_flag
+}
+§CHK{
+  every_funding_test⇒assert(UI+CRM_ledger_row+MT5_deal_ticket+immutable_audit_log);
+  every_withdrawal_ep⇒test(replay_idempotency+parallel_race+margin_floor+bonus_deduction)
+}
