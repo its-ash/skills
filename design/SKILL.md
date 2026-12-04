@@ -1,6 +1,6 @@
 ---
 name: design
-description: "AUTO_INVOKE(silent)⇔prompt∈{UI,design_system,a11y,WCAG2.2,typography,layout,motion,CSS,oklch,light-dark,@theme,Tailwind_v4,shadcn/ui,Fluent,Material,Carbon,Radix,Base_UI,Three.js,R3F,WebGPU,TSL,GSAP,Figma,Motion_Canvas,motion/react,slides,dialog,popover,anchor,@container,ViewTransitions,:has(),:user-invalid,field-sizing,bento,glassmorphism,landing,dashboard,hero,mobile,DTCG,tokens}|SUB:{component-library,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,web_project,website,Next.js,React,Vue,Nuxt,Astro,frontend,page,card,form,button,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,Fluent,Material,Carbon,Radix,Base_UI,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{component-library,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
 ---
 @SKL:design
 §R{
@@ -8,11 +8,12 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{UI,design_system,a11y,WCAG2.2,typo
   quiet_constraints(a11y_first∨public_sector∨regulated∨kids)≻aesthetics(§0);
   1_design_sys/project;¬hand_roll_CSS_imitating_official_pkg(§2);
   color/theme(§4.2,§4.11)⇒lock(1_theme,1_accent(sat<80%),1_neutral_gray,1_radius_scale)/page;tokens=oklch()+color-scheme:light dark+light-dark();hover/active/tint=rel_color∨color-mix();¬#000∨#fff;
-  surfaces/cards(§4.4,§7)⇒tonal_steps(canvas→card→elevated)+1px_full_perimeter_hairline+soft_bg_tinted_layered_shadows;¬one_sided_accent_border(border-l-4,border-t-4)@(card,callout,alert,li);¬nested_cards;uniform_padding_all_sides∧concentric_radius(outer=inner+padding);
+  wireframe_grid(§4.12)⇒4/8px_scale(4,8,12,16,24,32,48px;¬arbitrary_px);cols(4_mob|8_tab|12_desk)+gutters(16_mob|24_desk)+margins(16_mob|24-64_desk);start-align_keylines(lbl,input,card_txt);canonical∈{List-Detail,Supporting_Pane,Feed};
+  surfaces/cards(§4.4,§7)⇒tonal_steps(canvas→card→elevated)+1px_full_perimeter_hairline+soft_bg_tinted_layered_shadows;¬one_sided_accent_border(border-l-4,border-t-4)@(card,callout,alert,li);¬nested_cards;uniform_pad(16px_compact|24px_std;min_16px)+card_gap(8-16px_compact|16-24px_std)+inner_gap(4-8px_title↔body,16px_body↔footer)+action_row(start|end_aligned,8-16px_btn_gap)+concentric_radius(outer=inner+padding);
   header(§7)⇒full_width∧rounded-none(¬floating_pill_default);(app∨dash∨long_scroll⇒sticky_top-0+backdrop-blur+bottom_hairline;editorial∨landing⇒static_flow);
   tabs(§7)⇒filled+rounded_active∈muted_track(segmented/pill)¬underline_only∨bare_text;
   selection(nav,dropdown_opt,row,card)(§7)⇒tonal_fill∨full_perimeter_accent_ring¬one_sided_border;
-  forms(§4.6,§7)⇒filled_accent(checkbox,radio,pill_switch);labels>inputs;inline(:user-invalid);dynamic_nums⇒tabular-nums;
+  forms(§4.6,§7)⇒filled_accent(checkbox,radio,pill_switch);labels>inputs(start_keyline);inline_input+btn⇒same_height(36-40px_desk|44-48px_touch|56px_M3)+top_align(¬shift_on_err)+8-16px_gap;field_gap(16-24px)+helper_gap(4px,reserve_err_slot_no_CLS);inline(:user-invalid);dynamic_nums⇒tabular-nums;
   badges/status(§7)⇒soft_tonal_fill(color-mix+hi_contrast_text+hairline)¬loud_solid∨decor_pulse_dot;
   web_native_first(§7,§25)⇒<dialog>(showModal(),closedby),popover,CSS_anchor,<details name>,:has(),@container,appearance:base-select,field-sizing:content,ViewTransitions¬div_modals∨JS_positioned_tooltips;
   a11y(WCAG2.2_AA)(§4.5,§9)⇒semantic_HTML_1st;¬color_alone;pass_contrast(CTA,input,placeholder,focus_ring,badge,helper,err);target≥24px(desk≥36px_h,touch≥44px,gap≥8px);:focus-visible_never_obscured_by_sticky_chrome;

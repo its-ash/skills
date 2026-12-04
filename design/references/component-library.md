@@ -12,7 +12,8 @@
 }
 §PAT:1_LAYOUT{
   app_shell:desk=collapsible_left_sidebar(240-260px_exp,64-72px_col)+sticky_topbar(56-64px,full_w,rounded-none)+scroll_main;mob=slide_drawer∨bottom_tabs(3-5_max);first_focus="Skip to main content";
-  card/bento:anatomy(opt_media/hdr,title+sub,body,opt_footer);pad=uniform(16px_compact|24px_std);¬nested_cards;clickable_card⇒1_semantic_link/btn_overlay(¬interactive_inside_clickable_div);
+  wireframe_grid:4/8px_scale(4,8,12,16,24,32,48px);cols(4_mob|8_tab|12_desk)+gutters(16|24px)+margins(16|24-64px);shared_start_keylines;canonical∈{List-Detail,Supporting_Pane,Feed};
+  card/bento:anatomy(opt_media/hdr,title+sub,body,opt_footer);pad=uniform(16px_compact|24px_std;min_16px);gaps(card↔card:8-16px_compact|16-24px_std;title↔body:4-8px;body↔footer:16px);footer_actions(start|end_aligned,8-16px_btn_gap);¬nested_cards;clickable_card⇒1_semantic_link/btn_overlay(¬interactive_inside_clickable_div);
   accordion:<details name>∨(<button>_in_heading+aria-expanded+aria-controls+180deg_chevron);
   split/div:1px_border-subtle_sparingly;whitespace≻lines
 }
@@ -25,10 +26,10 @@
 }
 §PAT:3_ACTIONS{
   hierarchy:{Primary:solid_accent(max_1/sec|dialog);Secondary:neutral_tonal+1px;Ghost:transp+hover_fill;Destructive:solid_red@confirm_dialog|outline/ghost_near_safe_acts;IconOnly:aria-label+tooltip};
-  sizes:sm=32px|md=36-40px(def)|lg=44-48px(CTA/mob);loading⇒lock_width+inline_spinner+prevent_dbl_submit
+  sizes:sm=32px|md=36-40px(def)|lg=44-48px(CTA/mob);match_adjacent_input_height∧radius;btn_group_gap=8-16px;loading⇒lock_width+inline_spinner+prevent_dbl_submit
 }
 §PAT:4_FORMS{
-  layout:1_col_def(side-by-side_only_tight_pairs:First/Last,City/Postal,Exp/CVC);visible_<label>_above(¬placeholder_as_lbl);mark_(Optional)_when_most_req(¬red_*_clutter);val_on_blur/submit+clear_immed_on_fix;
+  layout:1_col_def(side-by-side_only_tight_pairs:First/Last,City/Postal,Exp/CVC);start_keyline(¬center_forms);field_gap=16-24px;helper_gap=4px(reserve_err_slot_no_CLS);inline_input+btn⇒same_height(36-40px_desk|44-48px_touch|56px_M3)+top_align(¬shift_on_err)+8-16px_gap;visible_<label>_above(¬placeholder_as_lbl);mark_(Optional)_when_most_req(¬red_*_clutter);val_on_blur/submit+clear_immed_on_fix;
   text/search:opt_lead_icon,trail_clear|pw_toggle,helper+char_cnt,aria-describedby,aria-invalid="true",:user-invalid,field-sizing:content;
   select/combo:5-12_opts⇒<select>(base-select)|listbox;12+_or_async⇒searchable_Combobox;MultiSelect⇒removable_chips+Backspace+Clear_all;
   choice:{Checkbox:multi_opt+indeterminate@Select_all;Radio:2-5_excl∈<fieldset>+<legend>;Switch:immed_binary_on/off(¬Save_btn)+role="switch"+aria-checked};

@@ -43,6 +43,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{fullstack,new_project,tech_stack,s
   Next16_standalone_Dockerfile,compose.yaml(PG18/19,Valkey,watch),K8s_hardened,OpenNext_Cloudflare,migrations_job,release_checklist→references/deployment.md;
 }
 §REL{
+  ../design/SKILL.md:UI,layout,spacing,cards,forms,tokens,a11y;
   ../frontend-development/SKILL.md:React19,Next16,TanStack,Vue,Nuxt4,Astro;
   ../frontend-development/references/nextjs.md:Next16_AppRouter,CacheComponents,proxy.ts;
   ../backend-development/SKILL.md:API_design,Hono,Fastify,FastAPI,RFC9457,resilience;
