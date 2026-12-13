@@ -57,4 +57,6 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{React,Next.js,Next16,TSX,.tsx,.vue
   ../web-quality-audit/references/web-performance.md:measure∧fix_CoreWebVitals;
   ../i18n-localization/SKILL.md:translations,locale_formatting,RTL;
   ../swift-ios/SKILL.md:native_iOS∧SwiftUI;
+  ../nuxt-pwa/SKILL.md:Nuxt4_native_PWA_offline_mobile_stores;
+  ../web-workers/SKILL.md:OMT_Web_Workers_SAB_OPFS_OffscreenCanvas_WASM;
 }

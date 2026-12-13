@@ -61,6 +61,7 @@ applyTo: "*"
   machine-learning:ML pipeline,PyTorch 2.15+,FSDP2,safetensors,model eval,drift,recsys,Polars/DuckDB/Iceberg ETL→pytorch-patterns,ml-adoption-playbook,recsys-pipeline-architect,data-throughput-accelerator;
   networking:homelab,VLAN,Pi-hole v6,WireGuard,Tailscale,Cisco,Netmiko,BGP,RPKI→homelab-network-readiness,homelab-vlan-segmentation,homelab-pihole-dns,homelab-wireguard-vpn,cisco-ios-patterns,netmiko-ssh-automation,network-bgp-diagnostics,network-config-validation,network-interface-health;
   node:Node.js 26/24 LTS,native TS,node:test,node:sqlite,package.json,.nvmrc,tsconfig,.env,Makefile,PM2,Bun 1.4→bun;
+  nuxt-pwa:Nuxt 4 PWA,@vite-pwa/nuxt,native-feel PWA,iOS Home Screen,safe-area,WCO,visualViewport,haptics,UDrawer,Konsta UI,ViewTransition Types,KeepAlive,Pinia Colada,IDB outbox,Declarative Web Push,Passkeys,TWA,PWABuilder,Capacitor 8→shell-and-vite-pwa,mobile-ergonomics-ui,motion-and-framerate,offline-data-sync,os-capabilities-and-stores;
   perl:Perl 5.40+,.pl/.pm,Corinna,CPAN,Mojolicious,DBI,Test2→perl-security,perl-testing;
   product-strategy:product brief,go/no-go,OST,ICE/RICE,PRD,AI pricing,TAM/SAM/SOM,competitors,brand discovery→product-capability,market-research,competitive-platform-analysis,benchmark-methodology,competitive-report-structure,brand-discovery;
   python:Python 3.12+/3.14/3.15,.py,pyproject.toml,uv,ruff,ty,pyrefly,mypy,pytest 9,Polars,asyncio→python-patterns,python-testing,windows-installer;
@@ -79,6 +80,7 @@ applyTo: "*"
   video-production:video edit,FFmpeg 8/9,AV1,whisper,Remotion,Manim,fal.ai,demo video→remotion,manim-video,fal-ai-media,ui-demo,videodb,blender-motion-state-inspection,visual-taste;
   web-quality-audit:site audit,Lighthouse 13,CWV/INP,a11y/WCAG 2.2,security headers,k6,benchmark,prod audit→web-performance,performance,web-accessibility,benchmark,latency-critical-systems,production-audit,canary-watch;
   web-scraping-apis:scrape,crawl,Firecrawl v2,Tavily,CF Browser Rendering,Jina,Crawl4AI,Xquik,Bright Data→bright-data,data-scraper-agent;
+  web-workers:Web Worker,OMT,SharedWorker,OffscreenCanvas,SharedArrayBuffer,Atomics,Transferable,Comlink,scheduler.yield,MessageChannel,OPFS,SQLite-WASM,wasm32 SIMD,WebGPU fallback,COOP/COEP,iOS Jetsam,worker pool,Partytown,Blob trampoline→omt-and-transport,storage-wasm-gpu,cross-browser-compat,mobile-memory-and-pools,production-bundling-profiling;
   web3-security:Solidity,DeFi/AMM audit,OpenZeppelin v5,EIP-7702,Uniswap v4,ERC-20 decimals,Keccak-256,agent wallet,x402→defi-amm-security,evm-token-decimals,nodejs-keccak256,llm-trading-agent-security,agent-payment-x402,prediction-market-oracle-research,prediction-market-risk-review
 }
 §SKL_AUTH{
