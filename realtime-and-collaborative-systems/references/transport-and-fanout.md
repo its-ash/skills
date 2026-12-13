@@ -1,0 +1,37 @@
+@REF:transport-and-fanout
+§REL{../SKILL.md:parent;./sync-engines-and-crdts.md:sync_engines_CRDTs_presence}
+§WHEN{WebSocket,SSE,Server_Sent_Events,WebTransport,WebRTC,DataChannel,fanout,Redis_PubSub,NATS,Centrifugo,Cloudflare_Durable_Objects,backpressure,reconnect_jitter,resync_cursor}
+§PAT:TRANSPORT_MATRIX{
+  sse:HTTP/1.1_or_HTTP/2_unidirectional_server→client_text_stream(`text/event-stream`);built-in`Last-Event-ID`resume,traverses_corporate_proxies/CDNs,no_6-conn_browser_limit_over_HTTP/2;use_for_AI_token_streaming,notifications,live_feeds,ElectricSQL_Shapes;
+  websocket:full-duplex_binary/text_framing_over_single_TCP_connection;universal_browser_support;use_for_chat,CRDT_sync,presence,low-latency_RPC;caveat:TCP_head-of-line_blocking_under_packet_loss;
+  webtransport:HTTP/3_QUIC-based_bidirectional_API_supporting_both_independent_reliable_streams_(no_HOL_blocking)_and_unreliable_datagrams(ideal_for_60Hz_cursors/games);always_keep_WebSocket_fallback_where_UDP/443_is_blocked_by_enterprise_firewalls;
+  webrtc_datachannel:SCTP_over_DTLS/ICE_supporting_ordered/unordered_and_reliable/unreliable_P2P_or_SFU_channels;use_for_media-coupled_collaboration,screen-share_annotations,or_sub-50ms_P2P_sync(requires_TURN_fallback_for_symmetric_NATs)
+}
+§PAT:FANOUT_ARCHITECTURES{
+  cloudflare_do:Cloudflare_Durable_Objects=single-threaded_strongly-consistent_actor_per_room/document_at_the_edge;use_WebSocket_Hibernation_API(zero_CPU_billing_while_connections_are_idle,holds_thousands_of_sockets/DO)+SQLite_storage_for_room_snapshots;
+  centrifugo:Go-based_real-time_messaging_server_handling_100k-1M+_WS/SSE/WebTransport_connections_with_built-in_channel_history_recovery(epoch+offset),presence,JWT_auth,and_Redis/NATS_engines;app_backend_stays_stateless_and_publishes_via_HTTP/gRPC;
+  nats_jetstream:ultra-low-latency_subject-based_Pub/Sub+persistent_JetStream_streams_for_replayable_cursors,leaf_nodes_at_edge,and_direct_WebSocket_client_support;
+  redis_pubsub_vs_streams:Redis_Pub/Sub_is_fire-and-forget(drops_messages_during_reconnect/network_blip)⇒use_ONLY_for_ephemeral_presence_or_cache_invalidation;use_Redis_Streams(`XADD`/`XREAD`with_ID_cursor)_or_NATS_JetStream_when_clients_need_gap-free_recovery
+}
+§PAT:RECONNECTION_AND_RESYNC{
+  jitter_backoff:`delay = Math.random() * Math.min(MAX_MS, BASE_MS * 2 ** attempt)`(Full_Jitter,e.g.BASE=500ms,MAX=30s);reset`attempt=0`only_after_connection_stays_healthy_for_≥5-10s(not_immediately_on_open);
+  resync_protocol:every_event_carries_monotonic`(epoch,seq)`or_CRDT_state_vector;on_reconnect_client_sends`resume(epoch,last_seq)`→server_replays_buffered_deltas_if_within_history_window→else_returns`RESYNC_REQUIRED`→client_fetches_compressed_full_snapshot_and_re-subscribes;
+  visibility_wakeup:listen_to`online`and`visibilitychange`(mobile_OS_suspends_background_sockets)→send_immediate_ping_and_trigger_delta_resync_on_foreground_resume
+}
+§PAT:BACKPRESSURE_AND_SECURITY{
+  slow_consumer:bound_every_client_outbound_buffer(e.g.64-256KB_or_N_messages);when_high-water_mark_hit:1:coalesce/drop_older_ephemeral_presence_frames→2:if_still_full,close_socket_with_custom_code(`4001_SLOW_CONSUMER`)_so_client_reconnects_and_fetches_snapshot;
+  heartbeats:server_sends_ping_every_20-30s,disconnects_if_no_pong_within_10s;client_monitors_inbound_heartbeat_timer_to_detect_zombie_mobile_connections;
+  auth_hardening:NEVER_pass_long-lived_JWTs_in`?token=`URL_query_params(leaks_in_access_logs/proxies)⇒use_HttpOnly_SameSite_cookie_or_short-lived_single-use_exchange_ticket(10s_TTL);validate`Origin`_header_on_WS_upgrade(prevents_CSWSH);enforce_max_frame_bytes_and_token-bucket_rate_limits_per_socket
+}
+§EDGE{
+  gateway_drain:during_rolling_deploys,never_drop_all_sockets_simultaneously⇒stagger_disconnects_over_30-60s_with`Close(1012_Service_Restart)`so_clients_reconnect_smoothly_with_jitter;
+  http1_sse_cap:HTTP/1.1_limits_6_connections/domain_across_tabs⇒ensure_HTTP/2_or_HTTP/3_on_SSE_endpoints_or_multiplex_through_a_SharedWorker;
+  sticky_session_trap:avoid_in-memory_room_state_on_autoscale_web_pods_without_a_coordinator(Durable_Objects/Centrifugo/NATS)_because_pod_churn_splits_rooms
+}
+§CHK{
+  [ ]Transport_matches_workload(SSE_unidirectional,WS/WebTransport_bidirectional)
+  [ ]Client_reconnect_uses_exponential_backoff_with_full_jitter
+  [ ]Reconnect_resumes_from_monotonic_cursor_with_snapshot_fallback
+  [ ]Bounded_per-client_send_buffers_prevent_slow-consumer_gateway_OOM
+  [ ]WS_upgrade_validates_Origin,uses_short-lived_auth_ticket/cookie,and_rate-limits_frames
+}

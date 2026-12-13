@@ -36,7 +36,7 @@
   POM(`e2e/pages/login-page.ts`):class_holds`Page`+`Locator`s(`getByLabel`,`getByRole('button',{name:'Sign in'})`,`getByRole('alert')`),`goto()`,`login(email,pw)`,`expectError(msg)`(`await expect(this.alert).toContainText(msg)`);
   fixtures(`e2e/fixtures.ts`):`ApiClient(baseURL,token?)`{`createResource(data)`:`POST /api/resources`+`Bearer`+throw_if_`!res.ok`;`deleteResource(id)`:`DELETE /api/resources/${id}`};`export const test=base.extend<Fixtures>({loginPage,dashboardPage,api})`+`export {expect}`;
   aria_snapshot:`await expect(page.getByRole('navigation')).toMatchAriaSnapshot(\`- navigation:\n  - link "Dashboard"\n  - link "Settings"\`)`(semantic_a11y_tree;update:`--update-snapshots`);
-  visual(`e2e/visual.spec.ts`):`await page.goto('/dashboard');await expect(page.getByRole('heading',{name:'Dashboard'})).toBeVisible();await expect(page).toHaveScreenshot('dashboard.png',{maxDiffPixelRatio:0.01});`;
+  visual(`e2e/visual.spec.ts`):deterministic_visual_regression⇒run_in_pinned_Docker(`mcr.microsoft.com/playwright:v1.65.0-noble`)_for_identical_OS_font_rasterization_across_dev_and_CI(¬mix_macOS_local_baselines_w/_Linux_CI);await_`document.fonts.ready`+`animations:'disabled'`+dynamic_masking(`mask:[page.getByTestId('timestamp'),page.locator('.avatar-live')]`)+`page.clock.install()`+`await expect(page).toHaveScreenshot('dashboard.png',{maxDiffPixelRatio:0.01,animations:'disabled',mask:[...]})`;hosted_PR_diff_review⇒Argos_CI(`@argos-ci/playwright`)⊕Chromatic(Storybook+Playwright_E2E_snapshots)for_visual_approval_gates;
   clock:`await page.clock.install({time:new Date('2026-01-01T08:00:00Z')});await page.goto('/session');await page.clock.fastForward('1h');await expect(page.getByText('Expired')).toBeVisible();await page.clock.resume();`;
   a11y(`@axe-core/playwright`):`const res=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag22aa']).analyze();expect(res.violations).toEqual([]);`;
   screenshots:`page.screenshot({path:'artifacts/full-page.png',fullPage:true})` | `page.getByTestId('chart').screenshot({path:'artifacts/chart.png'})`;
@@ -44,7 +44,8 @@
 }
 §AI{
   MCP:`@playwright/mcp`⇒LLM_browser_control_via_accessibility_tree_snapshots(fast,deterministic¬pixel_guessing);
-  Test_Agents:built-in_chain[1:Planner(spec→test_plan),2:Generator(intent→semantic_TS_tests),3:Healer(broken_locator/state→patch)]
+  Test_Agents:built-in_chain[1:Planner(spec→test_plan),2:Generator(intent→semantic_TS_tests),3:Healer(broken_locator/state→patch)];
+  self_healing_guardrails(Stagehand/MCP_Healer):NEVER_allow_silent_runtime_selector_self_healing_to_turn_a_failing_CI_gate_green(hides_real_DOM/a11y/role_regressions_like_broken_`<button>`→`<div>`);healer_MUST_only_propose_static_PR_diffs_for_human_review_with_diff_justification;keep_prod_CI_strict_and_deterministic(zero_LLM_calls_in_PR_pass/fail_assertions)
 }
 §ANTI{
   race:`page.click(sel)`∨`page.waitForSelector(sel)`⇒`locator`+web-first_`expect(loc).toBeVisible()`(auto-wait);

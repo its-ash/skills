@@ -1,6 +1,6 @@
 ---
 name: e2e-runner
-description: "AUTO_INVOKE⇔E2E|agent-browser|Playwright|test_journey|flaky_test|data-testid|POM|playwright.spec|E2E_artifacts"
+description: "AUTO_INVOKE⇔E2E|agent-browser|Playwright|browser_qa|click_path_audit|ai_regression_testing|test_journey|flaky_test|data-testid|POM|playwright.spec|E2E_artifacts"
 ---
 
 @AGENT:e2e-runner
@@ -38,5 +38,10 @@ test('flaky: market search', async ({ page }) => { test.fixme(true, 'Flaky - Iss
 causes:race⇒auto_wait_locators;net⇒waitForResponse;anim⇒networkidle
 }
 §KPI{critical:100%;pass>95%;flaky<5%;dur<10m;artifacts_uploaded}
-§REL{unit-testing-patterns/references/playwright.md:POM,cfg_tpl,CI/CD,artifacts}
+§LANES{
+  browser_qa:interactive_exploratory_QA(console_errs,network_4xx/5xx,broken_layouts,auth_flows,responsive_viewports)→bug_repro+screenshots;
+  click_path_audit:verify_every_interactive_trigger(buttons,links,forms,modals,routes)_wires_to_real_state_or_API¬dead_handlers;
+  ai_reg:golden_eval_flows+deterministic_assertions+LLM_output_guardrails+latency/cost_regression_checks
+}
+§REL{unit-testing-patterns/references/playwright.md:POM,cfg_tpl,CI/CD,artifacts;unit-testing-patterns/references/browser-qa.md:exploratory_QA;unit-testing-patterns/references/ai-regression-testing.md:AI_reg;code-review/references/click-path-audit.md:click_path}
 §OUT{journeys+pass/fail;pass_rate+flaky_rate;quarantined+reason+issue;artifact_paths(screenshots,videos,traces,HTML);failures+cause+next_action}

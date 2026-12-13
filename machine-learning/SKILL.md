@@ -48,6 +48,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{ML,MLE,production_ML,data_contract
   first_ML_in_repo:framing,heuristic_chk,data_ready,decoupled_inf_API,flag,baseline_ladder,skops,ONNX→references/ml-adoption-playbook.md;
   recsys,ranking,feed,notif_triage,RAG_reranker(Source,Hydrator,Filter,Scorer,Selector,SideEffect)→references/recsys-pipeline-architect.md;
   slow_ingest,backfill,export,ETL,warehouse_load,Iceberg,Polars,DuckDB,Ray_Data,WebDataset,prove_by(row_cnt,ts_cnt)→references/data-throughput-accelerator.md;
+  EDA,hypothesis_test,AB_test,causal_inference,forecasting,SHAP,Fairlearn,AIF360,quant_report→references/data-science-and-eda.md;
 }
 §REL{
   ../python/SKILL.md:layout,uv,ruff,ty,mypy;

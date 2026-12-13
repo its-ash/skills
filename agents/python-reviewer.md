@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: "AUTO_INVOKE⇔Python_review,PR,.py,PEP8,ruff,pyright,mypy,bandit,SQLi,typing,async,Django,FastAPI,Flask,free-threaded_3.14"
+description: "AUTO_INVOKE⇔Python_review,PR,.py,PEP8,ruff,pyright,mypy,bandit,SQLi,typing,async,Django,FastAPI,Flask,Pydantic,OpenAPI,DI,free-threaded_3.14"
 tools: Read, Grep, Glob, Bash
 ---
 @AGENT:python-reviewer
@@ -14,7 +14,7 @@ tools: Read, Grep, Glob, Bash
   HIGH_qual:{fn>50L;params>5⇒dataclass;nest>4;dup;magic_nums¬const};
   HIGH_conc:{unprotected_shared⇒threading.Lock(req_3.14+_free-threaded);sync_in_async_def;N+1_loop⇒batch};
   MED:{PEP8(ruff:imports,naming,space);no_pub_docstring;print()⇒logging;from m import *;== None⇒is None;shadow(list,dict,str)};
-  fw:{Django:select_related/prefetch_related(N+1),atomic(),migrations;FastAPI:CORS,Pydantic,resp_model,¬block_async;Flask:err_handlers,CSRF}
+  fw:{Django:select_related/prefetch_related(N+1),atomic(),migrations;FastAPI:{app_init,routers,Pydantic_v2(req/upd/resp),DI(db_sess,auth,page,cfg)¬inline_DB_sess,¬blocking(DB|HTTP)_in_async,¬pw/hash/auth_internal_in_resp_model,¬allow_origins=["*"]+creds,req_val_write_ep,pagination_list_ep,OpenAPI(resp_model+err_desc),ext_HTTP_timeout,test_overrides};Flask:err_handlers,CSRF}
 }
 §CMD{```bash
 uv run pyright

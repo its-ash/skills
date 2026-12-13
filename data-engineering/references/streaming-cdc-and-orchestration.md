@@ -1,0 +1,39 @@
+@REF:streaming-cdc-and-orchestration
+§REL{../SKILL.md:parent;./lakehouse-and-dbt.md:Iceberg_v3_dbt_contracts}
+§WHEN{Debezium,CDC,Kafka,Redpanda,Apache_Flink,watermark,late_data,RocksDB,ForSt,exactly_once,Dagster,Airflow_3,asset_orchestration,freshness_SLA,backfill}
+§PAT:CDC_INGESTION{
+  debezium:log-based_CDC(Postgres_pgoutput_logical_replication,MySQL_binlog)¬polling`updated_at`(misses_hard_deletes,loads_OLTP);
+  wal_safety:monitor_Postgres_replication_slot_lag+set`max_slot_wal_keep_size`+configure_Debezium_heartbeat_table(`heartbeat.interval.ms`)_to_advance_LSN_on_low-traffic_DBs_and_prevent_disk_exhaustion;
+  outbox_vs_table_cdc:prefer_transactional_outbox_for_domain_events_across_bounded_contexts;use_table_CDC_for_analytics/lakehouse_replication;
+  broker:Kafka(KRaft_mode,no_ZooKeeper)_or_Redpanda(C++_thread-per-core,Kafka-API_compatible,tiered_storage);key_messages_by_entity_PK_for_per-key_ordering;enforce_Schema_Registry(Avro/Protobuf,BACKWARD_compatibility)
+}
+§PAT:FLINK_STREAMING{
+  event_time:ALWAYS_process_on_event_time(embedded_source_timestamp)¬processing_time;assign`WatermarkStrategy.forBoundedOutOfOrderness(Duration)`+`withIdleness(...)`_so_idle_partitions_do_not_stall_global_watermarks;
+  late_data:route_events_arriving_after_watermark+`allowedLateness`_to_a_Side_Output→write_to_late-arrivals_reconciliation_table/DLQ(never_silently_drop_revenue_events);
+  state_backend:use_RocksDB_or_Flink_2.x_ForSt(disaggregated_remote_state)_with_incremental_checkpoints_to_object_storage;configure`StateTtlConfig`_on_all_keyed_state_to_prevent_unbounded_state_growth;
+  exactly_once:end-to-end_exactly-once=replayable_source(Kafka_offsets)+Flink_Chandy-Lamport_checkpointing+transactional_2PC_or_idempotent_sink(Iceberg_Flink_Sink_committing_on_checkpoint_completion);
+  backpressure:monitor`busyTimeMsPerSecond`/`backPressuredTimeMsPerSecond`;fix_hot-key_skew_via_local-global_pre-aggregation_or_salted_keys
+}
+§PAT:ASSET_ORCHESTRATION{
+  paradigm:declare_data_assets(tables,files,ML_features)_and_their_upstream_dependencies¬imperative_task_DAGs;compute_lineage,impact_analysis,and_re-materialization_from_the_asset_graph;
+  dagster:Python-native`@asset`+`PartitionsDefinition`(daily/hourly/multi-dim)+`AssetCheck`+declarative_Automation/Freshness_Policies+native_dbt/Iceberg_integrations;
+  airflow_3:Asset-centric_scheduling(`@asset`,event-driven_asset_watchers),DAG_versioning,Task_Execution_API(remote/edge_workers,multi-language),and_first-class_backfill_UI/API;
+  freshness_slas:attach_explicit_freshness_policies_per_Gold_asset(e.g."≤15m_behind_upstream"or"ready_by_07:00_UTC")→auto-trigger_incremental_runs_and_page_only_on_SLO_breach
+}
+§PAT:SAFE_BACKFILLS{
+  idempotency:every_job_MUST_accept_logical_time_window(`[start,end)`)_and_produce_identical_output_on_re-run(partition_replace/microbatch_or_idempotent_MERGE);never_use`CURRENT_TIMESTAMP()`as_business_partition_key;
+  isolation:execute_large_backfills_in_isolated_compute_queue_with_rate/concurrency_limits(avoid_starving_live_SLAs)_and_write_to_Iceberg_WAP_branch_for_validation_before_swap;
+  chunking:split_multi-year_backfills_into_bounded_partition_chunks(e.g.7d_or_1_month_per_batch)_with_checkpointed_progress_and_automated_row-count/sum_reconciliation
+}
+§EDGE{
+  debezium_snapshot_lock:initial_consistent_snapshot_can_hold_locks/bloat_WAL⇒use_Debezium_incremental_signal-based_snapshotting_for_large_prod_tables;
+  kafka_rebalance_storm:long_processing_exceeds`max.poll.interval.ms`⇒tune_batch_size/timeouts_and_use_cooperative_sticky_assignor;
+  flink_savepoint_compat:assign_explicit_static`uid()`to_every_Flink_operator_so_topology_changes_can_restore_from_savepoints
+}
+§CHK{
+  [ ]Debezium_replication_slot_lag+heartbeat_monitored_with_WAL_cap
+  [ ]Schema_Registry_BACKWARD_compatibility_enforced_on_all_topics
+  [ ]Flink_uses_event-time_watermarks,idleness,late_side_outputs,and_state_TTL
+  [ ]Assets_declare_freshness_SLAs_and_column_lineage_in_Dagster/Airflow_3
+  [ ]Backfills_are_idempotent,chunked,concurrency-capped,and_WAP-validated
+}

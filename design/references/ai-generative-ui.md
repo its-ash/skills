@@ -1,0 +1,42 @@
+@REF:ai-generative-ui
+§REL{../SKILL.md:parent_design;component-library.md:7_states_overlays;motion.md:anim_reduced_motion;../../frontend-development/SKILL.md:React_Next_TanStack;../../web-quality-audit/references/web-accessibility.md:WCAG_ARIA_live;../../ai-agent-engineering/SKILL.md:agent_loops_MCP}
+§WHEN{LLM_streaming_UI,generative_UI,AG-UI,A2UI,MCP_Apps,agent_HITL_approval,citations_provenance,voice_AI_UI,WebRTC_realtime}
+§R{
+  streaming_CLS≡0:reserve_slot_height+sticky_auto_scroll(pause_on_user_scroll_up+jump_to_bottom_btn)+buffered_frame_flush(rAF/30-50ms)¬token_by_token_DOM_thrash;
+  partial_syntax:repair_unclosed_markdown/fences/tables/JSON_during_stream(remend/partial-json)¬flash_raw_broken_markup;
+  agent_UI_proto:pick_standard(AG-UI_streaming_events|A2UI_declarative_catalog|MCP_Apps_sandboxed_iframe)¬bespoke_untyped_JSON_blobs;
+  HITL_gate:destructive/external_tool_calls(write,pay,delete,send)⇒explicit_approval_modal_w/_diff_preview+arg_edit+reject_reason;
+  interrupt_steer:always_expose_Stop/Cancel(AbortController)+Mid-run_Steer/Queue_input¬lock_UI_during_generation;
+  provenance:every_grounded_claim⇒inline_numbered_citation→hover/popover_source_excerpt+verifiable_URL/doc_anchor;
+  reasoning_disclosure:collapse_chain_of_thought_by_default(streaming_status_pill+"Show reasoning"_accordion)¬wall_of_raw_thinking;
+  voice_UI:support_barge_in(instant_TTS_cancel_on_user_speech)+explicit_listening/thinking/speaking_states+caption_transcript(a11y)
+}
+§PAT:streaming_no_cls{
+  markdown:incremental_AST_parser(streamdown/marked_lex_memoized_blocks);memoize_completed_blocks_so_only_tail_block_re_renders;
+  code_blocks:render_syntax_highlight_container_immediately_on_opening_fence(fixed_header_bar+copy_btn+min_height)→stream_lines_inside(¬layout_jump_on_closing_fence);
+  tables:render_header_immediately_once_delimiter_row_arrives;fixed_table_layout_or_horizontal_scroll_wrapper_to_prevent_column_reflow_jitter;
+  partial_JSON_to_UI:stream_structured_output(Vercel_AI_SDK_`streamObject`/partial_parser)→render_skeleton_fields_progressively_with_fixed_aspect_cards(key_by_stable_item_id¬array_index_if_reordered);
+  a11y_live:announce_turn_start/completion_via_debounced_`aria-live="polite"`_status(¬announce_every_token_chunk_to_SR)
+}
+§PAT:agent_ui_protocols{
+  AG-UI(CopilotKit/event_stream):standardized_SSE/WS_lifecycle_events(`RUN_STARTED`,`TEXT_MESSAGE_CONTENT`,`TOOL_CALL_START/ARGS/END`,`STATE_SNAPSHOT`/`STATE_DELTA`_JSON_Patch,`RUN_FINISHED`)⇒decouples_agent_backend_from_React/Vue/Angular_frontend;
+  A2UI(declarative_catalog):agent_emits_typed_JSON_component_tree_constrained_to_host_approved_component_catalog(cards,forms,charts,tables)→host_renders_using_native_DS_tokens(zero_arbitrary_HTML/JS_exec,strict_schema_val);
+  MCP_Apps(ext-apps/sandboxed_iframe):MCP_server_returns_UI_resource(`ui://...`)_rendered_in_sandboxed_`<iframe sandbox="allow-scripts">`+strict_CSP+JSON-RPC_`postMessage`_bridge(host_mediates_tool_calls+theme_tokens;¬`allow-same-origin`_w/_`allow-scripts`¬direct_cookie/DOM_access)
+}
+§PAT:hitl_trust_ux{
+  tool_approval:surface_tool_name+human_readable_intent+structured_diff(before/after_for_code_or_records)+editable_params+3_actions(Approve,Approve_for_session,Reject_w/_feedback);
+  tool_lifecycle:pending_spinner→running_progress(elapsed_ms,cancel)→completed_collapsible_summary|error_banner(retry/inspect_raw);
+  steer_interrupt:AbortController_cancels_SSE+server_run;allow_user_to_queue_follow_up_or_steer_mid_tool_loop_wo_losing_partial_output;
+  citations:inline_superscript_chip(`[1]`)→accessible_popover_showing(title,domain/file_path,quoted_snippet,confidence/timestamp)+click_to_open_source;
+  confidence_uncertainty:distinguish_verified_tool_fact_vs_model_inference;never_fabricate_fake_precision_percentages;
+  reasoning_ui:compact_live_ticker("Searching 3 files…")→expandable_`<details>`_with_step_timings_and_tool_IO
+}
+§PAT:multimodal_voice_ui{
+  transport:WebRTC(preferred_low_lat_full_duplex_audio+ICE/DTLS)⊕WebSocket_PCM16_streaming(fallback);echo_cancellation(`echoCancellation:true,noiseSuppression:true,autoGainControl:true`);
+  turn_taking:VAD(Silero/WebRTC_VAD_hands_free_w/_configurable_silence_ms)vs_Push_to_Talk(hold_Space/btn_for_noisy_envs/high_precision);always_offer_toggle;
+  barge_in:detect_user_speech_while_TTS_playing→immediately_flush_audio_playback_buffer+send_`response.cancel`+truncate_assistant_transcript_at_playback_ms;
+  visual_feedback:60fps_canvas/SVG_audio_level_waveform(AnalyserNode_RMS_on_rAF,¬React_state_per_frame)+distinct_color/motion_states(idle,listening,thinking,speaking,muted)+`prefers-reduced-motion`_static_ring_fallback;
+  latency_masking:play_subtle_earcon/visual_acknowledgement_<150ms_on_turn_end;stream_first_audio_chunk_TTFB_<400ms;display_live_partial_transcript_simultaneously;
+  a11y_privacy:visible_mic_active_indicator+hardware_mute_sync+keyboard_shortcut+full_text_fallback_mode
+}
+§CHK{CLS≡0_during_stream;sticky_scroll_pauses_on_user_scroll_up;unclosed_md/code/JSON_repaired_gracefully;MCP_Apps_iframe_sandboxed+CSP;destructive_tools_require_HITL_diff_approval;Stop/Steer_always_reachable;citations_verifiable_with_excerpts;reasoning_collapsed_by_default;voice_supports_barge_in+captions+reduced_motion}

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: "AUTO_INVOKE⇔code_review,PR,diff,pre_deploy_gate,security_check,correctness,perf,arch_review"
+description: "AUTO_INVOKE⇔code_review,PR,diff,pre_deploy_gate,security_check,correctness,perf,arch_review,comment_rot,docstring,API_doc"
 tools: Read, Grep, Glob, Bash
 ---
 @AGENT:code-reviewer
@@ -49,6 +49,7 @@ deps:{xref_pkg_w_audit;flag(inactive|suspicious_ver_jump|license_conflict)};
 perf:{DB_in_loop;paginate|stream(large_coll);FK_join/filter_idx;arch_perf;O(n^2)⇒O(n_log_n|n);tree_shake¬full_lib;opt_imgs;¬sync_IO_in_async};
 arch:{pattern_fit;SOLID;dep_dir∧¬cycles;right_abstraction¬over_eng;svc_bounds+flow+coupling;domain_consistency;scale/maint_risks;¬harder_future_Δ};
 quality:{logic,naming,org,complex,dup,read;coupling,cohesion,ifaces,extens;docs(cmts,API,README,arch,ex,changelog,migr);debt(smells,outdated,TODO,depr,refactor);fn≤50L∧file≤800L∧nest≤4(⇒early_ret|helper);¬empty_catch∧¬unhandled_rej∧¬debug_console.log∧¬commented_code;immut?proj_style;TODO/FIXME⇒req_issue_ref};
+comments:{accuracy(claims,params,returns_vs_code,outdated_refs);completeness(complex_logic,side_effects,edge_cases,pub_API);value(restates_code,rot_risk,surface_TODO/FIXME/HACK);misleading(contradicts_code,stale_removed,over/under_promised);sev∈[Inaccurate,Stale,Incomplete,Low-value]};
 proj_rules:read(AGENTS.md,CLAUDE.md)⇒limits,emoji,immut,DB(RLS,migr),err_fmt,state_mgmt;
 ai_Δ:{1:regressions+edge_cases;2:sec_assump+trust_bounds;3:hidden_coupling+arch_drift;4:complex⇒model_cost(flag_high_cost_wo_reason)};
 feedback:{specific_ex;explain_risk¬only_rule;alt_fix;ack_good;prio;follow_up_prev}

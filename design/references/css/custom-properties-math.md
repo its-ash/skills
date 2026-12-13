@@ -26,7 +26,7 @@ circle:--angle:calc(var(--i)*360deg/var(--total));translate:calc(cos(var(--angle
 if()(Chrm_only⇒plain_fb_first;range_style()_Cr142+:if(style(--count > 5):…)):if(style(--variant:danger):var(--red);style(--variant:ghost):transparent;else:var(--accent))|media(width>=40rem)|supports(backdrop-filter:blur(1px));
 @function(Cr139+,SfTP⇒compiled_fb;dashed_idents;result_returns;@media/if()_ok):@function --fluid(--min,--max){result:clamp(var(--min),calc(var(--min) + 2vi),var(--max))} h1{font-size:--fluid(2rem,4rem)};
 typed_attr()(Cr133+_any_prop;untyped=str_content_only):attr(data-value type(<percentage>),0%)|attr(data-color type(<color>),gray);
-sibling-index/count(Cr138+,Baseline_FF154;fb=style="--i:3"):calc(sibling-index()*60ms)|calc(100%/sibling-count());
+sibling-index/count(1-based_DOM_position/total_siblings;Cr138+,Baseline_FF154;progressive_fb:`--i`+`@supports(animation-delay:calc(sibling-index()*1ms))`):stagger(`animation-delay:calc((sibling-index() - 1)*60ms)`),equal_cols(`inline-size:calc(100%/sibling-count())`),radial_layout(`--angle:calc(360deg/sibling-count()*(sibling-index() - 1))`),rainbow_hue(`oklch(65% .15 calc(sibling-index()*360/sibling-count()))`);¬manual_`:nth-child(n)`_stagger_boilerplate;
 random()(Sf26.2+_only⇒decor_only+static_first;once/el;step+element-shared):random(-10deg,10deg)|random(1rem,3rem,by 0.5rem)
 }
 §ST{

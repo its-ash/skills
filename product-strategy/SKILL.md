@@ -38,6 +38,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{product_strategy,PRODUCT-BRIEF.md,
   comp_step2:9_weighted_dims,1-5_rubrics,AI_mirror,profile_cards→references/benchmark-methodology.md;
   comp_step3:landscape_map,heatmap,white_space,recs,balance_guard→references/competitive-report-structure.md;
   brand_identity_interview(8_mods)→brandbook,Dunford_positioning→references/brand-discovery.md;
+  BRD,BPMN_2.0,MoSCoW,user_story,stakeholder_map,BABOK_v3,benefit_review→references/requirements-and-ba.md;
 }
 §REL{
   ../software-architecture/SKILL.md:ADRs,arch_post_capability_plan;

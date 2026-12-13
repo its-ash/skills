@@ -26,7 +26,21 @@ components:
   6_integrate:gen_types_ok∧consumer_fixtures_pass∧provider_resp_pass∧≥1_E2E_happy∧¬undoc_fields(both_pass_same_artifact)
 }
 §CHG{¬impl_1st;1:propose_need+compat→2:Δ_artifact→3:owner_diff_review+`oasdiff`/`buf breaking`→4:regen→5:upd_prov+cons→6:verify_both→7:merge;add⇒old_cons_ok;break⇒ver/mig_policy(¬silent_repurpose)}
+§EVENT_REG{
+  registries:Confluent_Schema_Registry(Kafka_Avro/Protobuf/JSON_Schema) | Apicurio_Registry(OSS_multi_format+AsyncAPI) | Buf_Schema_Registry(BSR_Protobuf_modules+breaking_checks+remote_plugins);
+  compat_modes:{
+    BACKWARD:new_schema_reads_old_data(upgrade_consumers_first);
+    BACKWARD_TRANSITIVE:new_reads_ALL_prior_versions(default_for_compacted/replayed_topics);
+    FORWARD:old_schema_reads_new_data(upgrade_producers_first);
+    FORWARD_TRANSITIVE:ALL_prior_versions_read_new_data;
+    FULL:BACKWARD+FORWARD(consumers_and_producers_upgrade_in_any_order);
+    FULL_TRANSITIVE:strictest_safe_for_long_lived_event_logs(add_optional_w/_defaults_only,never_rename/delete_required_fields);
+    NONE:dev_only(BAN_in_prod)
+  };
+  wire_and_CI:attach_schema_ID_header/magic_byte_per_message(¬embed_full_schema);gate_PR_on_registry_compatibility_check_and_disable_auto_register_schemas_in_prod;
+  dlq_replay_gov:tag_DLQ_messages_with(`schema_id`,`schema_version`,`source_topic`,`error_class`,`failed_at`,`attempt_count`);separate_poison_pill_deserialization_errors_vs_transient_downstream_errors;replay_only_via_idempotent_consumers_with_rate_limits+explicit_schema_upcaster_if_version_evolved+audit_log
+}
 §ANTI{prov_guess(`select * from orders`);dup_truth(wiki,FE_iface,BE_ser,mock_JSON);compile_cast_only(`databaseRow as unknown as OrderSummary`);priv_rename(`userName`→`user_name`);contract_after_impl;legacy_`nullable: true`(use `type: [string, "null"]`)}
 §R{1_artifact/boundary;consumer_jobs→map_internals;explicit(IDs,nulls,enums,errs);gen_types+mocks;test_real_ser_output+alt_paths;cross_team_diff_review+CI_breaking_check;small_compat_add>speculative_schema;del_handwritten_copies}
-§CHK{owners_known;1_artifact_named;req/null/enum/err_explicit;cons_types/fixt_from_contract;prov_resp_verified;sandbox/err/cond_covered;break_Δ_has_mig/ver_plan;both_pass_same_artifact_pre_int}
+§CHK{owners_known;1_artifact_named;req/null/enum/err_explicit;cons_types/fixt_from_contract;prov_resp_verified;event_schema_registry_compat_enforced_in_CI+auto_register_off;dlq_tagged_and_idempotent_replay;sandbox/err/cond_covered;break_Δ_has_mig/ver_plan;both_pass_same_artifact_pre_int}
 §REL{api-design.md,../SKILL.md,../../unit-testing-patterns/references/ai-regression-testing.md,../../frontend-development/SKILL.md,../../unit-testing-patterns/references/test-driven-development.md}

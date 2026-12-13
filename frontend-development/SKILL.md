@@ -54,6 +54,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{React,Next.js,Next16,TSX,.tsx,.vue
 §REL{
   ../typescript/SKILL.md:types,tsconfig,Zod_schemas;
   ../design/SKILL.md:visual_design,layout,motion,CSS;
+  ../design/references/ai-generative-ui.md:streaming_UI,AG-UI,A2UI,MCP_Apps,HITL,voice_UI;
   ../web-quality-audit/references/web-performance.md:measure∧fix_CoreWebVitals;
   ../i18n-localization/SKILL.md:translations,locale_formatting,RTL;
   ../swift-ios/SKILL.md:native_iOS∧SwiftUI;

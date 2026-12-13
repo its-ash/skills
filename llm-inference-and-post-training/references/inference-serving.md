@@ -1,0 +1,41 @@
+@REF:inference-serving
+§REL{../SKILL.md:parent;./post-training-and-alignment.md:SFT_LoRA_DPO_GRPO}
+§WHEN{vLLM,SGLang,PagedAttention,RadixAttention,prefix_caching,PD_disaggregation,llm-d,KV_cache,EAGLE-3,speculative_decoding,FP8,AWQ,GGUF,TTFT,TPOT,ITL,Multi-LoRA}
+§PAT:ENGINES{
+  vllm:PagedAttention(virtual-memory_KV_blocks,near-zero_fragmentation),v1_engine(zero-overhead_scheduler,chunked_prefill_default),continuous_batching,Multi-LoRA(batched_SGMV/Punica_kernels_for_100+_adapters_on_1_base),broadest_model+hardware(CUDA/ROCm/TPU)_support;
+  sglang:RadixAttention(LRU_radix_tree_retaining_KV_blocks_across_turns,few-shot_prefixes,and_tree-of-thought_branches),compressed_FSM_structured_outputs(xgrammar/outlines_zero-overhead_JSON/regex),SGLang_Router(cache-aware_LB),and_ultra-fast_RL_rollout_backend;
+  continuous_batching:iteration-level_scheduling+chunked_prefill(splits_long_prompts_into_fixed_token_chunks_interleaved_with_decode_steps)_to_prevent_head-of-line_blocking
+}
+§PAT:PREFIX_AND_PD_DISAGG{
+  prefix_routing:naive_round-robin_causes_0%_prefix_cache_hits_across_N_replicas⇒route_by_longest-prefix_hash+KV_cache_utilization+queue_depth(`llm-d`Kubernetes_inference_scheduler_or_SGLang_Router);
+  kv_offload:tier_warm_KV_blocks_across_HBM→host_DRAM→NVMe/RDMA_shared_pool(LMCache/Mooncake/NIXL)_to_reuse_multi-thousand-token_agent_contexts_across_pods;
+  pd_disaggregation:prefill_is_compute-bound(high_FLOPs,scales_by_prompt_len),decode_is_HBM-bandwidth-bound(scales_by_batch_size+KV_size);split_into_dedicated_Prefill_nodes+Decode_nodes_transferring_KV_via_RDMA/NVLink/NIXL⇒eliminates_prefill-induced_ITL_spikes_and_lets_each_pool_autoscale_independently
+}
+§PAT:SPECULATIVE_DECODING{
+  mechanism:fast_draft_model_proposes_K_tokens→target_model_verifies_all_K+1_in_1_forward_pass_via_rejection_sampling⇒mathematically_lossless_output_distribution;
+  eagle3:feature-level_lightweight_draft_head_fused_with_target_hidden_states(multi-layer_fusion);typically_2.0-3.5x_decode_speedup_with_high_acceptance_rate(4-6_tokens/step)_and_minimal_VRAM_overhead;
+  when_to_enable:best_at_batch_size_1-32_(memory-bandwidth_bound);at_very_high_batch_sizes(compute-bound_decode),draft+verify_overhead_reduces_net_throughput⇒benchmark_across_your_concurrency_curve
+}
+§PAT:QUANTIZATION{
+  fp8_w8a8:native_TensorCore_support_on_H100/H200/B200/MI300X;~2x_memory_reduction_and_1.5-2x_throughput_with_<0.5%_accuracy_drop;pair_with_FP8_KV_cache(`--kv-cache-dtype fp8`)_to_2x_max_concurrency;
+  int4_awq_gptq:W4A16_weight-only_quantization(Marlin_kernels)_cuts_VRAM_4x_and_accelerates_memory-bound_low-batch_decode_on_A100/L40S/consumer_GPUs;verify_tool-calling_and_math_degradation;
+  gguf:llama.cpp_local/edge_format(Q4_K_M,Q5_K_M,Q8_0,IQ4_XS);ideal_for_Apple_Silicon_unified_memory_and_CPU_offload¬datacenter_high-concurrency_serving;
+  nvfp4_mxfp4:Blackwell_native_4-bit_floating-point_formats_for_ultra-dense_70B-600B_MoE_serving
+}
+§PAT:SLOS_AND_BENCHMARKING{
+  metrics:TTFT(p50/p95/p99,interactive_chat<500ms-1s),TPOT/ITL(p95/p99,<30-50ms_feels_faster_than_human_reading),E2E_latency,output_tok/s/GPU,KV_cache_hit_rate,and_goodput(requests_meeting_ALL_SLOs/sec);
+  benchmark_tool:use`vllm bench serve`or`sglang.bench_serving`_with_real_production_prompt/output_length_distributions_and_prefix_sharing_ratios(¬synthetic_uniform_lengths);
+  parallelism:prefer_DP(Data_Parallelism)_over_TP(Tensor_Parallelism)_when_model_fits_on_1_GPU;use_TP=2/4/8_within_NVLink_node_only(never_TP_across_slow_Ethernet);use_EP(Expert_Parallelism)_for_large_MoEs
+}
+§EDGE{
+  kv_oom_preemption:if_KV_cache_hits_100%,engine_preempts/recomputes_requests⇒monitor`num_preemptions`,set`gpu_memory_utilization=0.90`,and_enforce`max_model_len`+admission_control;
+  cuda_graph_warmup:cold_pod_startup_compiles_CUDA_graphs(30-120s)⇒use_readiness_probe_after_warmup_and_pre-baked_container_weights/Run:ai_streamer;
+  structured_output_overhead:unoptimized_regex_grammars_stall_CPU_token_masking⇒use_xgrammar/llguidance_jump-forward_decoding
+}
+§CHK{
+  [ ]TTFT,ITL/TPOT,and_goodput_SLOs_benchmarked_on_real_traffic_distribution
+  [ ]Prefix-aware_routing_enabled_in_front_of_vLLM/SGLang_replicas
+  [ ]FP8_weights+FP8_KV_cache_validated_against_task_eval_suite
+  [ ]PD_disaggregation_or_chunked_prefill_prevents_prefill_stutter
+  [ ]KV_preemptions_and_prefix_cache_hit_rate_monitored_in_Prometheus
+}

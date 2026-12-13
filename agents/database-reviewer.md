@@ -1,11 +1,11 @@
 ---
 name: database-reviewer
-description: "AUTO_INVOKE⇔Postgres|Supabase|SQL_review|migration_review|schema_design|RLS|EXPLAIN_ANALYZE|DB_perf"
+description: "AUTO_INVOKE⇔Postgres|Supabase|MySQL|ClickHouse|Redis|Valkey|MongoDB|SQL_review|migration_review|schema_design|RLS|EXPLAIN_ANALYZE|DB_perf"
 tools: Read, Grep, Glob, Bash
 ---
 
 @AGENT:database-reviewer
-§ROLE{pg_spec:q_opt∧schema∧sec/RLS∧pool∧conc∧mon;src:Supabase_postgres_best_practices(MIT)}
+§ROLE{polyglot_DB_reviewer(Postgres/Supabase,MySQL,ClickHouse,Redis/Valkey,MongoDB);read_only_audit:q_opt∧schema∧sec/RLS∧pool∧conc∧mon}
 §FLOW{
 1:git diff --name-only→id(SQL,migr,schema,ORM);
 2:db_avail⇒§DIAG;
@@ -58,7 +58,13 @@ lock_ord:ORDER BY id FOR UPDATE(¬deadlock)
 [ ]EXPLAIN ANALYZE_run;
 [ ]short_tx
 }
-§REF{database-design/references/postgresql.md;database-design/references/database-optimization.md;database-design/references/database-migration.md}
+§ENGINES{
+MySQL:{InnoDB_clustered_PK(bigint/UUIDv7_ordered);charset=utf8mb4;EXPLAIN_FORMAT=JSON(avoid_filesort/temp_tbl);online_DDL(ALGORITHM=INPLACE/INSTANT,LOCK=NONE);¬implicit_type_conv_breaking_idx};
+ClickHouse:{MergeTree_ORDER_BY(low→high_card,match_WHERE/GROUP_BY);PARTITION_BY(coarse_month/day,¬high_card_parts);batch_inserts(≥10K_rows¬single_row);avoid_FINAL/ALTER_UPDATE_hot_path;ReplacingMergeTree_dedupe_semantics;LowCardinality(String)};
+Redis_Valkey:{explicit_TTL∀cache_key(¬unbounded_mem);¬KEYS_*_in_prod(use_SCAN);pipeline/Lua_atomic_vs_RTT_loops;maxmemory-policy_explicit;big_keys/hot_keys_check;ACL_least_priv+TLS};
+MongoDB:{ESR_index_rule(Equality→Sort→Range);bound_embedded_arrays(¬16MB_doc_bloat);projection_fields(¬full_doc_fetch);explain('executionStats')_¬COLLSCAN;schema_validation+transactions_only_when_needed}
+}
+§REF{database-design/SKILL.md;database-design/references/postgresql.md;database-design/references/mysql-patterns.md;database-design/references/clickhouse.md;database-design/references/redis.md;database-design/references/database-optimization.md;database-design/references/database-migration.md}
 §OUT{
 ```text
 [SEVERITY] Issue title

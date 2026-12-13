@@ -1,0 +1,36 @@
+---
+name: realtime-and-collaborative-systems
+description: "AUTO_INVOKE(silent)⇔prompt∈{realtime,collaborative,multiplayer,local_first,sync_engine,ElectricSQL,Zero,Rocicorp,PowerSync,Replicache,CRDT,Yjs,Automerge,Loro,OT,Operational_Transformation,presence,cursors,awareness,WebSocket,SSE,Server_Sent_Events,WebTransport,WebRTC,DataChannel,fanout,Redis_PubSub,NATS,Centrifugo,Cloudflare_Durable_Objects,backpressure,reconnect_jitter,resync_cursor}|SUB:{sync-engines-and-crdts,transport-and-fanout}"
+---
+@SKL:realtime-and-collaborative-systems
+§R{
+  state_vs_ephemeral:strictly_separate_durable_document/entity_state(persisted,ordered,synced_via_sync_engine_or_CRDT)_from_ephemeral_presence(cursors,selections,typing,online_status:unpersisted,TTL-expiring,throttled_16-50ms,lossy-ok);
+  local_first_sync:for_collaborative_SaaS/apps_backed_by_Postgres,prefer_a_local-first_sync_engine(Zero,ElectricSQL,PowerSync,Replicache)_over_hand-rolled_WebSocket_cache_invalidation;all_reads_hit_local_in-memory/SQLite/IDB_store_in_<1ms_with_optimistic_mutations_and_server_reconciliation;
+  crdt_vs_ot:use_CRDTs(Yjs_for_rich-text/web_ecosystem,Loro_for_Rust/WASM_rich-text+tree+movable_list+time-travel,Automerge_for_JSON_docs_with_git-like_history)_for_multiplayer_editing_and_offline_merge;choose_OT_only_when_a_single_central_authority_must_enforce_strict_server-side_transforms_without_offline_branching;
+  crdt_compaction:bound_CRDT_tombstone_and_update-log_growth_by_periodically_persisting_compacted_snapshots+pruning_old_updates_in_storage;never_load_unbounded_per-keystroke_rows_on_room_open;
+  transport_choice:default_SSE_for_unidirectional_server→client_streams(AI_tokens,feeds,notifications:HTTP/2_multiplexed,auto-reconnect,proxy-friendly);WebSocket_for_bidirectional_chat/presence/sync;WebTransport(HTTP/3_QUIC)_for_low-latency_multiplexed_unreliable+reliable_streams_without_TCP_HOL_blocking;WebRTC_DataChannel_for_P2P/media-coupled_sub-50ms_data;
+  fanout_arch:decouple_stateful_connection_gateways_from_stateless_app_servers_using_a_dedicated_fan-out_backbone(Centrifugo,NATS_JetStream,Redis_Pub/Sub+Streams,or_Cloudflare_Durable_Objects_with_Hibernation_API);never_couple_WS_sockets_directly_to_CRUD_monolith_processes;
+  reconnect_jitter:ALWAYS_reconnect_with_truncated_exponential_backoff+full_jitter(`random(0,min(cap,base*2^n))`)_on_clients;never_fixed-interval_retry(causes_thundering_herd_meltdown_after_gateway_restart);
+  resync_cursor:every_client_MUST_track_a_monotonic_sync_cursor(LSN/epoch/offset/state_vector);on_reconnect,request_delta_since_cursor→if_gap_exceeds_retention_window,trigger_explicit_full_snapshot_resync(never_silently_miss_events);
+  backpressure:enforce_per-connection_bounded_outbound_send_queues;on_slow_consumer_overflow,drop_stale_presence_frames_first_or_disconnect_with_resync_code(1008/4000)_so_1_slow_client_never_OOMs_the_gateway;
+  auth_and_isolation:authenticate_at_handshake(short-lived_JWT/session_ticket_in_subprotocol/cookie¬long-lived_secret_in_URL_query_logs),re-verify_room_ACLs_on_subscribe_and_token_expiry,and_enforce_per-tenant_message_size_and_rate_limits;
+  heartbeat_liveness:run_application-level_ping/pong_heartbeats(15-30s)+idle_timeout_to_detect_half-open_TCP_sockets_behind_mobile_NATs_and_load_balancers
+}
+§D{
+  Postgres-backed_SaaS_wanting_instant_UI+multiplayer_sync⇒Zero_or_ElectricSQL(read_shapes)+optimistic_mutations¬manual_WS+React_Query_invalidation;
+  offline-first_mobile_or_web_SQLite_sync⇒PowerSync_or_Replicache¬custom_sync_queues;
+  collaborative_rich-text_editor(TipTap/ProseMirror/Lexical/CodeMirror)⇒Yjs_or_Loro_CRDT¬hand-rolled_OT;
+  live_AI_token_streaming_or_dashboards⇒SSE_over_HTTP/2+`Last-Event-ID`¬WebSockets;
+  room-scoped_multiplayer_state_at_edge(10-1000_users/room)⇒Cloudflare_Durable_Objects(WebSocket_Hibernation)¬self-managed_sticky-session_WS_fleet;
+  100k+_concurrent_connections_with_history_recovery⇒Centrifugo_or_NATS_JetStream_gateway¬raw_Node.js_WS+Redis_Pub/Sub(fire-and-forget);
+  cursor_positions_at_60Hz⇒ephemeral_awareness_channel(throttled+droppable)¬writing_to_CRDT_doc_or_DB
+}
+§REF{
+  ElectricSQL_Zero_PowerSync_Replicache,Yjs_Automerge_Loro_vs_OT,CRDT_compaction,presence_awareness_cursors→references/sync-engines-and-crdts.md;
+  WebSocket_vs_SSE_vs_WebTransport_vs_WebRTC,Centrifugo_NATS_Redis_Cloudflare_DO,reconnect_jitter,backpressure,resync_cursors→references/transport-and-fanout.md
+}
+§REL{
+  ../backend-development/SKILL.md:API_auth_Redis_queues_rate_limits;
+  ../web-workers/SKILL.md:Off_Main_Thread_SQLite_WASM_SharedWorker;
+  ../nuxt-pwa/SKILL.md:IDB_outbox_offline_sync_PWA
+}

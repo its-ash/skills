@@ -2,7 +2,7 @@
 §SCOPE{std:WCAG_2.2_AA(supersedes_2.1)∧ARIA_1.2∧EAA(EN_301_549,enforced_Jun2025)∧ADA_Title_II(WCAG_2.1_AA,2027-2028)∧Sec_508;POUR:{Perceivable:seen|heard,Operable:kbd|input,Understandable:clear|pred,Robust:AT_compat}}
 §FIX{
   1_Alt:{info:`alt="desc"`,decor:`alt=""`,logo_lnk:`<a href="/"><img src="..." alt="Name – Home"></a>`,complex:`<figure>`+`<figcaption>`,¬"Image of..."};
-  2_Contrast:{norm:≥4.5:1(AA)|≥7:1(AAA),lg(≥18pt/24px∨≥14pt/18.67px_bold):≥3:1(AA)|≥4.5:1(AAA),UI_icons/borders:≥3:1,focus_ring:≥3:1,ex_on_#fff:#949494(3.03:1_fail_norm_AA)|#767676(4.54:1_AA)|#595959(7.0:1_AAA)|#333(12.63:1_AAA)};
+  2_Contrast:{WCAG2_legal_floor:norm≥4.5:1(AA)|≥7:1(AAA),lg(≥18pt/24px∨≥14pt/18.67px_bold)≥3:1(AA)|≥4.5:1(AAA),UI_icons/borders≥3:1,focus_ring≥3:1,ex_on_#fff:#949494(3.03:1_fail_norm_AA)|#767676(4.54:1_AA)|#595959(7.0:1_AAA)|#333(12.63:1_AAA);APCA_perceptual(polarity_aware_for_dark_mode,WCAG3_draft):Lc≥90_sm_body,Lc≥75_body,Lc≥60_lg/bold,Lc≥45_headlines/UI,Lc≥30_spot/disabled(catches_WCAG2_dark_surface_false_passes);user_prefs:{`@media(forced-colors:active)`⇒system_colors(`Canvas`,`CanvasText`,`ButtonText`,`Highlight`,`LinkText`)+visible_1px_borders(HC_strips_bg/box-shadow;`forced-color-adjust:none`_ONLY_for_semantic_swatches);`@media(prefers-contrast:more)`⇒boost_border/text_tokens;`@media(prefers-reduced-transparency:reduce)`⇒opaque_solid_fallback_replacing_translucent_glass/blur}};
   3_Semantic:native(`<button>`,`<a>`,`<h1>`-`<h6>`,`<nav>`,`<main>`,`<section>`,`<article>`,`<aside>`,`<ul>`/`<ol>`/`<li>`,`<table>`)>`div[onclick]`;
   4_Forms:{visible_lbl(`<label for="id">`|wrap `<label>`)∧¬placeholder_only,`aria-label`⇔¬visual_lbl,grp:`<fieldset>`+`<legend>`,err_suggestion(3.3.3),reflow@400%(1.4.10)};
   5_Kbd:{interactive∈Tab,visible_`:focus-visible`,tab_order==visual,¬kbd_trap,div_btn_fallback:`role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')..."`};
@@ -51,6 +51,6 @@
   manual:{kbd(Tab,Enter,Space,Esc,arrows),SR(NVDA,JAWS,VoiceOver,TalkBack),vis_focus_not_obscured,err_alert,modal/popover_focus+Esc,skip_lnk,200%_zoom+400%_reflow,Win_HC,reduced_motion,JS_off};
   sr_keys:{toggle:VO(Cmd+F5)|NVDA(Ctrl+Alt+N),next:VO+Right|Down,prev:VO+Left|Up,act:VO+Space|Enter,hdg:VO+U+arrows|H/Shift+H,lnk:VO+U|K/Shift+K}
 }
-§CHK{∀img_alt;contrast_ok(18pt/14pt_bold_rule);semantic+landmarks;vis_lbls;kbd+vis_focus_not_obscured;target≥24×24px;accessible_auth;skip_lnk;native_dialog/popover/inert;media_cap|sub|trans;lang+inline_lang;¬ARIA_misuse;auto_0_crit(axe_wcag22aa,LH13);manual_SR_ok}
+§CHK{∀img_alt;contrast_ok(WCAG2_AA+APCA_Lc_dark_mode);forced-colors+prefers-contrast+prefers-reduced-transparency_verified;semantic+landmarks;vis_lbls;kbd+vis_focus_not_obscured;target≥24×24px;accessible_auth;skip_lnk;native_dialog/popover/inert;media_cap|sub|trans;lang+inline_lang;¬ARIA_misuse;auto_0_crit(axe_wcag22aa,LH13);manual_SR_ok}
 §SRC{WCAG22:https://www.w3.org/WAI/WCAG22/quickref/;APG:https://www.w3.org/WAI/ARIA/apg/;axe:https://dequeuniversity.com/rules/axe/;Contrast:Colour_Contrast_Analyser(WebAIM);SR:{NVDA(free),JAWS(comm),VoiceOver(macOS|iOS)}}
 §REL{[frontend-development](../../frontend-development/SKILL.md);[web-quality-audit](../SKILL.md);[playwright](../../unit-testing-patterns/references/playwright.md);[ux-research](../../ux-research/SKILL.md);[i18n-localization](../../i18n-localization/SKILL.md)}

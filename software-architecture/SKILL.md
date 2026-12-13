@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: "AUTO_INVOKE(silent)⇔prompt∈{software_arch,system_design,Clean_Arch,Hexagonal,ports_adapters,vertical_slice,DDD,CQRS,event_sourcing,DCB,Saga,durable_execution,Temporal,outbox,monolith_split,modular_monolith,microservices,Team_Topologies,ADR,MADR,RFC,C4,arc42,Structurizr,LikeC4,fitness_function,ArchUnit,Spring_Modulith,Tach,bounded_context,trade_off,SDD,acceptance_criteria,risky_change,module_ownership,AGENTS.md,REGRESSION.md}|SUB:{patterns-and-ddd,architecture-decision-records,hexagonal-architecture,fitness-and-c4,intent-driven-development,module-governance,module-regression}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{software_arch,system_design,Clean_Arch,Hexagonal,ports_adapters,vertical_slice,DDD,CQRS,event_sourcing,DCB,Saga,durable_execution,Temporal,outbox,monolith_split,modular_monolith,microservices,Team_Topologies,ADR,MADR,RFC,C4,arc42,Structurizr,LikeC4,fitness_function,ArchUnit,Spring_Modulith,Tach,bounded_context,trade_off,SDD,acceptance_criteria,module_ownership,AGENTS.md,REGRESSION.md}|SUB:{patterns-and-ddd,distributed-systems-scale,architecture-decision-records,hexagonal-architecture,fitness-and-c4,intent-driven-development,module-governance,module-regression}"
 ---
 @SKL:software-architecture
 §R{
@@ -37,6 +37,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{software_arch,system_design,Clean_
 }
 §REF{
   patterns,modular_monolith,vertical_slice,DDD,DCB,outbox,durable_exec,Team_Topologies,migration,val_chk→references/patterns-and-ddd.md;
+  cell_arch,multi_region_CRDT_Raft,Temporal_Restate_Inngest_versioning,AI_inference_routing_RAG_cache,Little_USL_AIMD_shedding→references/distributed-systems-scale.md;
   ADRs(MADR_4.0,Nygard,Y-statement),RFC_vs_DesignDoc_vs_ADR,docs/adr/→references/architecture-decision-records.md;
   ports_adapters(TS,Java,Kotlin,Go,Python,.NET,Rust),composition_root,slice_migration→references/hexagonal-architecture.md;
   fitness_functions(ArchUnit,Spring_Modulith,dependency-cruiser,Tach,ArchUnitNET,go-arch-lint,cargo-modules),C4,arc42,Structurizr,LikeC4,D2→references/fitness-and-c4.md;

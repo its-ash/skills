@@ -20,12 +20,32 @@ codex mcp add figma --url https://mcp.figma.com/mcp                 # Codex CLI
   6_parity:use_context_tokens;prefer_project_tokens(minimal_space/size_tweak_for_match);WCAG_2.2_AA(contrast,visible_focus,targets≥24px);¬hard-coded_vals(constants/tokens);
   7_validate_vs_screenshot:{layout(space/align/size),type(family/size/weight/lh),colors,states(hover/active/disabled),responsive(bp/constraints),assets(imgs/SVGs),a11y(contrast/ARIA)}⇒iterate_on_diff
 }
+§PAT:code_connect_and_drift{
+  code_connect(`.figma.tsx`):co-locate`<Component>.figma.tsx`next_to_DS_component_so_Figma_Dev_Mode+MCP_return_real_DS_imports_and_props¬generic_Tailwind;
+```tsx
+import figma from "@figma/code-connect";
+import { Button } from "./Button";
+figma.connect(Button, "https://figma.com/design/<fileKey>?node-id=1-2", {
+  props: {
+    variant: figma.enum("Variant", { Primary: "primary", Ghost: "ghost" }),
+    disabled: figma.boolean("Disabled"),
+    label: figma.string("Label"),
+    icon: figma.instance("Icon"),
+  },
+  example: ({ variant, disabled, label, icon }) => (
+    <Button variant={variant} disabled={disabled} icon={icon}>{label}</Button>
+  ),
+});
+```
+  cli:`npx figma connect parse`→`npx figma connect publish`(run_in_CI_on_DS_PR_merge);supports_`figma.children`,nestedProps,variant_restrictions;
+  token_drift_CI:export_Figma_Variables(REST_API_`/v1/files/:key/variables/local`∨Variables_Sync_action)→normalize_to_W3C_DTCG(`$value`,`$type`)→diff_vs_repo_`design-tokens.json`+Style_Dictionary_5_build;fail_PR_on(unmapped_token,hex_vs_oklch_drift,missing_dark_mode_alias,breaking_token_rename)
+}
 §R{
   MCP_out=ref¬final_style;map_tokens_pre_code;reuse/extend_components(new⇔0_match);
   assets=MCP_only(¬ext_icon_libs);TS_types;¬inline_styles(unless_dynamic);
   @container_queries>viewport_bp_for_components;record_new_components/deviations_in_handoff
 }
-§CHK{MCP_configured+authed,fileKey+nodeId_ok,get_design_context_reviewed,screenshot_saved,assets_downloaded,TW→tokens,DS_components_reused,parity_validated,WCAG_2.2_AA_pass,lint+typecheck_pass,new_components+deviations_noted}
+§CHK{MCP_configured+authed,fileKey+nodeId_ok,get_design_context_reviewed,screenshot_saved,assets_downloaded,TW→tokens,DS_components_reused,code_connect_.figma.tsx_synced,Figma_vars_vs_DTCG_drift_CI_green,parity_validated,WCAG_2.2_AA_pass,lint+typecheck_pass,new_components+deviations_noted}
 §ERR{
   truncated⇒get_metadata→fetch_children_individually;
   asset_load_fail⇒verify_MCP_endpoint+use_localhost_direct;

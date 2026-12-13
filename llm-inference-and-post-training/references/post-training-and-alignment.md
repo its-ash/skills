@@ -1,0 +1,41 @@
+@REF:post-training-and-alignment
+§REL{../SKILL.md:parent;./inference-serving.md:vLLM_SGLang_rollouts_quantization}
+§WHEN{SFT,LoRA,QLoRA,Unsloth,Axolotl,TRL,DPO,GRPO,RLVR,verifiable_rewards,synthetic_data,decontamination,catastrophic_forgetting,rollout_engine}
+§PAT:SFT_LORA_QLORA{
+  lora:freeze_base_weights+train_low-rank_adapters(r=16-64,alpha=r_or_2r,dropout=0-0.05)_on_ALL_linear_layers(`q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj`,not_just_q/v);merge_weights_for_zero_inference_overhead_or_serve_dynamically_via_Multi-LoRA;
+  qlora:4-bit_NF4_quantized_base+bf16_LoRA_compute;cuts_VRAM_~70%_for_single-GPU_7B-70B_tuning;slightly_slower_step_time_vs_bf16_LoRA;
+  full_sft:updates_all_parameters(FSDP2/DeepSpeed_ZeRO-3+activation_checkpointing+bf16);justified_only_for_large_diverse_corpora(≥50k_examples),heavy_domain_adaptation,or_small_distillation_students(≤8B);
+  tooling:{
+    unsloth:custom_Triton_kernels(2x_faster,60-70%_less_VRAM)_for_single-GPU_LoRA/QLoRA/GRPO_iteration;
+    axolotl:declarative_YAML_configs,packing,multi-node_FSDP2/DeepSpeed,reproducible_CI_pipelines;
+    trl:HuggingFace_standard_trainers(`SFTTrainer`,`DPOTrainer`,`GRPOTrainer`)_with_native_vLLM_rollout_integration
+  };
+  chat_template:ALWAYS_train_and_serve_with_the_EXACT_same_tokenizer_chat_template+mask_loss_on_prompt/system_tokens(`completion_only_loss=True`)_so_the_model_only_learns_assistant_turns
+}
+§PAT:ALIGNMENT_DPO_GRPO{
+  dpo:Direct_Preference_Optimization_on_offline`(prompt,chosen,rejected)`triplets;β=0.05-0.2_controls_KL_divergence_from_SFT_reference;use_for_tone,conciseness,refusal_calibration,and_subjective_quality;cheaper_and_more_stable_than_PPO;
+  grpo_rlvr:Group_Relative_Policy_Optimization_with_Verifiable_Rewards(RLVR):sample_G_completions(e.g.G=8-16)_per_prompt→score_each_with_deterministic_verifiers(unit_tests,compiler,math_equivalence,SQL_exec,JSON_schema)→compute_group-normalized_advantages(no_critic/value_network_needed);
+  grpo_rollouts:generation_dominates_RL_wall-clock(70-85%)⇒run_dedicated_vLLM/SGLang_rollout_workers_with_prefix_caching_and_fast_in-memory_weight_sync(NCCL_broadcast/IPC)_after_each_optimizer_step;
+  reward_hacking:prevent_length_explosion_and_formatting_exploits_with_strict_format_verifiers,length_penalties/clipping,and_KL_penalty_or_reference_anchoring;audit_top-reward_samples_manually_every_N_steps
+}
+§PAT:SYNTHETIC_DATA{
+  pipeline:seed_real_edge_cases→frontier_teacher_generation(with_persona/difficulty_diversity)→deterministic_execution_verification(rejection_sampling:keep_only_passing_solutions)→semantic_dedup(MinHash+embedding_cosine<0.92)→benchmark_decontamination(n-gram_13+embedding_check_against_eval_sets);
+  distillation:for_reasoning_models,distill_verified_chain-of-thought_traces_from_frontier_teacher_into_small_student(SFT_cold-start)→follow_with_GRPO_on_hard_verifiable_tasks
+}
+§PAT:FORGETTING_AND_EVALS{
+  replay_mix:blend_5-15%_high-quality_general_instruction/tool-use_replay_data_into_domain_SFT_to_preserve_general_reasoning_and_instruction_following;
+  eval_matrix:evaluate_EVERY_checkpoint_on_3_axes:1:held-out_target_task_benchmark(pass@1/pass@k,exact_match),2:general_capability_canary(MMLU-Pro/IFEval/tool-calling),3:safety/refusal_and_format_compliance;
+  checkpoint_selection:never_blindly_pick_lowest_eval_loss(overfitting_to_phrasing);pick_by_end-to-end_task_eval_score_at_target_inference_quantization(e.g.FP8)
+}
+§EDGE{
+  eos_loop_bug:mismatched_EOS/EOT_token_between_base_model_and_chat_template_causes_infinite_generation⇒verify_pad_token!=eos_token_and_inspect_tokenized_sequences_before_training;
+  packing_leakage:sample_packing_without_flash_attention_varlen_block-diagonal_masks_leaks_attention_across_unrelated_examples⇒enable_cu_seqlens_isolation;
+  grpo_zero_variance:if_all_G_rollouts_pass_or_all_fail,group_advantage=0(wasted_compute)⇒use_dynamic_difficulty_filtering/curriculum_sampling
+}
+§CHK{
+  [ ]Prompting/RAG_baseline_measured_before_starting_post-training
+  [ ]Exact_chat_template_and_completion-only_loss_masking_verified
+  [ ]Training_data_deduplicated_and_decontaminated_against_eval_sets
+  [ ]GRPO_uses_deterministic_verifiers_and_async_vLLM/SGLang_rollouts
+  [ ]Checkpoint_passes_target+general+safety_evals_under_prod_quantization
+}

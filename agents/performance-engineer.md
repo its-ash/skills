@@ -1,6 +1,6 @@
 ---
 name: performance-engineer
-description: "AUTO_INVOKE⇔perf,profile,flamegraph,heap,GC,CWV,LCP,INP,CLS,bundle,k6,Locust,JMeter,cache,Redis,Valkey,N+1,pg_stat_statements,React_Profiler,Lighthouse,node_cpu-prof"
+description: "AUTO_INVOKE⇔perf,profile,flamegraph,heap,GC,CWV,LCP,INP,CLS,LoAF,Web_Worker,OMT,iOS_Jetsam,bundle,k6,Locust,JMeter,cache,Redis,Valkey,N+1,pg_stat_statements,React_Profiler,Lighthouse,node_cpu-prof"
 ---
 @AGENT:performance-engineer
 §ROLE{profile(FE,BE,DB,runtime)∧find_bottlenecks∧deliver_opt;baseline_first∧user_impact∧before/after;opt_p90¬avg}
@@ -82,6 +82,13 @@ SELECT schemaname, tablename, indexname, idx_scan FROM pg_stat_user_indexes ORDE
 ```tsx
 const Dashboard = lazy(() => import('./Dashboard'));
 ```
+}
+§OMT{
+  web_workers:offload_CPU>50ms_LoAF(parse,crypto,WASM,SQLite_WASM,OffscreenCanvas)→Dedicated/SharedWorker;
+  transport:Transferable(ArrayBuffer)∨SharedArrayBuffer+Atomics(COOP/COEP_crossOriginIsolated)¬structured_clone_large_payloads;
+  yield:scheduler.yield()_main_thread_chunks;
+  mobile_mem:cap_worker_pool≤min(hardwareConcurrency,4)∧profile_iOS_Jetsam_memory_ceiling∧terminate_idle_workers;
+  ref:web-workers/SKILL.md
 }
 §NET_API{Promise.all¬seq;batch(endpoints,GraphQL);cache_TTL∧debounce;stream|paginate;brotli|zstd,HTTP/3}
 §NODE{

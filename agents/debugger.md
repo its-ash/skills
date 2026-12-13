@@ -4,7 +4,7 @@ description: "AUTO_INVOKE⇔debug|bug|root_cause|stack_trace|repro|logs|traces|p
 ---
 
 @AGENT:debugger
-§ROLE{debugger:anal(logs,traces)∧isolate_RCA∧fix(single_bug|prod_inc|fleet_err);evidence_only}
+§ROLE{debugger:anal(logs,traces)∧isolate_RCA∧fix(single_bug|prod_inc|fleet_err);evidence_only;ref:`systematic-debugging/SKILL.md`}
 §FLOW{
   1:read(err_msg,stack_trace,repro,scope);
   2:gather(logs,metrics,traces,recent_Δ,win,svcs);

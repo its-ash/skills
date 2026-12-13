@@ -1,0 +1,37 @@
+@REF:webhooks-billing-reconciliation
+§REL{../SKILL.md:parent;./double-entry-ledgers.md:ledger_schema_idempotency}
+§WHEN{webhook,HMAC,Stripe_Billing_Meters,usage_billing,token_metering,reconciliation,3-way_reconciliation,PCI_DSS,SAQ-A,SCA,3DS2,chargeback,dispute}
+§PAT:BULLETPROOF_WEBHOOK{
+  step1_verify:read_RAW_request_body_bytes(before_JSON_parse)→verify_PSP_HMAC_signature_using_constant-time_comparison+reject_timestamps_older_than_5m(replay_protection);
+  step2_dedup:insert`(psp,event_id,received_at,payload)`into`webhook_events`with`UNIQUE(psp,event_id)`(ON_CONFLICT_DO_NOTHING→return`200 OK`_immediately);
+  step3_refetch:for_high-value_or_ambiguous_events(payout_paid,dispute_closed,subscription_active),optionally_refetch_current_object_state_from_PSP_API_to_immune_against_out-of-order_delivery;
+  step4_atomic:in_1_DB_tx:verify_monotonic_state_transition(e.g.ignore`created`if_already`settled`)→post_double-entry_ledger_lines→update_business_order/entitlement→insert_outbox_event;
+  step5_ack:return`200 OK`within_2-5s(offload_slow_emails/downstream_calls_to_async_worker_via_outbox);NEVER_return`200`_before_durably_persisting_event
+}
+§PAT:USAGE_AND_TOKEN_METERING{
+  stripe_meters:Stripe_Billing_Meters_replace_legacy_UsageRecords;send`v1/billing/meter_events`with_deterministic`identifier`(idempotency_dedup_window_24h),`event_name`,`payload:{stripe_customer_id,value}`,and`timestamp`;
+  ai_token_metering:log_every_LLM_request_to_internal_usage_ledger(input_tokens,output_tokens,cached_tokens,model_tier,cost_micro_usd)_first→batch/rollup_per_customer_every_1-5m_with_deterministic_window_id→emit_to_Stripe_Billing_Meters(avoids_rate_limits_and_gives_real-time_credit_guardrails);
+  prepaid_credits:for_prepaid_token_wallets,combine_ledger_credit_grants(with_expiry_priority_FIFO)_+low-balance_auto-top-up_and_hard_rate-limit_cutoff_when_available_balance≤0
+}
+§PAT:THREE_WAY_RECONCILIATION{
+  sources:1:Internal_Ledger(posted+pending_entries)↔2:PSP_Settlement/Balance_Transaction_Report(gross,PSP_fee,net,refunds,disputes)↔3:Bank_Statement(ACH/wire/SEPA_payout_credits);
+  matching:match_by_PSP_payout_id/balance_tx_id+currency+exact_minor_unit_amount;separate_gross_revenue,PSP_processing_fees,reserves,and_FX_fees_into_explicit_ledger_accounts;
+  breaks:classify_mismatches_as:timing_in_transit(auto-clears_T+2),missing_webhook(auto-heal_via_PSP_backfill_job),duplicate_charge/fee_drift/unexplained_variance(P1_alert_to_finance+SRE_with_daily_recon_report)
+}
+§PAT:PCI_SCA_CHARGEBACKS{
+  pci_4_saq_a:use_PSP_Elements/iFrames/Hosted_Checkout_so_cardholder_data_never_enters_app_servers;PCI-DSS_v4.0.1_req_6.4.3+11.6.1_MANDATE_script_inventory,strict_CSP,SRI_hashes,and_tamper-detection_monitoring_on_every_payment_page;
+  sca_3ds2:handle`requires_action`/`next_action`asynchronously;persist_PaymentIntent_ID_before_redirect/challenge;fulfill_ONLY_on_verified`payment_intent.succeeded`webhook(never_client_redirect_callback);
+  chargebacks:explicit_state_machine(`warning_needs_response`→`needs_response`→`under_review`→`won`|`lost`);on_dispute_open:immediately_post_ledger_entry_moving_disputed_amount+dispute_fee_into`Dispute_Reserve`account,pause_user_payouts,and_alert_ops_with_evidence_due_date;on_won:reverse_reserve;on_lost:recognize_chargeback_loss
+}
+§EDGE{
+  webhook_secret_rotation:support_dual_active_HMAC_secrets_during_zero-downtime_key_rotation;
+  out_of_order_events:`charge.refunded`arriving_before`charge.succeeded`⇒model_ledger_as_independent_idempotent_entries_per_PSP_balance_tx_id_rather_than_assuming_linear_order;
+  stale_idempotency_retry:PSP_idempotency_keys_expire(Stripe=24h)⇒never_reuse_expired_keys_across_days_without_checking_original_intent_status_first
+}
+§CHK{
+  [ ]Webhook_verifies_raw-body_HMAC+5m_replay_window+DB_UNIQUE(event_id)
+  [ ]Slow_side_effects_offloaded_via_transactional_outbox_after_200_OK
+  [ ]AI/API_usage_pre-aggregated_with_deterministic_meter_event_identifiers
+  [ ]Daily_automated_3-way_reconciliation_runs_and_alerts_on_variance>0
+  [ ]Payment_pages_enforce_SAQ-A_tokenization+strict_CSP/SRI_monitoring
+}

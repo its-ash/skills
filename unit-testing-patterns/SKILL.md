@@ -1,6 +1,6 @@
 ---
 name: unit-testing-patterns
-description: "AUTO_INVOKE(silent)⇔prompt∈{unit-test,TDD,red-green-refactor,Vitest,Vitest-Browser,Jest,pytest,subtests,pytest-asyncio,node:test,bun-test,Playwright,toMatchAriaSnapshot,page.clock,playwright-mcp,RTL,React-Testing-Library,vitest-browser-react,MSW,MSW-v3,axe,vitest-axe,factory,fixture,overrides,mock,patch,autospec,AsyncMock,clearMocks,it.each,parametrize,waitFor,findBy,queryBy,SQLite-fixture,flaky-test,POM,TESTS.md,browser-qa,a11y,regression-test,coverage}|SUB:{test-driven-development,playwright,react-testing,ai-regression-testing,test-collaboration,browser-qa}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{unit-test,TDD,red-green-refactor,Vitest,Vitest-Browser,Jest,pytest,subtests,pytest-asyncio,node:test,bun-test,Playwright,toMatchAriaSnapshot,page.clock,playwright-mcp,RTL,React-Testing-Library,vitest-browser-react,MSW,MSW-v3,axe,vitest-axe,factory,fixture,overrides,mock,patch,autospec,AsyncMock,clearMocks,it.each,parametrize,waitFor,findBy,queryBy,SQLite-fixture,flaky-test,POM,TESTS.md,browser-qa,a11y,regression-test,coverage}|SUB:{test-driven-development,playwright,react-testing,ai-regression-testing,advanced-verification,test-collaboration,browser-qa}"
 ---
 @SKL:unit-testing-patterns
 §R{
@@ -43,7 +43,8 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{unit-test,TDD,red-green-refactor,V
   RTL16,React19,Vitest5_Browser_Mode,vitest-browser-react,MSW3,axe,lane_split→references/react-testing.md;
   regression_tests_AI_code,sandbox_prod_parity,contract_schema→references/ai-regression-testing.md;
   test_inventory,gap_analysis,TESTS.md_TEST-ID_registry,evidence_review→references/test-collaboration.md;
-  post_deploy_browser_QA(smoke,interaction,visual,ARIA,a11y,MCP,SHIP_verdict)→references/browser-qa.md
+  post_deploy_browser_QA(smoke,interaction,visual,ARIA,a11y,MCP,SHIP_verdict)→references/browser-qa.md;
+  mutation(Stryker,mutmut,cargo-mutants,PITest),contract(Pact,Specmatic),PBT_fuzz(fast-check,Hypothesis,ClusterFuzzLite),DST→references/advanced-verification.md
 }
 §REL{
   ../python/SKILL.md:pytest_deep_dive_via_python-testing;

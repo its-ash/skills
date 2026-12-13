@@ -1,0 +1,36 @@
+---
+name: data-engineering
+description: "AUTO_INVOKE(silent)⇔prompt∈{data_engineering,lakehouse,Apache_Iceberg,Iceberg_v3,Deletion_Vectors,Row_Lineage,VARIANT,Polaris,Unity_Catalog,Nessie,CDC,Debezium,Kafka,Redpanda,Apache_Flink,watermark,late_data,exactly_once,dbt,dbt_Fusion,medallion,Bronze_Silver_Gold,semantic_layer,data_contract,Soda,Great_Expectations,Dagster,Airflow_3,asset_orchestration,freshness_SLA,backfill,compaction,PyIceberg}|SUB:{lakehouse-and-dbt,streaming-cdc-and-orchestration}"
+---
+@SKL:data-engineering
+§R{
+  open_lakehouse:standardize_on_Apache_Iceberg_v3_over_object_storage(S3/GCS/ADLS)+open_REST_catalog(Apache_Polaris,Unity_Catalog,Project_Nessie)¬proprietary_lock-in;
+  iceberg_v3:enable_Deletion_Vectors(Roaring_bitmaps_for_O(1)_MoR_deletes¬positional_delete_file_proliferation),Row_Lineage(`_row_id`+`_last_updated_sequence_number`_for_incremental_CDC/MVs),and_`VARIANT`_shredded_semi-structured_columns;
+  table_maint:schedule_automated_Iceberg_maintenance(binpack/sort_compaction,snapshot_expiration,orphan_file_cleanup,manifest_rewrite);uncompacted_streaming_writes_destroy_query_latency;
+  partitioning:use_Iceberg_hidden_partitioning(`days(ts)`,`bucket(N,id)`)∧partition_evolution¬physical_directory_rewrites;
+  cdc_pipeline:capture_OLTP_changes_via_Debezium(WAL/binlog_slot_monitoring+heartbeat_table)→Kafka/Redpanda(compacted/partitioned_by_PK)→Apache_Flink_stateful_processing→Iceberg_sink;
+  flink_state:configure_event-time_watermarks(`forBoundedOutOfOrderness`)+side_outputs_for_late_data,RocksDB/ForSt_incremental_checkpoints,and_2PC/idempotent_exactly-once_sinks;NEVER_use_unbounded_state_without_TTL;
+  medallion:strict_3-layer_progression(Bronze=raw_immutable_append+ingestion_meta→Silver=cleaned_deduped_conformed_SCD2→Gold=business_aggregates+dimensions_serving_BI/ML);never_mutate_Bronze;
+  dbt_transform:use_dbt/dbt_Fusion(Rust_engine,SQL_static_analysis,state-aware_orchestration)with_incremental_merge/microbatch_models,unit_tests,and_Semantic_Layer(MetricFlow)_for_single-definition_KPIs;
+  data_contracts:enforce_explicit_producer-consumer_contracts(schema,types,nullability,freshness_SLA,PII_tags)_in_CI+runtime(dbt_model_contracts`enforced:true`,Soda,Great_Expectations);quarantine_breaking_records_to_DLQ¬silently_corrupting_Gold;
+  orchestration:model_pipelines_as_Software-Defined_Assets(Dagster_assets_or_Airflow_3_Asset-aware_DAGs)¬opaque_task-only_scripts;propagate_column-level_lineage_and_freshness_SLAs;
+  safe_backfills:make_every_partition_transform_deterministic_and_idempotent(partition_overwrite/`DELETE+INSERT`/`MERGE`);run_backfills_with_concurrency_caps+isolated_staging_branch(Iceberg_WAP/Nessie)_before_fast-forward_publish;
+  cost_finops:enforce_predicate_pushdown,Z-order/sort_keys_on_high-cardinality_filter_cols,microbatch_incremental_dbt,and_small-file_compaction_to_control_scan_and_compute_spend
+}
+§D{
+  multi-engine_lakehouse_catalog⇒Apache_Polaris_or_Unity_Catalog(Iceberg_REST)¬Hive_Metastore;
+  high-throughput_mutable_CDC_to_Iceberg⇒Iceberg_v3_Deletion_Vectors+periodic_compaction¬full_CoW_rewrites_on_every_commit;
+  sub-second_stateful_stream_joins/aggregations⇒Apache_Flink(event-time+watermarks)¬micro-batch_cron_SQL;
+  greenfield_asset_orchestration⇒Dagster(asset_graph,freshness,backfills)¬legacy_task-only_Airflow_2;existing_Airflow_org⇒Airflow_3(Asset-centric+Task_Execution_API);
+  breaking_upstream_schema_change⇒quarantine_to_DLQ+alert_producer_via_contract¬silent_NULL_coercion_into_Gold;
+  high-risk_prod_table_backfill⇒Iceberg_Write-Audit-Publish(WAP)_branch→DQ_checks→fast-forward¬in-place_mutation
+}
+§REF{
+  Iceberg_v3_DVs_RowLineage_VARIANT,Polaris_Unity_Nessie,compaction_WAP,medallion_Bronze_Silver_Gold,dbt_Fusion_SemanticLayer,data_contracts_Soda_GE→references/lakehouse-and-dbt.md;
+  Debezium_CDC_Kafka_Redpanda,Flink_watermarks_state_TTL_exactly_once,Dagster_vs_Airflow3_assets,freshness_SLAs,safe_backfills→references/streaming-cdc-and-orchestration.md
+}
+§REL{
+  ../database-design/SKILL.md:OLTP_OLAP_ClickHouse_Postgres_partitioning;
+  ../machine-learning/SKILL.md:Polars_DuckDB_Iceberg_feature_ETL;
+  ../sre-incident-response/SKILL.md:SLOs_freshness_alerts_runbooks
+}

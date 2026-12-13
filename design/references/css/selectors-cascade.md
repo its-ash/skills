@@ -13,7 +13,7 @@ bump(prefer layers)⇒.btn.btn|:is(.btn,#\#);
 @layer reset,base,components,utilities;(declare once,first);@import url("r.css") layer(reset);@import url(v.css) layer(vendor);@layer components{…} @layer components.overrides{…};
 cascade⇒later_layer>earlier(∀spec);unlayered>all_layers;!important reverses(earlier>later);
 anon @layer{…}¬appendable;revert-layer⇒prev layer;Baseline 2022(Chrome 99,FF 97,Safari 15.4);Tailwind v4=@layer theme,base,components,utilities;
-@scope(.card){:scope{…}img{…}} @scope(.tabs) to (.tab-panel){a{…}}(donut stops at inner;proximity wins ties;Chrome 118+,Safari 17.4+,FF)
+@scope(.card){:scope{…}img{…}} @scope(.card) to (.card-slot,.nested-card){a{…}}(donut_scoping:upper_root_inclusive,lower_limit_exclusive—styles_stop_at_inner_boundary_preventing_leak_into_slotted/nested_widgets;inline`<style>@scope{…}</style>`implicitly_scopes_to_parent_el;cascade:closer_scope_proximity_beats_source_order_on_equal_spec;`:scope`_targets_root(0,1,0),`&`_matches_root_selector_spec;Chrome_118+,Safari_17.4+,FF_146+)
 }
 §PAT:Nesting_Has{
 .card{& h2{…}&:hover{…}.dark &{…}@media(width>=40rem){…}}(no_&≡descendant,el selectors late 2023;like :is(),#b elevates both;Baseline 2023);

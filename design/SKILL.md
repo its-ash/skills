@@ -1,6 +1,6 @@
 ---
 name: design
-description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,web_project,website,Next.js,React,Vue,Nuxt,Astro,frontend,page,card,form,button,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,Fluent,Material,Carbon,Radix,Base_UI,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{component-library,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,Next.js,React,Vue,Nuxt,Astro,frontend,page,card,form,button,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,Fluent,Material,Carbon,Radix,Base_UI,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{component-library,ai-generative-ui,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
 ---
 @SKL:design
 §R{
@@ -56,6 +56,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,web_project,website,Nex
   Tailwind_4.3_setup,CSS_first_@theme,light-dark()_theming→references/tailwind-css.md;
   Three.js_r187+_API,WebGPU/TSL,R3F_9→references/threejs.md;
   GSAP_3.15+_API,timelines,ScrollTrigger,useGSAP→references/gsap.md;
+  streaming_UI_no_CLS,AG-UI,A2UI,MCP_Apps,HITL_approval_diffs,citations,voice_AI_WebRTC_barge_in→references/ai-generative-ui.md;
 }
 §REL{
   ../frontend-development/SKILL.md:React,Next.js,TS,MUI,TanStack;

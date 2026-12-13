@@ -13,6 +13,18 @@
   scripted_ci:Grafana_k6(2.0+:JS/TS,`expect()`,OTel,Playwright_browser_perf,MCP):`k6 run --summary-export=bench.json load.js`;
   node_prog:autocannon:`npx autocannon -c 10 -a 100 http://localhost:3000/api/items`
 }
+§M2B_LOAD_STRESS_SOAK{
+  open_vs_closed_model:prefer_k6_`constant-arrival-rate`/`ramping-arrival-rate`(open_model:fixed_RPS_independent_of_server_latency⇒avoids_Coordinated_Omission)over_`ramping-vus`(closed_model:slow_server_throttles_client_masking_tail_latency);set_`preAllocatedVUs`+`maxVUs`headroom_so_k6_never_drops_iterations;
+  profiles:{
+    smoke:1-5_RPS_1m(verify_script+0_errors);
+    ramp_load:ramp_0→expected_peak_RPS→hold_10-15m→ramp_down(validate_SLOs_at_target_capacity);
+    spike:baseline→instant_5-10x_burst_2m→baseline(test_autoscaling,rate_limiters,circuit_breakers,recovery);
+    soak_endurance:80%_peak_RPS_for_4-24h(catch_memory_leaks,FD/conn_pool_exhaustion,log_disk_fill,GC_degradation);
+    breakpoint_stress:step_increase_RPS_until_SLO_breach_or_abortOnFail(find_exact_saturation_knee_and_failure_mode)
+  };
+  alt_tool:Artillery(YAML_scenarios+Playwright_browser_hybrid+AWS_Fargate/Lambda_distributed_runners);
+  slo_ci_gate:k6_`thresholds`fail_CI_exit_code_99_on_breach(`http_req_duration:['p(95)<250','p(99)<500']`,`http_req_failed:['rate<0.005']`,`dropped_iterations:['count==0']`);export_metrics_via_OTLP_to_Prometheus/Grafana_to_correlate_with_server_CPU/DB/GC
+}
 §M3_BUILD{cold_build,incremental/HMR,tests,typecheck,lint,bundle_size_delta,docker_build}
 §M4_DIFF{save(`benchmarks/baseline.json`∈Git)→Δ→remeasure(same_in,env,cold_vs_warm)→cmp(Metric,Before,After,Delta,Verdict∈{WARN,BETTER});CI:per_PR(LHCI+k6);post:[canary-watch.md](canary-watch.md);pre:+[browser-qa](../../unit-testing-patterns/references/browser-qa.md)}
 §LOOP{

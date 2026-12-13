@@ -1,0 +1,38 @@
+---
+name: sre-incident-response
+description: "AUTO_INVOKE(silent)⇔prompt∈{SRE,incident_response,incident_commander,on_call,SEV1,SEV0,pager,PagerDuty,Incident.io,SLO,SLI,error_budget,MWMBR,burn_rate,release_freeze,runbook,mitigate_first,postmortem,blameless_postmortem,COE,contributing_factors,chaos_engineering,game_day,steady_state,blast_radius,AWS_FIS,LitmusChaos,Chaos_Mesh,AIOps,alert_correlation,alert_fatigue,MTTR,MTTD,status_page}|SUB:{incident-command-and-slos,chaos-and-postmortems}"
+---
+@SKL:sre-incident-response
+§R{
+  lifecycle:5_stages(Prepare→Detect→Respond→Recover→Learn);treat_every_SEV1/2_as_closed-loop_system_improvement¬one-off_firefight;
+  mitigate_first:restore_customer_SLIs_BEFORE_root-cause_diagnosis(rollback,feature-flag_kill,traffic_drain,scale-out,failover);capture_minimal_forensics(heap/trace/logs)_only_if_non-blocking;
+  ics_roles:assign_explicit_IC(Incident_Commander,decisions/coordination,never_types_commands)+OL(Operations_Lead,hands-on_mitigation)+CL(Communications_Lead,status_page/stakeholders/cadence)+Scribe(timeline);IC_delegates_all_execution;
+  sev_matrix:define_objective_SEV0-SEV4_triggers(user_impact_%,revenue/data_loss,SLA_breach)∧empower_anyone_to_declare_or_upgrade_SEV_without_approval;
+  slos_slis:measure_user-facing_SLIs(availability,p99_latency,freshness,correctness)_at_load-balancer/client_edge¬CPU/RAM_proxies;alert_on_SLO_symptom¬cause;
+  mwmbr:Multi-Window_Multi-Burn-Rate_alerts_only(2%_budget@1h/5m_page,5%@6h/30m_page,10%@3d/6h_ticket);require_both_long+short_windows_burning_to_eliminate_flapping_and_fast-reset_after_mitigation;
+  error_budget:enforce_written_Error_Budget_Policy(budget=1-SLO);exhaustion⇒automatic_feature_release_freeze(only_P0_fixes,security,reliability_work)_until_rolling_window_recovers;
+  runbooks:executable_idempotent_decision_trees_linked_directly_from_alert_annotations;test_quarterly_in_Game_Days;stale_runbook=production_hazard;
+  comms_cadence:publish_status_page_within_15m_of_SEV1_confirm+fixed_update_cadence(15-30m_SEV1,1h_SEV2)_even_when_"still_investigating";separate_internal_war-room_from_external_comms;
+  blameless_pm:mandatory_within_48-72h_for_SEV1/2_and_near-misses;assume_engineers_acted_rationally_with_available_context;ban_human-error_as_root_cause⇒identify_systemic_contributing_factors;
+  action_items:cap_postmortem_AIs_to_3-5_high-leverage_preventive/detective_fixes_with_named_owner,due_date,priority,and_tracking_ticket(SLO-linked_completion_rate);
+  chaos_guardrails:define_quantitative_steady-state_hypothesis+automated_abort_conditions(SLO_burn,error_rate,canary_health)_BEFORE_injecting_faults;start_smallest_blast_radius(single_pod/AZ/1%_canary);
+  game_days:schedule_announced_cross-team_Game_Days_quarterly(failover,region_evac,DB_promotion,cert_expiry,backup_restore)→graduate_proven_experiments_to_continuous_CI/prod_chaos(AWS_FIS,Chaos_Mesh,LitmusChaos);
+  aiops_guardrails:use_AIOps_for_alert_dedup,topology_correlation,and_trace/log_summarization_ONLY_with_grounded_telemetry_citations;NEVER_auto-execute_destructive_prod_remediations_without_human_IC_approval_or_bounded_reversible_policy
+}
+§D{
+  active_SEV1_with_recent_deploy⇒immediate_rollback/flag-kill_first¬live_debugging_in_prod;
+  noisy_static_threshold_alerts(CPU>80%)⇒replace_with_MWMBR_SLO_burn_alerts¬raising_threshold;
+  error_budget_exhausted⇒freeze_feature_deploys+prioritize_reliability_backlog¬waiving_SLO_silently;
+  Kubernetes_fault_injection⇒Chaos_Mesh_or_LitmusChaos(CRD-native)¬ad-hoc_kubectl_delete;cloud_infra/AZ/RDS/EC2_faults⇒AWS_FIS(IAM+CloudWatch_stop_conditions)¬custom_scripts;
+  single-person_IC_typing_commands⇒split_IC_and_OL_immediately¬hero_debugging;
+  AIOps_incident_copilot⇒read-only_triage+correlated_hypotheses+runbook_lookup¬autonomous_prod_mutation
+}
+§REF{
+  5stage_lifecycle,ICS_roles,SEV_matrix,mitigate_first_runbooks,MWMBR_math,error_budget_policy,AIOps_guardrails→references/incident-command-and-slos.md;
+  blameless_postmortem_template,contributing_factors,action_item_governance,chaos_steady_state,blast_radius,AWS_FIS_ChaosMesh_Litmus,Game_Days→references/chaos-and-postmortems.md
+}
+§REL{
+  ../devops-iac/SKILL.md:OTel_Prometheus_Grafana_K8s_rollbacks;
+  ../systematic-debugging/SKILL.md:root_cause_analysis_flamegraphs_traces;
+  ../web-quality-audit/SKILL.md:canary_watch_latency_SLOs
+}

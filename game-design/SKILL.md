@@ -1,0 +1,32 @@
+---
+name: game-design
+description: "AUTO_INVOKE(silent)⇔prompt∈{game_design,GDD,core_loop,mechanics,progression,game_economy,balancing,difficulty_curve,DDA,level_design,monetization,playtest,game_telemetry,FTUE,drop_rate,XP_curve}"
+---
+@SKL:game-design
+§R{
+  frame:id(genre,audience,platform,session_len,monetization,KPIs)→def(core_loop,verbs,resources,constraints,win/loss);
+  loops:1_primary_loop+1_secondary_loop∧split(skill,luck,time,money)∧FTUE<60s∧feedback∀fail;
+  edge_cases:handle(AFK,disconnect,exploit,a11y)∧design_for_fail_recovery;
+  progression:milestones+visible_prog∧reward(skill,effort,time)∧cadence(imm,sess,day,wk,season)∧catchup+anti_grind;
+  fairness:¬P2W_in_competitive∧free_core_viable∧disclose_RNG_odds∧¬dark_patterns;
+  economy:map(sources,sinks,exchanges,caps)∧model(inflation,scarcity,utility)∧price(utility,rarity,social);
+  balancing:explicit_formulas(dmg,HP,XP,drop,cost)∧exp|log_curves+named_consts∧test_across_skill_dist;
+  difficulty:DDA⇒transparent_signals∧cap_rubber_banding∧recoverable_fail_states;
+  level_flow:1_concept_per_level(intro→practice→test→combine)∧pace(rest,spike)∧landmarks/affordances/hazards∧val(travel_time,checkpoints);
+  psych:intrinsic+extrinsic_goals∧SDT(autonomy,competence,relatedness)∧respect_player_time∧opt_challenge+cosmetics;
+  a11y_plat:remap_controls,subtitles,colorblind,UI_scale,reduce_motion/flash,adapt_input,offline/low_bw/low_hw,l10n(num,curr,cult);
+  telemetry:hypotheses+rep_players+measure(completion,time,err,frustration,enjoyment)+A/B_guardrails+log(econ,prog,bal)→prioritized_Δ;
+  deliver:GDD(overview,loop,mech,prog,econ,diff,lvl,UX,a11y,telem)+formulas/consts+journey/flow_diags+playtest_plan;
+}
+§D{
+  progression_curve⇒use(`XP(n)=base*(n^exp)+linear_offset`)¬arbitrary_hand_tuned_jumps;
+  loot_or_drop_tuning⇒use(`clamp(base_rate*(1+luck_mod),min_rate,max_rate)`)+disclose_odds¬opaque_RNG;
+  economy_inflation⇒add_meaningful_sinks+caps_before_nerfing_sources¬unbounded_faucets;
+  new_mechanic_intro⇒teach_via_safe_level_beat(intro→practice→test→combine)¬wall_of_text_tutorial;
+  monetization_design⇒cosmetics/convenience+viable_free_core¬P2W_or_dark_patterns;
+}
+§REL{
+  ../design/SKILL.md:HUD_UI_flows_onboarding;
+  ../ux-research/SKILL.md:playtest_protocols_usability_metrics;
+  ../product-strategy/SKILL.md:retention_KPIs_monetization_strategy;
+}

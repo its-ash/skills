@@ -1,0 +1,37 @@
+---
+name: llm-inference-and-post-training
+description: "AUTO_INVOKE(silent)⇔prompt∈{LLM_inference,vLLM,SGLang,PagedAttention,RadixAttention,prefix_caching,PD_disaggregation,prefill_decode,llm-d,KV_cache,speculative_decoding,EAGLE-3,FP8,INT4,AWQ,GGUF,quantization,TTFT,TPOT,ITL,Multi-LoRA,post_training,fine_tuning,SFT,LoRA,QLoRA,Unsloth,Axolotl,TRL,DPO,GRPO,RLVR,verifiable_rewards,synthetic_data,catastrophic_forgetting,rollout_engine}|SUB:{inference-serving,post-training-and-alignment}"
+---
+@SKL:llm-inference-and-post-training
+§R{
+  slos_first:define_serving_SLOs_before_sizing_GPUs:TTFT(Time_to_First_Token,prefill-bound),TPOT/ITL(Inter-Token_Latency,decode/HBM-bandwidth-bound),and_throughput(tok/s/GPU)_at_target_concurrency;
+  engine_choice:use_vLLM(PagedAttention,broad_model/hardware_matrix,Multi-LoRA_serving,v1_engine)_or_SGLang(RadixAttention_tree_KV_prefix_cache,fast_structured_decoding_xgrammar/constrained_FSM,high-speed_RL_rollouts);never_serve_prod_LLMs_with_raw_HF_`generate()`;
+  prefix_routing:deploy_prefix-aware_request_routing(`llm-d`,SGLang_Router,vLLM_Production_Stack)_over_distributed_KV_cache(LMCache/NIXL)¬round-robin_LB(destroys_KV_cache_hit_rate_on_long_system_prompts/agents);
+  pd_disagg:separate_Prefill(compute-bound)_and_Decode(memory-bandwidth-bound)_pools_with_RDMA/NIXL_KV_transfer_when_long-context_prefills_spike_decode_ITL_tail_latency;
+  speculative:enable_Speculative_Decoding(EAGLE-3_feature-level_draft_head_or_small_draft_model)_for_low-to-medium_concurrency_latency-critical_decode(2-3x_speedup,exact_distribution_via_rejection_sampling);disable_under_saturated_high-batch_load;
+  quantization:default_FP8_W8A8_dynamic(Hopper/Blackwell_H100/B200,near-lossless,2x_throughput)+FP8_KV_cache;use_AWQ/GPTQ/INT4_W4A16_for_memory-bound_consumer/Ampere_GPUs;GGUF_for_local_CPU/Apple_Silicon(llama.cpp);ALWAYS_run_task_evals_post-quantization;
+  post_train_gate:exhaust_prompting,few-shot,and_RAG_before_fine-tuning;fine-tune_for_style/format_reliability,domain_reasoning,distillation_to_smaller_models,or_latency/cost_compression;
+  peft_vs_sft:start_with_LoRA/QLoRA(r=16-64,all_linear_modules`q,k,v,o,gate,up,down`)_via_Unsloth/Axolotl/TRL;use_full_SFT_only_with_large_curated_datasets(≥50k_diverse_examples)_and_sufficient_HBM_to_avoid_overfitting;
+  alignment_rl:use_DPO(Direct_Preference_Optimization,offline_chosen/rejected_pairs)_for_style/tone/helpfulness_alignment;use_GRPO(Group_Relative_Policy_Optimization)_with_verifiable_rewards(RLVR:unit_tests,math_verifiers,SQL/schema_validators)_for_reasoning_and_tool_use;
+  rollout_arch:decouple_GRPO/RL_rollout_generation_onto_async_vLLM/SGLang_worker_engines_with_fast_weight_sync(NCCL/IPC)_to_eliminate_training_idle_time;
+  data_curation:quality>volume(1k_verified_clean_examples_beats_100k_noisy_scrapes);deduplicate(MinHash/embedding),filter_by_verifier/LLM-judge,and_strictly_decontaminate_against_all_eval_benchmarks;
+  forgetting_eval:mix_5-15%_general_instruction/replay_data_into_SFT_and_evaluate_both_target_metrics_AND_general_capabilities+safety_refusal_suites_on_every_checkpoint_to_catch_catastrophic_forgetting
+}
+§D{
+  multi-turn_agents_or_shared_system_prompts⇒SGLang_RadixAttention+prefix-aware_routing(`llm-d`)¬random_load_balancing;
+  100+_tenant_adapters_on_1_base_model⇒vLLM_Multi-LoRA_dynamic_serving¬separate_model_deployments;
+  long_input_prompts_causing_decode_stutter⇒Prefill/Decode_disaggregation+chunked_prefill¬colocated_unbounded_prefill;
+  low-concurrency_coding/chat_needing_2-3x_faster_TPOT⇒EAGLE-3_speculative_decoding¬buying_larger_TP_group;
+  verifiable_domain(code,math,SQL,JSON_tools)⇒GRPO/RLVR_with_deterministic_reward_functions¬noisy_LLM-only_reward_model;
+  subjective_tone/safety_preference_pairs⇒DPO_or_SimPO(no_critic_model)¬PPO_with_separate_value_network;
+  single-GPU_fast_LoRA/QLoRA_iteration⇒Unsloth_or_TRL¬full_FSDP_training;multi-node_YAML_reproducible_runs⇒Axolotl+FSDP2/DeepSpeed
+}
+§REF{
+  vLLM_vs_SGLang,PagedAttention_RadixAttention,PD_disaggregation,llm-d_prefix_routing,EAGLE-3_speculative,FP8_AWQ_GGUF,TTFT_TPOT_ITL_SLOs→references/inference-serving.md;
+  SFT_vs_LoRA_QLoRA,Unsloth_Axolotl_TRL,DPO_vs_GRPO_RLVR,vLLM_SGLang_rollouts,synthetic_data_decontamination,catastrophic_forgetting_evals→references/post-training-and-alignment.md
+}
+§REL{
+  ../machine-learning/SKILL.md:PyTorch_FSDP2_bfloat16_safetensors_eval_gates;
+  ../ai-agent-engineering/SKILL.md:agent_eval_harness_cost_routing;
+  ../devops-iac/SKILL.md:K8s_GPU_scheduling_observability
+}

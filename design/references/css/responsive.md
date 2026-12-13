@@ -19,7 +19,7 @@ inline-size⇒¬shrink-to-fit(inline-block,flex:none,abs sans width)⇒0-collaps
 size⇒height query∧explicit height;unnamed @container⇒nearest ancestor;
 units:cqi,cqb,cqw,cqh,cqmin,cqmax(clamp(1rem,4cqi,2rem));
 name-only(@container card{…})⇒Chrome 148,FF 149,Safari 26.4;size_CQ⇒Baseline 2023(Chrome 105,Safari 16,FF 110);
-style_CQ:@container style(--variant:compact)|style(--columns>3)(all_els=style_container;Chromium+Safari 18+,check FF;ranges+if() Chrome 142+);
+style_CQ:`@container style(--variant: compact){.card{padding:var(--space-2)}}` | combinators:`@container style(--theme: dark) and (not style(--elevated: true)){…}` | range:`@container style(--columns > 3){…}`(all_els_are_style_containers_by_default—no_`container-type`_req;queries_parent/ancestor_custom_props¬self;ideal_for_multi_prop_DS_variants_replacing_space_toggle_hacks;Chromium+Safari_18+,range+`if()`_Chrome_142+,check_FF_support⇒base_styles_first);
 scroll-state:container-type:scroll-state;position:sticky;top:0→@container scroll-state(stuck:top|snapped:x|scrollable:top)(Chrome 133+,enhancement)
 }
 §PAT:Fluid_VP_Images{

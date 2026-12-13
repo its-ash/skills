@@ -4,7 +4,22 @@
 §PHIL{evals=unit_tests_of_AI:define_before_impl→run_continuously→track_regressions_per_Δ→measure_pass@k_and_pass^k}
 §ANATOMY{
   Task(spec+fixtures)→Trial(1_stochastic_run)→Transcript(full_prompts,tool_calls,reasoning)→Outcome(final_env_state/artifacts)→Grader;
-  rule:grade_Outcome(final_state)>rigid_trajectory(agents_take_valid_alt_paths);inspect_Transcripts_to_diagnose_fails∧calibrate_judges
+  rule:grade_Outcome(final_state)+Step_Level_Trajectory(for_multi_step_agents);¬overfit_to_1_rigid_path_order_but_DO_score_trajectory_quality;inspect_Transcripts_to_diagnose_fails∧calibrate_judges
+}
+§TRAJECTORY{
+  why:final_outcome_alone_misses_lucky_guesses,wasted_token_loops,wrong_tool_retries,and_silent_side_effects;
+  dims:{
+    plan_quality:decomposition_matches_constraints+minimal_redundant_steps(step_efficiency_ratio);
+    tool_selection:precision/recall_of_invoked_tools_vs_required_tool_set(penalize_hallucinated_or_unsafe_tools);
+    arg_fidelity:schema_validity+grounded_param_values(no_fabricated_IDs/paths/filters);
+    error_recovery:graceful_adaptation_on_tool_4xx/5xx/empty_result(¬infinite_retry_same_bad_args)
+  };
+  scoring:combine_deterministic_trace_assertions(tool_call_schema,budget_cap,forbidden_tools)+LLM_trajectory_rubric(plan/recovery)alongside_Outcome_grader
+}
+§TOOLS_2026{
+  Promptfoo:declarative_`promptfooconfig.yaml`_CI_evals(providers,prompts,tests,assertions:`equals`,`is-json`,`llm-rubric`,`javascript`)+`promptfoo redteam`(automated_multi_turn_adversarial_red_teaming:prompt_injection,jailbreak,PII_leak,excessive_agency,OWASP_LLM/ASI);`npx promptfoo eval --ci`;
+  DeepEval:pytest_native_Python_evals(`deepeval test run`)w/_typed_RAG_and_agent_metrics(`FaithfulnessMetric`,`AnswerRelevancyMetric`,`ContextualPrecisionMetric`,`ToolCorrectnessMetric`,`TaskCompletionMetric`,`ArgumentCorrectnessMetric`)_integrated_directly_into_existing_CI_pytest_suites;
+  Braintrust_Arize_Phoenix:versioned_eval_datasets+side_by_side_experiment_scoring+production_OTel_trace_ingestion→online_scoring(drift/hallucination_monitors)→1_click_promote_prod_failures_into_regression_datasets(closed_eval_flywheel)
 }
 §EVAL_TYPES{
   Capability:`[CAPABILITY EVAL: <name>]`{Task,Success Criteria[- [ ]],Expected Output}(starts_low_pass_rate_for_hill_climbing→graduate_solved_to_Regression);

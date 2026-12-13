@@ -1,0 +1,53 @@
+@REF:distributed-systems-scale
+§REL{../SKILL.md:parent_arch;patterns-and-ddd.md:monolith_DDD_outbox_saga;../../devops-iac/references/cloud-architecture.md:cloud_infra;../../devops-iac/references/observability.md:SLO_MWMBR_OTel;../../ai-agent-engineering/SKILL.md:agent_loops_routing;../../database-design/SKILL.md:sharding_replication}
+§WHEN{blast_radius_isolation,multi_region_active_active,consensus_quorum,durable_workflows,AI_inference_arch,capacity_planning,load_shedding,tail_latency}
+§R{
+  scale_out≺exhaust(vertical_scale+caching+indexing);¬add_dist_complexity_for_hypothetical_load;
+  blast_radius⇒cell_based_arch(shared_nothing_cells+thin_stateless_routing_layer+control_vs_data_plane_split);
+  data_plane_MUST_survive_control_plane_outage(static_stability:pre_provisioned_routing_tables,local_caches,no_sync_CP_calls_on_hot_path);
+  multi_region_write⇒pick_explicit_tradeoff(region_pinned_home_cell|CRDT_convergent|quorum_consensus)¬naive_async_LWW_on_financial_or_invariant_state;
+  durable_exec⇒workflow_code_MUST_be_deterministic(¬wall_clock,¬Math.random,¬direct_IO_in_workflow);side_effects∈idempotent_activities;
+  live_workflow_Δ⇒version/patch_API(getVersion/patched)¬break_in_flight_history_replay;
+  AI_serving⇒prefix_aware_routing+tiered_caches(exact_KV→semantic_embed→prompt_cache)+multi_provider_fallback_gateway+input/output_guardrails;
+  overload⇒shed_load_early_at_edge(AIMD_adaptive_concurrency+priority_queues+deadline_propagation)¬unbounded_queues∨blind_retries(retry_storm)
+}
+§PAT:cell_based_arch{
+  cell:self_contained_unit(compute+DB+cache+queue,fixed_max_cap,shared_nothing_across_cells);scale_by_adding_cells(¬growing_1_monolith_DB);
+  router:thin_stateless_cell_router(tenant_id|account_id→cell_id_lookup_cached);zero_biz_logic_in_router;
+  planes:Control_Plane(provision,migrate,config,deploy_canary_cell_first)≠Data_Plane(serve_reqs_independently_if_CP_down);
+  shuffle_sharding:assign_each_tenant_k_of_N_cells/workers(C(N,k)_combos)⇒poison_pill_tenant_impacts_≤1/C(N,k)_peers;
+  poison_pill:bulkhead_per_tenant+cell_quarantine+circuit_breaker+dead_letter_isolation;
+  deploy:canary_cell(internal/1%)→wave_rollout(1_cell→10%→50%→100%)_w/_auto_rollback_on_SLO_burn
+}
+§PAT:multi_region_consensus{
+  active_active_modes:{
+    region_pinned(preferred_for_OLTP):tenant_homed_in_1_primary_region(local_R/W_low_lat)+async_cross_region_DR_replica+cell_migration_for_relocation;
+    CRDTs(convergent_state):state_or_op_based(G-Counter,PN-Counter,OR-Set,LWW-Element-Set,RGA/Yjs_collab)⇒AP_local_writes_w/_deterministic_merge(¬arbitrary_cross_entity_invariants);
+    LWW(last_write_wins):HLC(Hybrid_Logical_Clock)+node_tiebreak;unsafe_for_counters/inventory/balances(silent_lost_updates);
+    consensus(Raft,Paxos,Spanner_TrueTime):quorum_2f+1(3_or_5_nodes/AZs);write_lat≥1_RTT_to_nearest_quorum_majority(cross_region_30-150ms);leader_leases_or_read_index_for_linearizable_reads
+  };
+  split_brain:odd_voter_count+fencing_tokens(monotonic_epoch_validated_by_storage)+witness/arbiter_AZ+STOMITH/lease_expiry;¬2_node_active_active_quorum
+}
+§PAT:durable_execution{
+  engines:Temporal(event_history_replay,workers,signals/queries/updates),Restate(durable_RPC/virtual_objects_journal),Inngest(step.run_memoized_HTTP_serverless);
+  determinism_rules:workflow_fn_replays_from_event_log⇒use_engine_API_only(workflow.now(),workflow.uuid4(),workflow.sleep(),deterministic_RNG);ban_direct_HTTP/DB/env/thread_spawn_in_workflow_body;
+  activities:wrap_all_IO/LLM_calls_in_activities_w/_idempotency_key+bounded_timeouts(StartToClose,ScheduleToClose,HeartbeatTimeout)+exponential_backoff_retry_policy+non_retryable_err_types;
+  versioning:in_flight_workflows_last_days/months⇒use_patched()/getVersion()_branches∨worker_build_id_versioning(Temporal_Rainbow_Deploys)→retire_old_branch_after_drain;
+  durable_AI_loops:each_LLM_turn+tool_call=durable_step/activity(survives_crash/rate_limit/timeout_wo_losing_context);HITL_approval=durable_signal/await_promise(0_compute_while_waiting_days);continue_as_new_to_bound_event_history_size
+}
+§PAT:ai_native_arch{
+  prefix_aware_routing:route_requests_sharing_system_prompt/KV_prefix_to_same_GPU_replica(vLLM/SGLang_RadixAttention/llm-d)⇒hit_KV_cache+cut_TTFT_50-80%;
+  model_gateway:unified_proxy(LiteLLM,Portkey,Bifrost,Envoy_AI_Gateway)→tier_routing(cheap_fast→frontier_fallback),provider_failover_on_429/5xx,token_budget_caps,per_tenant_rate_limits,OTel_gen_ai_telemetry;
+  hybrid_RAG:BM25_lexical+dense_vector_ann→RRF(Reciprocal_Rank_Fusion)→cross_encoder_reranker(Cohere/BGE/ZeroEntropy)→context_compression+citation_grounding;
+  cache_tiers:1_exact_KV(hash(model,sys,prompt,temp=0))→2_provider_prompt_cache(prefix_breakpoints_on_static_sys/tools/docs)→3_semantic_embedding_cache(cosine≥0.95_per_tenant_ACL_scoped;skip_on_PII/time_sensitive);
+  guardrails:async_parallel_input_guard(prompt_injection,PII_redact,topic_policy)+output_guard(schema_val,hallucination/grounding,toxicity,DLP)w/_fail_closed_for_high_risk
+}
+§PAT:capacity_load_shedding{
+  littles_law:L=λ×W(concurrency=arrival_rate×latency);size_pools_from_peak_λ×p99_W(¬avg_W);
+  USL(Universal_Scalability_Law):C(N)=N/(1+α(N-1)+βN(N-1))(α=contention/locks,β=coherency/crosstalk→retrograde_throughput_past_knee);
+  tail_lat_amp:fan_out_to_M_backends⇒P(all≤p99)=0.99^M(M=100⇒63%_reqs_hit_p99);mitigate:hedged_requests(send_backup_at_p95_with_cancel),tied_requests,bounded_fanout;
+  AIMD_concurrency:Netflix_Concurrency_Limits/Vegas/Gradient2(additive_increase_on_low_RTT,multiplicative_decrease_on_queueing_delay)⇒auto_right_size_inflight_limit_wo_static_magic_numbers;
+  priority_queues:CoDel/LIFO_for_freshness+priority_tiers(P0_health/checkout>P1_interactive>P2_batch/background);shed_P2_first_with_HTTP_429/503+Retry-After;
+  deadline_prop:pass_remaining_budget_ms_across_RPCs(gRPC_timeout/header);abort_work_when_deadline_expired;retry_budget(cap_retries_≤10%_of_traffic+jitter)
+}
+§CHK{cell_size_cap+stateless_router_defined;data_plane_survives_CP_outage;multi_region_consistency_tradeoff_explicit(no_silent_LWW_on_money);durable_workflow_deterministic+versioned+continue_as_new;AI_gateway_has_fallback+prefix_routing+ACL_scoped_cache+guardrails;AIMD_shedding+priority_tiers+deadline_propagation+retry_budget_in_place}
