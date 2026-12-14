@@ -1,0 +1,19 @@
+@REF:server-api-rules
+§REL{../SKILL.md;mql5-rules.md;../../cpp/SKILL.md}
+§WHEN{auditing|writing|reviewing:broker_side_MT5_Server_API_plugins,`MT5APIServer.h`,`MT5APIReport.h`,`IMTServerPlugin`,`IMTServerAPI`,`MTServerCreate`,`IMTConPluginSink`}
+§ARCH{
+  runtime:native_x64_C++_DLL_inside_MT5_Trade_Server_process@full_rights_system_plugin_login;blast_radius=entire_brokerage_server;
+  lifecycle:`MTServerAbout()`(register)→`MTServerCreate()`(instantiate)→`IMTServerPlugin::Start(IMTServerAPI*)`(subscribe_hooks/sinks)→`IMTConPluginSink`(live_param_updates)→`Stop()`(unsub,stop/join_threads,flush/persist)→`Release()`(free_all_SDK_ifaces)
+}
+§R{
+  MT5-SRV-01:zero_blocking_in_hooks/sinks(trade_req,commission,swap,price)⇒¬{network_IO,disk_IO,sleep,heavy_locks};return_promptly(<10us_budget_on_hot_hooks);offload_heavy_work→lock_free/bounded_async_worker_queue;
+  MT5-SRV-02:concurrent_server_threads_invoke_hooks+sinks_simultaneously⇒guard_all_shared_state(`std::mutex`/`std::shared_mutex`/`std::atomic`);¬hold_plugin_lock_across_MT5_SDK_calls(deadlock_risk);`Stop()`/`Release()`_must_unsub_all_sinks/hooks,stop+join_all_workers,call_`Release()`_on_every_SDK_object,and_leak_0_handles_across_hot_reloads;persist_operational_state(e.g.margin_call/stopout_cooldowns)_across_restarts;
+  MT5-SRV-03:build_strictly_x64_DLL+static_CRT(`/MT`,¬`/MD`,¬x86)_matching_SDK_build;inspect_workspace_local_`MT5APIServer.h`_for_exact_method_sigs(never_guess);throttle_`*Request`_API_calls_to_avoid_server_overload;bound_report/audit_buffers;use_64bit_math+monotonic_ticks;handle_`MT_RET_ERR_NOTIMPLEMENT`_gracefully(e.g.AT2_compatible_servers)
+}
+§CHK{
+  build:{x64_only,`/MT`_static_CRT,SDK_build_ver_match,local_`MT5APIServer.h`_sigs_verified};
+  hooks:{no_blocking_IO,no_sleep,bounded_queue_with_backpressure/drop_policy,no_unbounded_allocs};
+  concurrency:{no_unsync_globals,lock_order_documented,no_SDK_callback_under_plugin_mutex};
+  hot_reload:{`Stop()`_unsubscribes_before_thread_join,all_workers_joined,all_`IMT*`→`Release()`,idempotent_re-init,cooldown/alert_state_persisted};
+  resilience:{`*Request`_rate_limited,report_mem_capped,64bit_overflow_safe,`MT_RET_ERR_NOTIMPLEMENT`_handled}
+}
