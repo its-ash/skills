@@ -1,0 +1,72 @@
+@REF:ux-ui-optimizer
+@PARENT:[design](../SKILL.md)
+§REL{../SKILL.md:§R_a11y+ux_states;component-library.md:7_states+overlays+forms;design-system.md:DTCG_tokens+10dim_audit;mobile-design.md:HIG/M3_targets+thumb_zone;css/accessibility.md:1.4.12+2.4.11+reduced_motion;../../web-quality-audit/references/web-accessibility.md:WCAG2.2+APCA+forced-colors;../../ux-research/SKILL.md:heuristic_eval+real_user_validation;../../unit-testing-patterns/references/playwright.md:AxeBuilder+toHaveScreenshot+toMatchAriaSnapshot}
+§WHEN{audit_UX,optimize_UI,run_UX_review,/ux-ui-optimizer,pre_release_UI_QA,fix_a11y∨form_UX,enforce_tokens,responsive∨native_mobile_layout}
+§CTX{
+  read≺inspect∨edit:{tokens.json(DTCG_2025.10:$value,$type,$description,{group.token}∨$ref_aliases),DESIGN.md(palette,type_scale,spacing_grid,comp_contracts,banned_defaults),PRODUCT.md(personas,top_3-5_flows,domain/regulatory)};
+  tokens.json∉∨incomplete⇒¬edit_styles∧open_reply:"Guidance-only mode: tokens.json is missing or incomplete. No code edits applied; only audit findings and token extraction recommendations are reported."→emit(token_extraction_plan←design-system.md);
+  tools:web⇒Playwright_MCP∨playwright-cli;native⇒Maestro_MCP(pref,emits_.maestro/*.yaml)∨Appium_MCP;scripts⇒../scripts/check_contrast.py,../scripts/check_no_lint_bypass.sh
+}
+§R:HARD{
+  1:¬claim_pass_without_run⇒report(exact_pass/fail_counts←tool_output);
+  2:¬raw_hex/rgb/oklch∨arbitrary_px∨magic_radius∈components⇒semantic∨component_tokens_only(¬primitive_tokens_in_UI);
+  3:¬add{stylelint-disable,eslint-disable,@ts-ignore,@ts-nocheck,biome-ignore,oxlint-disable,// ignore:,swiftlint:disable,@Suppress}_to_silence_DS_violations;
+  4:¬invented_selectors⇒re-read(a11y_tree∨native_view_hierarchy)∀navigation≺act;
+  5:¬touch(business_logic,API_payloads,backend_schemas)⇒scope∈{presentation,semantic_markup,ARIA,layout,client_UX_state};
+  6:¬AI_vision_locators(appium_ai)@PII∨financial_screens;
+  7:crash∨freeze∨unexpected_flow_fail⇒screenshot+log_step→escalate_user¬retry_loop;
+  8:traversal_side_effects⇒test_accounts+seeded/sandbox_data¬prod_real_users¬real_payments/emails/SMS;submit_only@non_prod;
+  9:screenshots/baselines⇒mask(PII,tokens,live_data)≺store∨share
+}
+§P1:LOCK{
+  detect_plat(repo∨changeset):web(*.tsx,*.jsx,*.vue,*.svelte,*.astro,*.html,*.css,*.scss)⇒Playwright;mobile(*.swift,*.kt,*.dart,ios/,android/,lib/)⇒Maestro∨Appium;
+  scope:∀routes/screens+top_3-5_journeys(onboarding,signup,search,checkout,settings)
+}
+§P2:DISCOVER{
+  web:∀route×{1440,768,375,320}px×{light,dark}×{reducedMotion:'reduce',forcedColors:'active'}+zoom(200%)+text_spacing_override(1.4.12)+RTL/pseudo_loc(+40%_text)⇔i18n;
+  mobile:boot(iOS_Sim∨Android_Emu)→read_hierarchy→capture@default+iOS_Dynamic_Type_AX5+Android_font_2.0x+dark+Reduce_Motion+landscape;
+  flutter:Key()∉automation_tree⇒flag_ctrls¬Semantics(identifier:);
+  non_happy:open(dropdowns,modals,sheets,menus)+submit(empty,malformed)+force(loading,empty,zero_results,offline,slow_3G,401/500)+Tab_through(sticky_hdr,cookie_banner,pinned_footer)+virtual_keyboard_open
+}
+§P3:GATES(run≺critique){
+  1_tokens:project_linter(ensure-design-token-usage|stylelint-declaration-strict-value|@lapidist/design-lint|@evilmartians/design-lint);
+  2_anti_bypass:../scripts/check_no_lint_bypass.sh[base_ref]⇒0_new_disables;
+  3_a11y:web⇒@axe-core/playwright(AxeBuilder.withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze())@initial+interacted_states;Android⇒Accessibility_Scanner/Espresso_AccessibilityChecks(<48dp);iOS⇒XCUIApplication.performAccessibilityAudit();
+  4_contrast:../scripts/check_contrast.py(pair|batch --tokens tokens.json)∀semantic_fg/bg_pairs+computed_styles;
+    WCAG2.2_AA(legal,¬round_up):text≥4.5;large(≥24px∨≥18.67px_bold)≥3.0;non_text(UI,borders,icons,focus_ring;1.4.11)≥3.0;
+    APCA(perceptual,mandatory_dark):fine(<14px)|Lc|≥90;body(14-18px)≥75;labels/placeholders/large_bold_body≥60;headings/CTA≥45;icons/dividers/disabled≥30;
+    text_on_img/gradient⇒sample_worst_pixel∨scrim_token;
+  5_geometry:target<24×24px⇒fail(2.5.8);<44×44pt(iOS)|<48×48dp(Android)⇒fail;input_font<16px(web)⇒iOS_Safari_zoom;bare_100vh⇒100dvh;fixed_edge_bars⇒viewport-fit=cover+calc(base+env(safe-area-inset-*,0px))∀4_edges;Android_15+_edge_to_edge(WindowInsets)∀bars
+}
+§P4:AUDIT{
+  lens:Nielsen_10+cognitive_walkthrough(try_right_result?|notice_ctrl?|associate_with_outcome?|see_progress?)∀element_class;
+  color_dark:¬color_alone(1.4.1);dark_base#121212-#0F0F0F(¬#000);text_opacity(87%_hi|60%_med|38%_dis);surface_step(+5-8%_lum/elev+rgba(255,255,255,0.08)_hairline);brand_accent_desat(20-40%);color-scheme:light_dark+manual_toggle(persist,¬FOUC);forced-colors⇒system_colors+1px_borders;
+  type:web_body/inputs≥16px(1rem);iOS_Body17pt(floor11pt);unitless_line-height(1.5_body,1.1-1.25_head);measure45-75ch;clamp(min,rem+vw,max)¬vw_alone;¬skipped_heading_levels;200%_zoom¬clip(1.4.4);320px_reflow(1.4.10);1.4.12_overrides¬clip;
+  buttons:max_1_primary_filled/view∨modal;destructive_separated(visual+spatial);<button>=action,<a>=nav¬div/span_click;label=1-3_word_verb_outcome("Delete project"¬"OK");visible_label⊂accessible_name(2.5.3);7_states:default|hover(@media(hover:hover))|focus-visible(≥2px_perimeter,≥3:1_shift,¬outline:none_without_replacement)|pressed(<100ms)|loading(spinner+fixed_width+block_repeat)|disabled(legible+why)|error;gap≥8px;mobile_primary∈thumb_zone;
+  forms:¬placeholder_only_labels⇒persistent_<label>_above;placeholder=format_example(|Lc|≥60);validate_on_blur/submit¬on_focus/keystroke;clear_err_live_once_valid;positive_confirm;err=what+why+how_fix_inline_below(aria-describedby+aria-invalid)¬toast;toggle=immediate_effect¬Save;checkbox(+indeterminate_parent)=multi/deferred_consent;radio=short_exclusive;ctrl+label=1_hit_area;autocomplete+inputmode+enterkeyhint+type(1.3.5);3.3.7_redundant_entry(reuse);3.3.8_auth(paste+pw_managers+passkeys,¬cognitive_CAPTCHA);preserve_input_on_Back;
+  nav_search:mobile_bottom_nav=3-5_equal+icon+visible_label+active_state;¬primary_nav_behind_edge_swipe;tabs=1_row,≤5,¬sequential_steps;click_dropdowns≤2_levels;consistent_help_order(3.2.6);search_6_states:default(scoped_placeholder)|focused_empty(recent/trending)|typing(¬layout_shift)|loading(keep_prior_rows)|results(bold_match,Enter=submit_typed)|zero(echo_query+reason+recovery_links);ARIA_combobox+listbox+aria-activedescendant;
+  overlays:interruption_ladder:popover(anchored_hint;1.4.13_dismissable+hoverable+persistent)<drawer(multi_field_edit+parent_ctx)<bottom_sheet(mobile_ctx_opts;dynamic_h,visible_X,Back/predictive_back_dismiss,¬stacked)<modal(1_high_consequence;≤2_outcome_btns,focus_trap+return,X+Esc+backdrop¬if_irreversible,¬stacked,¬cookie_banner,¬non_destructive_save);native_<dialog>/popover/inert_1st;
+  notify:toast(no_action):ms=min(10000,max(4000,3000+50*chars));pause@hover/focus/hidden_tab;pre-render_empty_role=status(aria-live=polite);¬steal_focus;max_3;snackbar(≤1_action:Undo/Retry):queue_1;above_bottom_nav+keyboard;errors/sole_Undo⇒persist_until_dismissed(2.2.1)¬if_reachable_elsewhere;banner=persistent_system/account;role=alert⇔injected_urgent_err;
+  data:<table>/<thead>/<tbody>/<th_scope>;numbers_right,text_left,¬center_cols;tabular-nums;human_ID_1st;freeze_hdr/1st_col(wide);row_actions¬drag/hover_only(2.5.7);mobile⇒row→card∨explicit_scroll_cue;nav/toolbar_icons+visible_labels;decorative⇒aria-hidden="true";icon_only⇒aria-label;
+  loading_empty:<1s⇒none;1-10s⇒content_shaped_skeleton(page)∨spinner(widget),CLS≤0.1;>10s⇒determinate_%+Cancel;empty=status+what_belongs+direct_CTA;
+  responsive_traps:@media(hover:none)_parity;OS_gesture_zone_clearance;2.5.7_single_pointer_alt∀drag;2.4.11⇒scroll-margin-top/bottom≥sticky_h;interactive-widget=resizes-content∨VisualViewport⇒keyboard¬cover_inputs/CTAs;
+  perf_UX:INP≤200ms∀interaction(¬long_tasks_on_tap);optimistic_UI+rollback;¬layout_shift_on_err/async_content
+}
+§P5:FIX_VERIFY{
+  atomic:1_component/pattern/edit+token_refs¬regen_screen;
+  rerun:∀§P3_gates¬subset;
+  visual:web⇒expect(page).toHaveScreenshot({animations:'disabled',caret:'hide',mask:[...]})+await_document.fonts.ready+page.clock_fixed∨Storybook/Chromatic;a11y_tree⇒toMatchAriaSnapshot;mobile⇒maestro_test(.maestro/*.yaml)+baseline_compare
+}
+§P6:REACH_GATE{
+  auto_PR(done_for_me):single_step+reversible+100%_deterministic(raw_hex→exact_semantic_token,missing_<label_for>/aria-label,100vh→100dvh,scroll-margin_for_obscured_focus,<16px_input_fix,autocomplete_attr);
+  human_approval(done_with_me):∀provisional_sev3-4∨layout/IA_restructure∨nav_change∨modal→drawer∨UX_copy∨dark_palette_tuning∨baseline_update
+}
+§OUT{
+  1_gate_table:pass/fail∀{token_linter,anti_bypass,axe/scanner,WCAG2.2AA+APCA,target/viewport_geometry,visual_regression};
+  2_ledger:|#|Route/Screen|Selector/File|Rule/Heuristic/WCAG|Provisional_Sev(0-4)|Finding|Token_Fix|Gate(Auto-PR/Human)|;sev:4=catastrophe/WCAG_AA_blocker(fix≺release)|3=major|2=minor|1=cosmetic|0=non_issue;LLM_sev⇒"Provisional"_until_human_triage;
+  3_unresolved:list(real_user_mental_models,aesthetics,screen_reader_voice(VoiceOver/NVDA/TalkBack;opt_Guidepup_automation),distracted_one_handed_ergonomics,cognitive_load/plain_language)→../../ux-research/SKILL.md
+}
+§PORT{
+  agentskills.io_spec:folder==name;frontmatter=YAML(---)¬markdown_heading;SKILL.md<500_lines;refs_1_level_deep;allowed-tools=experimental;validate⇒skills-ref_validate_<dir>;
+  canonical_copy⇒.claude/skills/∨.agents/skills/+symlink_other¬duplicate
+}

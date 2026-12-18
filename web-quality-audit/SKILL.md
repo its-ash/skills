@@ -54,5 +54,6 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{audit,Lighthouse,LHCI,PageSpeed,CW
   ../secure-coding/SKILL.md:CSP,headers,cookies_in_code;
   ../secure-coding/references/web-vulnerability-testing.md:OWASP_pentest;
   ../frontend-development/references/progressive-web-app.md:manifest,SW,offline;
+  ../design/references/ux-ui-optimizer.md:page_by_page_UX/UI_audit,APCA+WCAG_contrast_script,token_lint,visual_regression;
   ../screenshot/SKILL.md:capture_pages_for_report
 }

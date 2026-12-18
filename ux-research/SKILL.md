@@ -43,6 +43,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{ux-research,user_research,intervie
 }
 §REL{
   ../design/SKILL.md:parent_workflow_UI_brief→prod;
+  ../design/references/ux-ui-optimizer.md:UI_audit_gates,Nielsen_sev_ledger,cognitive_walkthrough,HITL_reach_gate;
   ../design/references/figma.md:Figma_MCP_context,prototypes,screenshots;
   ../conversion-optimization/SKILL.md:funnel,form,signup,paywall_CRO;
   ../conversion-optimization/references/ab-testing.md:split,multivariate_exp,power_N;
