@@ -49,7 +49,7 @@ RUN_ALWAYS:new_API,auth_Δ,user_in,DB_Δ,upload,pay,ext_API,dep_upd
 RUN_IMMED:prod_inc,CVE,sec_rpt,pre_rel
 }
 §EMERG{CRIT⇒1:det_rpt;2:alert_owner;3:sec_code_ex;4:verify_fix;5:rot_sec}
-§REF{secure-coding/SKILL.md;secure-coding/references/web-vulnerability-testing.md}
+§REF{security-audit/SKILL.md;secure-coding/SKILL.md;secure-coding/references/web-vulnerability-testing.md}
 §OUT{
 find:"[SEVERITY] title\nFile: path:42\nIssue: flaw+exploit\nFix: sec_Δ"
 end:cnt/sev;sec_scan;dep_audit;verdict(BLOCK|FIX BEFORE MERGE|APPROVE)

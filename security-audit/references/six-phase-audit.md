@@ -1,0 +1,86 @@
+@REF:security-audit/six-phase-audit
+§WHEN{explicit_req_for_six_phase|sandbox_repro|coverage_ledger|indep_final_record_verify;best_used_scoped_after_unit_review_on_high/open_areas;cost:~2.3_agents/unit(120-150_agents);¬OS_sandbox⇒cannot_confirm(warn+offer_unit_review)}
+§SETUP{
+  out_dir:outside_target(def:`~/security-audit-skill/<repo>/run-<N>`;in_target⇔user_explicit+gitignored);
+  parent_owned_files:[run-metadata.json,architecture.md,coverage-ledger.json,findings.json,REPORT.md,FINDINGS-DETAIL.md,NEEDS-VALIDATION.md];
+  agent_isolation:unique_`<out>/agents/<id>/`+{scratch/(agent_RW),artifacts/(parent_only_promoted)};id_regex:`^[a-z0-9][a-z0-9_-]{0,63}$`(¬Win_dev_names:con,prn,aux,nul,com1-9,lpt1-9);¬/tmp¬$HOME;
+  metadata_fields:[run_id,repo,target,source_ref,profile,scope_paths,budget,execution_policy:"sandboxed-source-and-local-only",selected_companions,prior_run_paths,shared_file_owners,run_status];
+  profiles:{
+    quick:coarsen_subsystem=`profile/quick/all-in-scope-subsystems`,1_hunter_wave+1_final_critic(findings→deferred),Phase3+5_merged(1_fresh_verifier/cand);
+    standard:full_6_phases,critic_waves_to_clean_or_convergence,sep_Phase3+5_verifiers;
+    deep:split_per_subsystem+lifecycle,critic_to_clean/convergence,sep_Phase3+5,2nd_pass_on_prior_covered_same_source
+  };
+  budget_gate:pre_recon_reserve(4_recon+critics(quick:1;std/deep:post_wave+final_clean)+≥1_verifier);pre_wave_reserve(post_wave_critic+final_clean+~30%_validation);unfunded_units→deferred(`budget_cannot_reserve_critics_and_validation`);exhausted_validation→stop_hunt,validate_in_fp_order,`run_status:"incomplete"`(`validation_budget_exhausted`),¬put_unvalidated_in_findings.json;
+}
+§PROMOTION_PROC{
+  owner:trusted_parent_only(after_sandbox_proc_exit);agent/target_never_write_artifacts;
+  steps:[
+    1:open+retain_non_inheritable_dir_FDs(scratch,artifacts)+predeclare_allowlist+per_file/cumul_byte_caps;
+    2:val_rel_path(¬abs,¬empty,¬`.`,¬`..`,¬symlinks);
+    3:walk_scratch_parents_with_O_NOFOLLOW_dir_rel_ops(¬reopen_by_path);
+    4:open_leaf_O_NOFOLLOW|O_NONBLOCK;fstat⇒reg_file∧nlink==1∧size≤caps;
+    5:enforce_caps_while_reading;copy_exact_size;re-fstat_reject_if_changed(dev/ino/type/nlink/size);
+    6:walk_artifacts_parents_no_follow(create_excl_if_missing);create_leaf_O_CREAT|O_EXCL|O_NOFOLLOW;verify_reg_file∧nlink==1;
+    7:never_glob/recursive_copy/extract_archive/promote_symlink|FIFO|sock|dev|dir|hardlink;any_fail⇒discard(decisive⇒needs_validation)
+  ];
+}
+§PHASES{
+  P1_RECON:{
+    read_TM_first(seed_surfaces+invariants;Not_wanted_whole_area→out_of_scope;source_contradiction→arch_correction);
+    read_prior_runs(compare_live_source:unchanged_confirmed→carry_fp+exclude_from_hunters+reverify_P3;changed_confirmed→reval_unit;needs_val/deferred/blocked/out_of_scope→current_planned;rejected→suppress_exact_claim_only);
+    4_parallel_RO_research_agents:{
+      1a:product,stack,entry_pts,offline_build/test_cmds(¬run),comparable_baseline,missing_toolchains;
+      1b:principals,authn,per_res_authz,process/CI/plugin/LLM/IPC_authority,revocation/fallback,deployed_deps;
+      1c:all_entry_surfaces,transforms,derived_copies,sinks,limits,parallel_paths;
+      1d:offline_sandbox_tests,isolated_loopback_procs,prohibited_cmds,unobserved_deployed_ctrls(each→seeded_unit!),active_deploy_paths,sandbox+promotion_capability_check
+    };
+    outputs:[`architecture.md`(≤1000w,10_items:product,comparable,stack,surfaces,boundaries,paths,prior_gaps,TM_entries,companions,ext_context+dep_advisories),`coverage-ledger.json`];
+    run:`validate-coverage-ledger.cjs <ledger> --repo <target>`
+  };
+  P2_HUNTING:{
+    rank_units:[0:TM_Wanted,1:unauth/lowest_trust,2:high_value_assets,3:prior_gaps/changed_source,4:high_yield_class,tie:lex_coverage_id];
+    hunter_prompt_10_parts:[1:role+JSON_only,2:defensive_method+promotion_if_sandbox,3:cand_gate+DATA_RULE/SECRET_RULE,4:architecture.md_verbatim,5:hunter_JSON_schema+confirmed/needs_val_schema_verbatim,6:scratch/artifact_paths+caps,7:assigned_units+block_map,8:verbatim_ordinary+companion_blocks(¬names_only),9:excluded_blocks+reasons,10:carried_exclusions+peer_owned_paths];
+    method:work_from_concrete_invariant(principal→in→ctrl→trace→min_effect→fix)∧sad_paths(empty,0,neg,max,dup,encoding,stale,revoked,concurrent,fail/rollback)∧variant_sweep_within_owned_units∧narrowest_sandboxed_check;
+    output_JSON:{units:[{coverage_id,disposition(covered|candidate|blocked),reviewed_paths,checks:[{agent_id,reviewed_paths,invariant,method(source|local),result,artifact(null|agents/<id>/artifacts/..)}],candidate_fingerprints,unresolved}],candidates:[{proposed_verdict,...}],hardening:[],uncovered:[]};
+    critic_waves:post_wave_RO_critic→`{missing_units,reassign_ids,reassign_reasons,resolved_prior_leads,stop}`;reassigned_unit⇒archive_prior_into_append_only_`attempts[]`+increment_wave+fresh_owner;std/deep_clean⇔post_wave_clean+distinct_final_clean_critic(or_critic_converged:2_waves_narrower_only+0_reassigns);validate_ledger_every_update
+  };
+  P3_VALIDATION:{
+    trigger:immediately_when_linked_units_terminal+no_pending_reassign;
+    fresh_verifier/cand(did_not_hunt;receives_cand+unit_checks+TM_Principals/Not_wanted/Validation+verbatim_schemas;¬other_verifier_out);
+    try_to_refute:verify_every_file:line,reconstruct_strongest_ctrl,independently_reproduce_min_result_in_sandbox,check_sev≤impact;
+    output:`{"decision":"confirmed|needs_validation|rejected","record":{...}}`;malformed⇒discard+rerun_fresh(¬repair)
+  };
+  P4_STRUCTURED_OUT:{
+    write:`findings.json`(sorted_by_fp;additionalProperties:false);
+    contracts:{
+      confirmed:[fingerprint,title,description,root_cause,intended_behavior,trace(entrypoint→propagation*→sink),evidence,conditions,execution(target_neutral+payloads+observed_result),remediation,severity(likelihood,impact,overall≤impact),confidence];
+      needs_validation:[fingerprint,title,description,claimed_root_cause,trace,evidence,blockers(nonempty),validation_plan(local|deployment);¬sev¬exec¬remed];
+      rejected:[fingerprint,title,description,claimed_root_cause,trace,evidence,reason;¬sev¬exec¬remed¬blockers]
+    };
+    validate:[`validate-findings.cjs --repo <target> findings.json`,`validate-coverage-ledger.cjs coverage-ledger.json --repo <target> --findings findings.json --parent <parent_id>`](both_refuse_symlinks/FIFO/dev/dup_keys;cap:5MiB)
+  };
+  P5_FINAL_VERIFY:{
+    1_fresh_RO_research_verifier_per_confirmed_AND_needs_validation_record(quick:merged_into_P3);
+    output:`{"decision":"verified","fingerprint":"..."}`∨`{"decision":"replace","reason":"...","record":{...}}`;
+    material_replace(promotion|root_cause|trace|exec|impact|sev_Δ)⇒send_to_another_fresh_verifier(¬self_apply);rerun_both_validators_after_any_replace;
+    set_`run_status:"complete"`_iff_all_candidates_decided+P5_passed
+  };
+  P6_REPORTING:{
+    derive_strictly_from_final_records+ledger(¬alter_verdict/sev/blocker);
+    `REPORT.md`:profile/scope/budget/gaps+posture+confirmed_table+details+NEEDS_VALIDATION_grouped_by_deciding_check+≤30_hardening_lines+coverage_summary(¬list_rejected_as_findings);
+    `FINDINGS-DETAIL.md`:full_trace+target_neutral_repro+observed_out+fix_for_confirmed_med+;
+    `NEEDS-VALIDATION.md`:full_trace+blocker+safe_local/owner_observed_plan(¬live_probes,¬sev)
+  };
+}
+§LEDGER_INVARIANTS{
+  coverage_id:NFC+RFC3986_pct_encode(`surface::boundary::subsystem::attack_class[::lifecycle]`);sort_lex;fail_on_collision;
+  states:{
+    planned:agent=null,paths/checks/fps/unres=empty;
+    not_applicable|out_of_scope|deferred:agent=null,paths/checks/fps=empty,unres=nonempty;
+    in_progress:agent=owner,paths/checks/fps/unres=empty;
+    blocked:agent=owner,paths+checks=nonempty,fps=empty,unres=nonempty;
+    covered:agent=owner,paths+checks=nonempty,fps+unres=empty;
+    candidate:agent=owner,paths+checks+fps=nonempty,unres=opt
+  };
+  paths:unit.reviewed_paths==union(checks[].reviewed_paths);source_check⇒artifact=null;local_check⇒promoted_reg_file_under_`agents/<check.agent_id>/artifacts/`;parent_owns_no_live_unit_or_check;
+}

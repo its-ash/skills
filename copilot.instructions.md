@@ -77,6 +77,7 @@ applyTo: "*"
   rust:Rust Edition 2024,.rs,Cargo.toml,borrow checker,Tokio,miri,nextest→rust-testing;
   screenshot:capture screen,screencapture/grim/scrot/maim,Playwright/adb/simctl→screenshot-feature-extractor;
   secure-coding:auth,passkeys,secrets,injection,XSS,CSRF,JWT,IAM,OWASP 2025,ASVS 5,pentest,GDPR/HIPAA→web-vulnerability-testing,data-privacy-compliance,cloud-infrastructure-security,security-bounty-hunter;
+  security-audit:security audit,codebase audit,pen test,vuln hunt,threat model,THREAT-MODEL.md,diff review,unit review,cross-unit,lifecycle pass,entry-point pass,variant search,six-phase audit,coverage ledger,second check,attack classes,framework defaults→unit-and-diff-review,six-phase-audit,attack-classes-core,attack-classes-systems,attack-classes-cloud-ai-supply,threat-model-and-defaults;
   seo:SEO audit,meta tags,schema markup,crawlability,GEO/AEO,AI Overviews,llms.txt→generative-engine-optimization,schema-markup,programmatic-seo;
   software-architecture:Modular Monolith,Vertical Slice,Clean/Hexagonal,DDD,CQRS,cell-based,active-active,durable execution,ADR,C4,fitness functions,module governance→distributed-systems-scale,architecture-decision-records,hexagonal-architecture,fitness-and-c4,intent-driven-development,module-governance,module-regression;
   sre-incident-response:SRE,incident response,SEV1,runbook,MWMBR error budget,blameless postmortem,chaos engineering,Game Day,AWS FIS→incident-command-and-slos,chaos-and-postmortems;

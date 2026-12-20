@@ -44,6 +44,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{security,secrets,auth,authz,input_
   cloud_IAM,secrets_mgr,S3_BucketOwnerEnforced,IMDSv2,WAF,CICD_SHA_pin,zizmor,OSV-Scanner,Trivy,backups→references/cloud-infrastructure-security.md;
 }
 §REL{
+  ../security-audit/SKILL.md:source_first_audits,unit_diff_six_phase_workflows,attack_classes,threat_model;
   ../code-review/SKILL.md:general_PR_review_beyond_sec;
   ../golang/SKILL.md:Go_sec_idioms(os.Root,CrossOriginProtection);
   ../web3-security/SKILL.md:smart_contract,DeFi_audits;

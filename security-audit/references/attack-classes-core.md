@@ -1,0 +1,61 @@
+@REF:security-audit/attack-classes-core
+§ORDINARY_CLASSES{
+  Injection:trace_untrusted_in→sink(SQL,HTML,shell,template,path,redirect,deser,buffer,format,env,log,LDAP/XPATH);check_2nd_order(stored→later_sink)+keys/field_names/headers/metadata+secondary_sys(logs/cache/search);
+  Access_control:verify_right_perm_for_right_res_via_right_mech;check_weaker_alt_path,body_field_override,authn_wo_authz,inconsistent_multi_path,bulk/batch/export/import_per_item_authz;
+  Resource_file:path_traversal(symlinks,encoding,null_byte),SSRF(redirects,DNS_rebind,URL_parser_diff),unsafe_deser,zip_slip,temp_files,TOCTOU;
+  Crypto_secrets:weak_PRNG,hardcoded/logged/URL/client_secrets,broken_KDF,missing_HMAC,nonce_reuse,timing_cmp,ECB/unauth_enc/static_IV,fail_open_on_crypto_err;
+  Business_logic:state_machine(skip/back/replay/partial_fail_no_rollback),check_then_act_races(double_spend/approve),numeric(neg/0/overflow/float/str_coercion),implicit_trust_of_stored_data,time/clock_skew/tz_boundaries,plan/entitlement_atomic_server_check+downgrade_revocation,missing_cfg/flag_off/mid_migration_defaults;
+  Feature_abuse_leak:export/backup_above_role_or_deleted/history,import/restore_bypass_val_or_overwrite,search/filter/sort_oracle_on_hidden_fields,err/timing/size/status_enumeration,preview/draft_scope_or_CDN_cache,webhook/notif_SSRF;
+  Chained_boundaries:multi_step_prereqs,cross_comp_guarantee_vs_assumption(trunc,coercion,norm,tenant),2nd_order(field→JSONPath,slug→path,escaped→raw),scope_growth_on_delegation/refresh/cache,revoke/soft_delete_windows,rollback/undelete_reauthz,trusted_hop_headers_spoofable_on_alt_paths;
+  Absent_uneven_controls:[
+    sibling_cmp(handler/method_missing_peer_ctrl);
+    1_option_every_path(proxy/TLS/allowlist/redirect/timeout_survives_clone/serialize/fallback);
+    every_path_to_effect(alt_host/preview/port/API_ver/rewrite/internal/direct_origin);
+    state_outliving_req(module_var/singleton/pool/warm_worker_clear_on_err;no_req_handlers);
+    pre_auth_work_limits(login/tok/code_attempts,body/frame/nesting_caps);
+    peer_vals_vs_local_state(IDs/idx/len/seq_checked_for_client_too);
+    interpreter_names(sort/col/table/op/hdr_allowlisted_¬escaped);
+    first_run_bootstrap(TOCTOU_race+closed_on_all_routes);
+    trusted_helpers_on_untrusted_in(env_expand/include/interp/wildcard);
+    callee_authority(child_proc/plugin/hook_env/FDs/creds/cwd);
+    check_vs_use_form(raw_vs_decoded/norm/case/dup/over_limit_fail_closed);
+    indirect_filter_bypass(refs/aliases/prototypes/redirects);
+    failure_paths(catch/timeout/empty/store_down⇒deny)
+  ];
+  Wildcard:strangest/half_finished/legacy/hack_code;API_calls_UI_never_makes;undoc_routes/params/hdrs;feature_combos(l10n+cache,import+webhook,OAuth+impersonate);git_history_reverts;env_assumptions(clock/DNS/case_FS);untested_edge_cases;
+  Obvious:hardcoded_secrets(grep_pw/secret/tok/BEGIN),sec_TODO/FIXME/HACK,debug/dev_flags_in_prod,test/seed_creds,unprotected_/debug|/admin|/metrics|/.env,committed_.env/.pem/.key,unpinned_deps/CVEs,dynamic_eval/exec/vm/import,CORS_*_with_creds,cookie_flags,open_redirects,HTTP_only,prod_stack_traces(always_trace_impact_pre_report);
+}
+§MORE_CORE{
+  API_authz_data:response_field_allowlist_by_role/op/state(serializers,expand,GraphQL);write_allowlist(aliases/nested/bulk);canonical_ID_case/Unicode(NFKC)_at_reg/lookup/cache;cred_drop_on_cross_origin_redirect_or_pool_reuse;
+  Biz_value:server_recompute_price/tax/currency_at_commit(checked_decimal);payment_webhook_auth+dedup+monotonic_state+refund≤captured;atomic_coupon/benefit_redeem+reverse_on_refund;approval_bound_to_immutable_digest(¬self_approve,1_use);outbound_msg_cumul_limit+consent;server_side_CAPTCHA/risk_verify(action,host,1_use,fail_closed);bulk_read_cumul_cap_across_routes;domain_validators(Luhn/IBAN/phone)_if_gating_boundary;
+  Crypto_more:dedicated_pwd_hash(Argon2id/scrypt/bcrypt)+unique_salt+rehash(¬legacy_fallback);AAD/domain_sep(key_ver,tenant,purpose);MAC_before_pad/parse/decompress+uniform_err+¬compress_secret_w_untrusted;alg/mode/key_len_allowlist;CSPRNG_effective_entropy(¬mod_bias,¬fork_dup);verified_bytes==consumed_bytes(¬2nd_parse,¬dup_keys);in_repo_crypto(point_val,const_time);
+  Deploy_data_files:retired/shadow_API_versions_unrouted;no_sample/demo/default_creds_in_release;mode_flags(DEV/NODE_ENV/DEBUG_unset_behavior);no_prod_sourcemaps/actuator;XXE/DTD/XInclude/XSLT_disabled;untrusted_deser(Java_readObject/XStream/SnakeYAML,PHP_unserialize/phar,Ruby_Marshal/YAML,Py_pickle/torch.load/yaml.load,.NET_BinaryFormatter,JSON_type_tags);signed_cookie/ViewState_unique_key+verify_pre_decode;reject_rooted/UNC/device/ADS_paths_pre_join;opaque_file_handles;1_file_type_decision(magic_bytes+nosniff+attachment);uploads_outside_exec_root(¬.htaccess/web.config);CSV/XLSX_formula_literal_escape;generated_storage_filename;restrictive_file_mode_at_creation;
+  Interpreters_outbound:argv_end_of_options(`--`)+fixed_opts;no_shell_cmd_strings(¬homemade_quoting);mail/SMTP/line_proto_CRLF_reject;NoSQL/ORM_reject_operator_objs/raw_frags;expr/AST/template_source_server_owned(or_sandboxed);template_autoescape+context_encoding(JS/URL/CSS);closed_registry_for_reflect/autoload/JNDI;LDAP_filter_vs_DN_escaping;constant_format/regex_strings;structured_log_no_record_split/ANSI;SSRF_binary_IP_classify(IPv4_mapped_IPv6,non_dec,userinfo)+scheme_allowlist+connect_approved_IP_only+derived_renderer_fetches+stored_webhook_recheck_at_delivery;
+  Proto_sandbox_web3:TLS_chain+hostname+min_ver+mandatory_STARTTLS+resumption_binding;¬reverse_DNS_trust;VM/realm_no_host_proto_leak+OS_sandbox;smart_contracts(EIP712_domain/nonce/malleability,mul_before_div+round_against_caller,msg.sender_vs_tx.origin+init_closure,CEI/reentrancy+check_ret,oracle_freshness/slippage/snapshot_votes,delegatecall/storage_layout/CREATE2_codehash);
+}
+§WEB_PROTOCOL_AND_AUTH{
+  core:framing/cache⇒name_2_comps+divergent_norm;creds⇒verify_sig+all_bindings(iss,aud,origin,RP,client,sess,principal,res,assurance,exp,1_use);Host/Forwarded/Origin/Referer/redirect=trust_decisions;missing_hdr/flag/MFA/rate_lim≠finding_alone(need_impact);
+  HTTP_framing_cache:CL/TE_desync+H2/H3_downgrade+header_norm;cache_poisoning(unkeyed_Host/scheme/cookie/query/lang/auth);cache_deception+coalesced_fetch/pooled_conn_leak;Host/X-Forwarded-*_spoof_when_ingress_omits_or_alt_spelling(`_`vs`-`);response_hdr_CRLF_inj;
+  Routing_body:path_norm_diff(middleware/WAF_vs_router:%2F,dot_seg,case,matrix_params);authority_confusion(abs_form,Host,:authority,CONNECT,userinfo);multipart/dual_format_parser_agreement;
+  Auth_coverage:public_path_allowlist_bypass(`/public/../admin`,`/admin;.css`,`%2f`,case,double_enc);routes_outside_auth_mw/order/fallback/mgmt_port(Spring_`web.ignoring()`,DRF_`AllowAny`,1_method_rule);
+  Browser_session:CSRF_on_cookie/HTTP_auth/cert_mutations(form,JSON_lenient_CT,multipart,method_override,GET_state_Δ,SameSite_sibling_origin,cookie_double_submit_subdomain_write,pre_session_login/link_CSRF);session_fixation+no_rot_on_priv_Δ+valid_after_logout/pwd_Δ/revoke;cookie_Domain/Path_overreach+unsigned_identity_cookie;CAPTCHA_server_verify(action,host,1_use,fail_closed);
+  Federated:JWT(sig,pinned_alg/key,exp/nbf/aud/iss,untrusted_kid/jku/x5u,decode_wo_verify);OAuth/OIDC(exact_redirect_uri@AS,sess_state,PKCE,code_bind,ID_tok_nonce/iss/aud,IdP_bind);SAML(XML_sig_wrapping_verified≠consumed,unsigned_fallback,XXE,replay/recipient);
+  MFA_passkey_acct:MFA_enroll/disable/recovery_requires_fresh_assurance;step_up_bound_to_principal/sess/action/res/exp/1_use;WebAuthn(challenge,RP_ID,origin,cred_owner,UV,userHandle_linking);account_linking_requires_auth_sess+verified_new_id+bound_state;pwd_reset/recovery(CSPRNG,bind,1_use,revoke_old,reset_URL_Host);device_attestation(verified_key+nonce,¬client_declared_id);
+  API_key_mTLS:API_key_scope/tenant_bind(¬req_override,pub_vs_secret_confusion,revocation_cache);key_leak_in_bundle/URL/log;mTLS(trusted_proxy_strips_hdrs,cert_subject_map,SNI_host/tenant_resumption_bind,cert_revocation_fail_open);
+  More:media_type/API_ver/method_override_parity;DPoP/sender_constrained_proof(¬plain_bearer_fallback);SCIM/deprovision_atomic_full_revoke+no_id_reassignment_reuse;refresh_tok_1_use+family_revoke;pwd_policy_parity_across_set/reset/import;shared_attempt_counter(¬reset_on_new_challenge,¬DoS_lockout);invite/transfer_recheck_issuer_authority+1_use;server_gen_redirect(`//`,`/\`);Vary/304/206_range_cache_identity;BFF/server_action_SSRF;
+}
+§CLIENT_SIDE{
+  core:controllable_source→executing/disclosing_sink;impact_on_victim_sess/other_origin/shared_store(¬self_XSS);verify_fw_escape/SOP/CSP/COOP/CORP/noopener_before_impact;
+  DOM_obj:DOM_XSS(location,referrer,window.name,postMessage,storage→innerHTML/outerHTML/doc.write/eval/exec_URL/escape_hatch);DOM_clobbering(`id`/`name`_shadowing_trusted_global/cfg);prototype_pollution(recursive_merge/path_assign+reachable_security_gadget,¬JSON.parse);
+  Messaging_net:`postMessage`(exact_origin_allowlist+`event.source`;send_to_`*`_leak);CSWSH(WS_upgrade_w/_cookies_no_Origin/tok_check);credentialed_CORS(reflected/weak_Origin+`Allow-Credentials:true`);
+  SW_storage:SW_reg/scope_takeover(`Service-Worker-Allowed`,unverified_imports);SW_cache_identity_confusion(leak_after_logout/switch);browser_storage_disclosure/stale_authz(localStorage/IDB/Cache_with_less_trusted_reader_or_post_logout);`storage`/BroadcastChannel/SharedWorker_cross_tab_auth_overwrite;
+  XS_Leaks_UI:XS-Leaks(load/err/frame/redirect/timing/size_oracle_on_secret_predicate);window/opener_state_leak(COOP/noopener);clickjacking(state_change_missing_frame_ancestors/XFO);client_nav_confusion(`javascript:`/`data:`,open_redirect,tabnabbing);
+  More:browser_extension(exact_host_perms,sender_origin/frame/ext_id_check,secrets_in_background_not_content_script);sanitizer_re_parse/mXSS(sanitize_last_in_same_parse_mode);runtime_script_SRI/importmap/JSONP;served_uploads(allowlist_CT+nosniff+attachment/sandbox_origin);analytics/session_replay_masking+consent+logout_unlink;
+}
+§DATA_ISOLATION_AND_LIFECYCLE{
+  core:record_tenant_field≠isolation(find_enforcing_query/key/RLS);trace_all_derived_copies(search/cache/analytics/export/preview/log/replica/backup);deletion/revocation=lifecycle_contract;
+  Tenant_obj:missing_tenant/owner_bind_on_read/write/list/count/bulk/nested/bg/admin;composite_key/namespace_collision(cache/obj/dedup/lock_key_missing_tenant_or_ambig_sep);policy_vs_query_disagreement(RLS/ORM_scope_vs_raw/unscoped/views/joins);blob/signed_URL_overreach_or_stale_after_ACL_Δ;secondary_obj_refs(parent/target/member/attachment_id_authz);generic_resolvers(global_id/polymorphic/slug_apply_target_type_policy);
+  Derived_disclosure:search/cache/index/thumbnail/preview/RSS_ACL_drift(filter_at_retrieval+invalidate);analytics/logs/traces_broader_reader;count/filter/sort/err/unique_enumeration_oracles;metadata/EXIF/original_filename_disclosure;policy_tag_propagation(classification/consent/region/retention);anonymized/aggregate_re_identification(cohort_min/query_budget);namespace/bucket_autoindex_listing_authz;crash_dumps/support_bundles_redaction;
+  Export_import_mig:export/backup_includes_other_tenants/hidden_fields/soft_deleted/history+download_authz;import/restore_bypasses_ACL/validation/tenant;migration_missing_defaults/ID_collision/dual_read_drift;backup/replica_residency_&_region_fallback_drift;
+  Deletion_revocation:soft_delete/tombstone_bypass_or_id_re_registration;stale_authz_in_cache/replica/token/entitlement(fail_closed_on_empty);queued_work/retry/export_recreating_deleted_data;restore/undelete_reintroducing_revoked_state;partial/aborted_upload_or_export_cleanup;snapshot/warm_worker_reuse(capture_pre_secret,reseed_RNG,reissue_creds);operator_cache/recreated_name_inheriting_prior_grants;pagination_cursor_integrity+tenant/filter_bind_on_every_page;
+}
