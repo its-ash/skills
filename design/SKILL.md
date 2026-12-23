@@ -1,6 +1,6 @@
 ---
 name: design
-description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,Next.js,React,Vue,Nuxt,Astro,frontend,page,card,form,button,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,UX_audit,APCA,Material,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{ux-ui-optimizer,component-library,ai-generative-ui,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{UI,Next.js,React,Vue,Nuxt,Astro,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,Astryx,unslop,UX_audit,APCA,Material,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{astryx,unslop,ux-ui-optimizer,component-library,ai-generative-ui,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
 ---
 @SKL:design
 §R{
@@ -16,13 +16,13 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,Next.js,React,Vue,Nuxt,
   forms(§4.6,§7)⇒filled_accent(checkbox,radio,pill_switch);labels>inputs(start_keyline);inline_input+btn⇒same_height(36-40px_desk|44-48px_touch|56px_M3)+top_align(¬shift_on_err)+8-16px_gap;field_gap(16-24px)+helper_gap(4px,reserve_err_slot_no_CLS);inline(:user-invalid);dynamic_nums⇒tabular-nums;
   badges/status(§7)⇒soft_tonal_fill(color-mix+hi_contrast_text+hairline)¬loud_solid∨decor_pulse_dot;
   web_native_first(§7,§25)⇒<dialog>(showModal(),closedby),popover,CSS_anchor,<details name>,:has(),@container,appearance:base-select,field-sizing:content,ViewTransitions¬div_modals∨JS_positioned_tooltips;
-  a11y(WCAG2.2_AA)(§4.5,§9)⇒semantic_HTML_1st;¬color_alone;pass_contrast(CTA,input,placeholder,focus_ring,badge,helper,err);target≥24px(desk≥36px_h,touch≥44px,gap≥8px);:focus-visible_never_obscured_by_sticky_chrome;
+  a11y(WCAG2.2_AA)(§4.5,§9)⇒semantic_HTML_1st;¬color_alone;pass_contrast(CTA,input,placeholder,focus_ring,badge,helper,err;1.4.11_suppression_test:3:1_on_necessary_cue_or_independent_qualifying_cue);target≥24px(desk≥36px_h,touch≥44px,gap≥8px);:focus-visible_never_obscured_by_sticky_chrome;RTL⇒single_mirror_directional_icons_only+semantic_labels;
   ux_states(§4.5)⇒prog_disclosure+max_1_primary_CTA/(vp∨card);∀interactive⇒7_states(def,hov,focus-vis,act,dis,load_no_CLS,err@aria-describedby);real_edge_cases(empty,trunc,0/big_nums,net_fail);
   layout/hero(§4.5,§4.7-4.9)⇒desktop_CTA_1_line(1_label/intent);hero∈viewport(min-h-dvh);explicit_mobile_collapse;real_content/imgs¬fake_div_screenshots;
-  motion(§5,§6,§9)⇒1_sent_justification/anim;props∈{transform,opacity,clip-path};¬ease-in;UI_trans<300ms(exit<enter)+@starting-style;reduced_motion⇒cross_fade(¬rm_all_feedback);
+  motion(§5,§6,§9)⇒1_sent_justification/anim;props∈{transform,opacity,clip-path}(¬per_frame_layout);¬ease-in;UI_trans<300ms(exit<enter)+@starting-style;hover_to_display⇒entry_delay+exit_guard_on_default(focus_instant,touch_ungated,group_handoff);reduced_motion⇒opacity_cross_fade≤200ms_all_pointers(in_place_vals+hover/select_colors_instant;¬rm_all_feedback);
   zero_scroll_jank(§8,§12)⇒CSS_scroll_driven∨IntersectionObserver∨motion_vals¬scroll_listeners∨scrollY_in_React_state∨rAF_on_React_state;
   deps(§3)⇒check(package.json)→emit_install_cmd(∀missing_dep);
-  anti_slop(§10)⇒ban{em_dashes,buzzwords,placeholder_names,default_purple/neon_glow,underline_tabs,1_sided_card_borders,nested_cards};raw_CSS⇒§25.B;
+  anti_slop(§10)⇒ban{em_dashes,buzzwords,placeholder_names,default_purple/neon_glow,underline_tabs,1_sided_card_borders,nested_cards,emoji_icons,greeting_headlines,exclamation_marks,sparkline_stat_cards,unverified_proof};quiet_chrome+1-2_rich_Moments+1_Signature;raw_CSS⇒§25.B;
   preflight_gate(§21)⇒run(references/preflight.md)≺deliver;
   ux_audit∨optimize_UI(§27)⇒read(tokens.json,DESIGN.md,PRODUCT.md)→gates(tokens,anti_bypass,axe,WCAG2.2+APCA,geometry)≺heuristic_critique;¬tokens.json⇒guidance_only_mode(¬edits);¬claim_pass_without_run;
 }
@@ -33,9 +33,11 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,Next.js,React,Vue,Nuxt,
   sys(§2):IBM_B2B⇒@carbon/react¬mix_2nd_sys;
   sys(§2):Shopify/Atlassian/GitHub⇒Polaris/@atlaskit/*/@primer/*¬copy_CSS;
   sys(§2):UK/US_public_sector⇒govuk-frontend/uswds¬custom_aesthetics;
+  sys(§2):Meta/Astryx⇒@astryxdesign/core+@astryxdesign/cli(init→build→template→component;¬raw_div/hex/px_in_Astryx_pages);
   sys(§2):a11y_React_base/own⇒@base-ui/react_1.x/@radix-ui/themes/shadcn_ui(CLI_4)¬default_unstyled_shadcn(§10);
   sys(§2):Tailwind_SaaS⇒Tailwind_4.3_CSS_first_@theme+light-dark()_tokens¬tailwind.config.js∨runtime_CSSinJS∨dark:_per_class;
   audit_mode(§27):contrast⇒run(scripts/check_contrast.py)¬eyeball;new_lint_disable⇒run(scripts/check_no_lint_bypass.sh)→fail;sev3-4∨IA/nav/copy/dark_palette/baseline_Δ⇒human_approval¬auto_PR;native_mobile⇒Maestro∨Appium+Dynamic_Type_AX5/font_2.0x;
+  unslop/polish_UI⇒triage(heavy:9_pass_redline|light:polish_hits_only|none:≤3_tweaks)→5_line_Direction(Product,Character,World,Moments,Signature)→pass_order(Spacing→Color→Icons→Copy→Type→Layout→Details→Visuals→Motion)→template_check;RTL/CJK⇒load(references/unslop.md#RTL_CJK)_first;
   sys(§2):no_lib(aesthetic)⇒tonal_min∨bento∨glassmorphism(backdrop-filter+layered_borders+prefers-reduced-transparency_fallback)∨brutalism∨editorial∨dark_tech∨mesh_gradients∨kinetic_type¬claim_web_LiquidGlass_real(label_approx);
 }
 §REF{
@@ -59,6 +61,8 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{UI,web_app,Next.js,React,Vue,Nuxt,
   Three.js_r187+_API,WebGPU/TSL,R3F_9→references/threejs.md;
   GSAP_3.15+_API,timelines,ScrollTrigger,useGSAP→references/gsap.md;
   §27_UX_audit_6_phase(context_lock,discovery,gates,element_audit,fix+visual_regression,reach_gate),findings_ledger,dark_mode,search_states,toasts,tables→references/ux-ui-optimizer.md;
+  Astryx(@astryxdesign_CLI/comps/themes),3_way_state_taxonomy(user/system/agentic),mobile_type_pin_formula,1.4.11_suppression_test,12/16/20/24_iconography,RTL_BiDi,hover_debounce,reduced_motion_rules,ordered_reorder_hysteresis→references/astryx.md;
+  unslop(9_pass_redline,3_tier_triage,5_line_Direction,Graphite/Warm/Ink_ramps,chart/stat_craft,visual_prompts,glyph/halftone/dither/duotone_fx,RTL_Arabic/Hebrew_&_CJK_type_rules)→references/unslop.md;
   streaming_UI_no_CLS,AG-UI,A2UI,MCP_Apps,HITL_approval_diffs,citations,voice_AI_WebRTC_barge_in→references/ai-generative-ui.md;
 }
 §REL{

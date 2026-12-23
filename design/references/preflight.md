@@ -5,7 +5,8 @@
   words:¬{Elevate,Seamless,Unleash,Next-Gen,Game-changer,Delve,Revolutionize};
   content:¬{John Doe,Acme,Nexus,Lorem Ipsum,egg-avatar,fake-perfect-num};
   visual:¬{neon-glow,grad-txt-hdr,custom-cursor,giant-H1,3-eq-feat-card,unstyled-shadcn,underline-tab,1-side-border(border-[lt]-4,etc)@(card,callout,sel),nested-card,muddy-gray-shadow,loud-solid-badge,float-pill-nav-def,dark:-sprawl_vs_light-dark()};
-  tells:¬{em-dash(hyphen-only),hero-ver-lbl,01/4,num-eyebrow,date-range,>1-middot/L,pulse/decor-dot,def-<br>-italic-H,rot-txt,crosshair-grid,fake-hero-UI,"Quietly trusted by","Field notes",weather/city-strip,micro-meta,"Phase 01",pill-over-img,photo-credit,ver-footer,hero-bot-strip,float-TR-sub,filled-score-bar,scroll-cue,bordered-all-rows}
+  tells:¬{em-dash(hyphen-only),hero-ver-lbl,01/4,num-eyebrow,date-range,>1-middot/L,pulse/decor-dot,def-<br>-italic-H,rot-txt,crosshair-grid,fake-hero-UI,"Quietly trusted by","Field notes",weather/city-strip,micro-meta,"Phase 01",pill-over-img,photo-credit,ver-footer,hero-bot-strip,float-TR-sub,filled-score-bar,scroll-cue,bordered-all-rows,emoji-icons/badges,greeting-headline,exclamation-mark,trailing-period-on-label,bare-delta-no-baseline,sparkline-stat-card,2-equal-charts,fabricated-proof};
+  template_check:swap_product_name⇒still_fits?⇒push_copy/visual/signature_harder
 }
 
 §CHK{21_![ ]
