@@ -8,7 +8,7 @@
 #   ./setup.sh --unlink  remove symlinks, restore nothing
 #   ./setup.sh --status  show current link state
 #
-# Works for GitHub Copilot (~/.copilot), Claude Code (~/.claude), Gemini CLI (~/.gemini), and Zed (~/.config/zed).
+# Works for GitHub Copilot (~/.copilot), Claude Code (~/.claude), Gemini CLI (~/.gemini), Zed (~/.config/zed), and Codex (~/.codex).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,6 +29,8 @@ CLAUDE_COMMANDS_DIR="$CLAUDE_DIR/commands"
 ZED_DIR="$HOME/.config/zed"
 ZED_AGENTS_FILE="$ZED_DIR/AGENTS.md"
 ZED_SKILLS_DIR="$HOME/.agents/skills"
+CODEX_DIR="$HOME/.codex"
+CODEX_AGENTS_FILE="$CODEX_DIR/AGENTS.md"
 
 ACTION="${1:-install}"
 MODE=""
@@ -127,7 +129,7 @@ do_install() {
   info "Installing from $REPO_DIR ($MODE)"
   [[ "$MODE" == "clean" ]] && purge_skills
 
-  mkdir -p "$COPILOT_INSTRUCTIONS_DIR" "$COPILOT_SKILLS_DIR" "$CLAUDE_DIR" "$GEMINI_DIR" "$ZED_DIR"
+  mkdir -p "$COPILOT_INSTRUCTIONS_DIR" "$COPILOT_SKILLS_DIR" "$CLAUDE_DIR" "$GEMINI_DIR" "$ZED_DIR" "$CODEX_DIR"
 
   # --- Instructions (copilot.instructions.md is the single source of truth) ---
   link "$REPO_DIR/copilot.instructions.md" "$COPILOT_INSTRUCTIONS_FILE"
@@ -222,7 +224,14 @@ do_install() {
     fi
   fi
 
-  ok "Done. Skills, agents, commands & instructions are now shared across Copilot, Claude, Gemini and Zed."
+  # --- Codex (global AGENTS.md) ---
+  if [[ -L "$CODEX_AGENTS_FILE" && "$(readlink "$CODEX_AGENTS_FILE")" == *copilot.instructions.md* ]]; then
+    ok "Codex AGENTS.md already linked → $(readlink "$CODEX_AGENTS_FILE")"
+  else
+    link "$COPILOT_INSTRUCTIONS_FILE" "$CODEX_AGENTS_FILE"
+  fi
+
+  ok "Done. Skills, agents, commands & instructions are now shared across Copilot, Claude, Gemini, Zed and Codex."
 }
 
 do_unlink() {
@@ -250,6 +259,7 @@ do_unlink() {
   unlink_path "$COPILOT_AGENTS_DIR"
   unlink_path "$CLAUDE_COMMANDS_DIR"
   unlink_path "$ZED_AGENTS_FILE"
+  unlink_path "$CODEX_AGENTS_FILE"
   for skill_dir in "$REPO_DIR"/*/; do
     local name
     name="$(basename "$skill_dir")"
@@ -284,6 +294,7 @@ do_status() {
   status_path "$GEMINI_AGENTS_DIR"
   status_path "$CLAUDE_COMMANDS_DIR"
   status_path "$ZED_AGENTS_FILE"
+  status_path "$CODEX_AGENTS_FILE"
   for skill_dir in "$REPO_DIR"/*/; do
     local name
     name="$(basename "$skill_dir")"
