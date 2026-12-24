@@ -1,0 +1,41 @@
+---
+name: mt5-bridge
+description: "AUTO_INVOKE(silent)⇔prompt∈{MT5_bridge,MT4_bridge,LP_bridge,liquidity_provider,MetaTrader_Gateway_API,FIX_bridge,FIX_session,ExecutionReport,NewOrderSingle,OrderCancelRequest,SENT_UNCERTAIN,A-book,B-book,hybrid_routing,drop_copy,BBO,VWAP,order_book,exposure_ledger,broker_reconciliation,Integral,LMAX,Currenex,Cboe_FX,SEC_15c3-5,MiFID_Art17}|SUB:{architecture-and-ops}"
+---
+@SKL:mt5-bridge
+§R{
+  boundary:broker_server_side_bridge(MT5_Gateway_API_for_ext_trading+feeds;Server/Manager/Report/Web_APIs_distinct)¬terminal_EA_copier(`OrderSend`≠institutional_gateway);MT4_new_licenses_unavailable(legacy_only);
+  no_sdk_hallucination:NEVER_invent_MT5_server/gateway_classes,callbacks,methods,structs;bind_strictly_to_licensed_broker_SDK_headers+docs;
+  llm_role:strictly_OUTSIDE_sync_exec_path;deterministic_engine_owns(accept,seqnum,risk,routing,persist,exposure,state);LLM_owns(arch_review,impl,audit,incident_diag,runbooks,tests);read_only_default∧human_approval_for_live_ops;
+  accounting:MT5_netting(1_pos/sym)≠hedging(multi_pos)⇒separate_order/deal_history_from_position/exposure_state(¬assume_1_LP_child==1_MT_pos);
+  mapping:contractual_transform(¬sym_lookup):`LP_qty=(MT_lots*MT_contract_size)/LP_contract_unit`+map(tick,digits,min/max/step,dealt_ccy,settlement/tenor,filling_modes,sessions);¬assume_`1_lot==1_LP_unit`;
+  fix_truth:TCP_reconnect/Logon≠reconciled_state;request≠final_state(NewOrderSingle→ER(New);CancelReq→ER(Canceled)|CancelReject;ReplaceReq→ER(Replaced));apply_fills_during_PENDING_CANCEL/PENDING_REPLACE(¬mark_CANCELED_on_send);
+  sent_uncertain:first_class_state_after_socket_write_pre_ack;¬blindly_reroute_to_other_LP_on_disconnect(duplicate_exposure_risk)→RECONCILING;
+  idempotency:dual_control={source_idempotency(1_MT_req→1_parent_order),venue_event_idempotency(dedup_retransmitted_ER_by_venue_exec/trade_ID_while_accepting_distinct_partials)};
+  market_data:1_independent_normalized_book/LP(track_init,freshness,validity,recovery)_pre_composite_BBO/VWAP;recovery_is_venue_specific(e.g.Integral_MD=transient,¬resent_on_ResendRequest);
+  risk_routing:deterministic_A/B/Hybrid_policy(¬LLM);pre_trade_ctrls(sym/session,order_type/TIF,price/vol_precision,stale_price,collars,max_qty/notional,margin/credit,acct/grp/global_exposure,LP_concentration,rate_limit,dedup,kill_switch);MT5_`OrderCheck()`¬replace_bridge/LP_risk;
+  reg_scope:SEC_15c3-5/MiFID_II_Art17_applicability_depends_on_entity/jurisdiction/instruments;NEVER_infer_applicability_from_MT5_bridge_alone;
+  ha_fencing:single_active_writer+fencing_per_FIX_order_session(unless_venue_supports_concurrent_senders);standby_recovers_persistent_state(unsent/known_sent/uncertain)_pre_active;
+  reconciliation:continuous_4way_prod_fn(MT_orders/deals/pos↔bridge_journal/state↔LP_ER/drop_copy↔broker_exposure_ledger);breaks⇒typed_incident(sev,owner,age,allowed_remed)¬silent_fix;
+  seqnum_safety:NEVER_blindly_reset_FIX_seqnum_to_1;follow_named_venue_procedure+business_state_reconciliation;
+  epistemic_labels:explicitly_tag_claims_{VERIFIED,RECOMMENDATION,VENDOR-SPECIFIC,UNKNOWN};keep_proprietary_SDK/FIX_dialect/creds/limits_`UNKNOWN`_until_contract_supplied;¬expose_secrets;
+}
+§D{
+  terminal_EA_proposed_as_broker_bridge⇒reject→require_licensed_MT5_Gateway_API;
+  missing_SDK_headers_or_LP_FIX_spec⇒mark_`UNKNOWN`+bind_interface_contract¬invent_symbols_or_tags;
+  disconnect_after_socket_write⇒transition_`SENT_UNCERTAIN`→`RECONCILING`¬reroute_to_backup_LP;
+  cancel_sent_then_fill_arrives⇒apply_fill_in_`PENDING_CANCEL`¬drop_fill_or_assume_canceled;
+  FIX_seq_gap_or_reset⇒run_venue_documented_recovery+reconcile_orders¬reset_seqnum_to_1;
+  LP_vendor_behavior(Integral,LMAX,Currenex,Cboe_FX)⇒tag_`VENDOR-SPECIFIC`+require_signed_spec¬generalize_across_venues;
+  reconciliation_break⇒open_typed_incident_by_severity¬auto_mutate_ledger;
+  LLM_requested_in_order_path⇒block→keep_deterministic_engine_sync∧LLM_async_supervisor_only;
+}
+§REF{
+  architecture_pipeline,order_state_machines,crash_injection_tests,severity_runbooks,telemetry,vendor_config_template→references/architecture-and-ops.md;
+}
+§REL{
+  ../mt5-skill/SKILL.md:MQL5_terminal,C++_DLL,MT5_Server_API_plugins;
+  ../forex-crm-tester/SKILL.md:brokerage_CRM_MT4_MT5_reconciliation_retcodes;
+  ../payments-and-fintech-ledgers/SKILL.md:double_entry_ledgers,idempotency,reconciliation;
+  ../sre-incident-response/SKILL.md:SEV_runbooks,HA_fencing,postmortems;
+}

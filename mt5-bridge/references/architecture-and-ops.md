@@ -1,0 +1,41 @@
+@REF:mt5-bridge/architecture-and-ops
+§PIPELINE{
+  sync_path:MT_Broker(licensed_Gateway/Server/Manager)→MT_Adapter→Canonical_Event/Order_Model→{Pre-Trade_Risk,Exposure/A-B-Hybrid_Policy,Routing/Aggregation}→LP/FIX_Adapters(order_entry,market_data,drop_copy);
+  async_planes:{durable_journal+state_DB+continuous_4way_reconciliation;observability+operator_controls+HA/fencing;LLM_supervisor(review/debug/audit_only,zero_sync_exec)}
+}
+§STATE_MACHINES{
+  separate_FSMs:[FIX_session,LP_market_data_book,MT_parent_order,LP_child_order,reconciliation];
+  child_order:RECEIVED→INTENT_PERSISTED→SENT_UNCERTAIN→{NEW,REJECTED,RECONCILING};NEW→PARTIAL→FILLED;NEW|PARTIAL→PENDING_CANCEL→{CANCELED,PARTIAL,FILLED};NEW|PARTIAL→PENDING_REPLACE→{REPLACED,PARTIAL,FILLED};
+  md_book:UNINITIALIZED→SUBSCRIBED→SNAPSHOT_SYNCED(valid∧fresh⇒eligible_for_BBO/VWAP)|STALE/INVALID(excluded_from_composite)→RECOVERING;
+  ha_failover:STANDBY→ACQUIRE_FENCE_LEASE→RECOVER_JOURNAL(classify_unsent/known_sent/SENT_UNCERTAIN)→RECONCILE_UNCERTAIN→ACTIVE_WRITER
+}
+§SCHEMAS{
+  instrument_map:{mt_sym,lp_sym,mt_contract_size,lp_contract_unit,tick,digits,min_qty,max_qty,qty_step,dealt_ccy,tenor,filling_modes,sessions};
+  idempotency:{source_key:mt_economic_req_id→1_parent;venue_key:lp_venue+exec_or_trade_id(¬seqnum_alone)};
+  reconcile_break:{id,sev,type(dup_exposure|missing_fill|pos_drift|stuck_cancel|sym_drift),owner,age,allowed_remed}
+}
+§FAILURE_TESTS{
+  flows:[partial_fills,IOC_residual_cancel,FOK_fail,fill_during_PENDING_CANCEL,OrderCancelReject,replace_races,dup_ER_retransmit,distinct_partials,FIX_seq_gaps,MD_invalidation,stale_prices,session/DST_transitions,qty_step_mismatch,DB_crash,LP_net_drop,leader_failover];
+  crash_boundaries:[
+    1:persist_intent→CRASH→send;
+    2:send→CRASH→ack(must_enter_SENT_UNCERTAIN→RECONCILING);
+    3:ack_persist→CRASH→MT_update;
+    4:fill_persist→CRASH→exposure_ledger_update;
+    5:leader_election→competing_sender_startup(fencing_must_block_dual_send)
+  ];
+  invariant:restart/replay_NEVER_creates_uncontrolled_duplicate_economic_action;every_uncertain_order_surfaces_to_reconciliation
+}
+§RUNBOOKS_SEV{
+  CRIT:[duplicate/unknown_exposure,bypassed_pre_trade_risk]→immediate_kill_switch/halt_route→freeze_fencing→4way_reconcile(MT,journal,LP_drop_copy,ledger)→human_approved_offset;
+  HIGH:[unresolved_order_FIX_seq_gap,corrupt/stale_executable_MD,stuck_PENDING_CANCEL,symbol_conversion_drift]→quarantine_LP_book/route→venue_documented_recovery(NEVER_blind_reset_seqnum_to_1)→verify_mapping_vs_contract;
+  MED:[LP_execution_degradation,fee/commission_reconciliation_drift]→adjust_deterministic_routing_weights/reconcile_statements;
+  LOW:[observability_gaps(unless_blocking_incident_reconstruction→promote_HIGH)]
+}
+§TELEMETRY{
+  metrics:[FIX_session_state+gaps+reconnects,MD_age+book_validity,ack/fill/cancel_latency,rejects,slippage,partial_fill_rate,route_alloc,net/gross_exposure,LP_credit_util,journal/queue_lag,reconcile_breaks,clock_offset];
+  governance:NIST_log_mgmt(gen,transmit,store,access,retain)+SP_800-53(audit,access,IR,contingency)
+}
+§CONFIG_HYGIENE{
+  vendor_neutral_template:keep_SDK_headers,LP_FIX_dialect/tags,creds,symbol_contract_values,prod_risk_limits=`UNKNOWN`_until_supplied_by_signed_broker/LP_contracts;
+  venues:{Integral:MD_transient_not_resent+explicit_quote_conditions+separate_disconnect_rules;LMAX/Currenex/Cboe_FX:contract_gated_FIX_specs}
+}

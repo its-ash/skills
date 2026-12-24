@@ -39,6 +39,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{MT5_plugin,MQL5,.mq5,.mqh,.ex5,Met
   runtime_self_check,MQL_MEMORY_USED→assets/skill.mq5
 }
 §REL{
+  ../mt5-bridge/SKILL.md:institutional_MT5_LP_FIX_bridge_routing_reconciliation;
   ../forex-crm-tester/SKILL.md:brokerage_CRM_MT4_MT5_reconciliation_retcodes;
   ../cpp/SKILL.md:C++20_23_RAII_concurrency_sanitizers
 }
