@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "version": "1.6.0",
+    "product": {
+      "name": "server-security-audit-skill",
+      "vendor_name": "internal-secops"
+    }
+  },
+  "category_uid": 2,
+  "category_name": "Findings",
+  "class_uid": 2004,
+  "class_name": "Detection Finding",
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create",
+  "activity_id": 1,
+  "activity_name": "Create",
+  "severity_id": 4,
+  "severity": "High",
+  "status_id": 1,
+  "status": "New",
+  "is_alert": true,
+  "time": 1798464000000,
+  "finding_info": {
+    "uid": "ssa-2026-12-28-001",
+    "title": "High-Volume SSH Brute-Force Campaign Without Active IP Banning",
+    "desc": "Observed 1,420 failed SSH password attempts from 203.0.113.45 targeting root and admin within 24 hours; Fail2ban and CrowdSec are absent.",
+    "types": ["Brute Force", "SSH Authentication Failure"],
+    "attacks": [
+      {
+        "tactic": { "name": "Credential Access", "uid": "TA0006" },
+        "technique": { "name": "Brute Force", "uid": "T1110" }
+      }
+    ]
+  },
+  "evidences": [
+    {
+      "src_endpoint": { "ip": "203.0.113.45" },
+      "dst_endpoint": { "hostname": "prod-web-01" },
+      "verdict": "Verified"
+    }
+  ],
+  "remediation": {
+    "desc": "Disable root password authentication (PermitRootLogin no), set MaxAuthTries 4 in /etc/ssh/sshd_config.d/99-hardening.conf, and deploy Fail2ban or CrowdSec."
+  }
+}

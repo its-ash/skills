@@ -45,6 +45,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{security_audit,codebase_audit,pen_
 }
 §REL{
   ../secure-coding/SKILL.md:defensive_coding_patterns,OWASP25,ASVS5,compliance,pentest_tools;
+  ../server-security-audit/SKILL.md:read_only_Linux_server_ops_audit,logs,sudoers,CIS_SSH,patches,OCSF;
   ../code-review/SKILL.md:general_PR_review_beyond_security;
   ../ai-agent-engineering/SKILL.md:agent_harness,MCP_sec,OWASP_ASI,sandboxing;
   ../devops-iac/SKILL.md:IaC,K8s,Docker,Cloudflare,CI_CD_hardening;
