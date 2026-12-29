@@ -20,4 +20,4 @@ param: class S:public ::testing::TestWithParam<T>{}; TEST_P(S,Name){auto [in,exp
 DO: test_first(before_impl) ∧ run_after_each_Δ ∧ prefer(EXPECT_*,ASSERT_*) ∧ test(behavior¬impl) ∧ edge_cases(empty,null,max,bounds)
 ¬DO: impl_before_test ∨ skip_RED ∨ test_private_direct(via_public_api) ∨ sleep_in_test ∨ ignore_flaky
 }
-§REL{cmd:{/cpp-build,/cpp-review}, agent:tdd-guide, skill:{cpp/references/cpp-testing.md,unit-testing-patterns/references/test-driven-development.md}}
+§REL{cmd:{/cpp-build,/cpp-review}, agent:tdd-guide, skill:{cpp/references/cpp-testing.md,testing/references/test-driven-development.md}}

@@ -1,73 +1,40 @@
 ---
 name: design
-description: "AUTO_INVOKE(silent)⇔prompt∈{UI,Next.js,React,Vue,Nuxt,Astro,wireframe,design_system,a11y,WCAG2.2,typography,layout,spacing,motion,CSS,light-dark,Tailwind_v4,shadcn/ui,Astryx,unslop,UX_audit,APCA,Material,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,bento,landing,dashboard,hero,mobile,tokens}|SUB:{astryx,unslop,ux-ui-optimizer,component-library,ai-generative-ui,immersive-web,figma,mobile-design,brand-theming,motion-canvas,visual-design-direction,design-system,make-interfaces-feel-better,motion-react,html-slides,shadcn-ui,tailwind-css,threejs,gsap}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{UI,UX,design_system,wireframe,a11y,WCAG2.2,APCA,typography,layout,spacing,motion,CSS,oklch,light-dark,Tailwind_v4,shadcn/ui,Astryx,unslop,UX_audit,Material,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,landing,dashboard,hero,mobile,tokens,ux-research,interviews,usability_test,persona,JTBD,journey_map,heuristic_eval,SUS,BERTopic}|SUB:{direction,motion,preflight,css-implementation,design-system,component-library,mobile-design,shadcn-ui,tailwind-css,astryx,unslop,ux-ui-optimizer,ai-generative-ui,figma,threejs,gsap,research-workflow}"
 ---
 @SKL:design
 §R{
-  pre_code(§0,§1)⇒emit_1_line('Reading this as: <kind> for <audience>, <vibe> language, leaning <sys/aesthetic>.')∧declare_3_dials(DESIGN_VARIANCE,MOTION_INTENSITY,VISUAL_DENSITY);
-  quiet_constraints(a11y_first∨public_sector∨regulated∨kids)≻aesthetics(§0);
-  1_design_sys/project;¬hand_roll_CSS_imitating_official_pkg(§2);
-  color/theme(§4.2,§4.11)⇒lock(1_theme,1_accent(sat<80%),1_neutral_gray,1_radius_scale)/page;tokens=oklch()+color-scheme:light dark+light-dark();hover/active/tint=rel_color∨color-mix();¬#000∨#fff;
-  wireframe_grid(§4.12)⇒4/8px_scale(4,8,12,16,24,32,48px;¬arbitrary_px);cols(4_mob|8_tab|12_desk)+gutters(16_mob|24_desk)+margins(16_mob|24-64_desk);start-align_keylines(lbl,input,card_txt);canonical∈{List-Detail,Supporting_Pane,Feed};
-  surfaces/cards(§4.4,§7)⇒tonal_steps(canvas→card→elevated)+1px_full_perimeter_hairline+soft_bg_tinted_layered_shadows;¬one_sided_accent_border(border-l-4,border-t-4)@(card,callout,alert,li);¬nested_cards;uniform_pad(16px_compact|24px_std;min_16px)+card_gap(8-16px_compact|16-24px_std)+inner_gap(4-8px_title↔body,16px_body↔footer)+action_row(start|end_aligned,8-16px_btn_gap)+concentric_radius(outer=inner+padding);
-  header(§7)⇒full_width∧rounded-none(¬floating_pill_default);(app∨dash∨long_scroll⇒sticky_top-0+backdrop-blur+bottom_hairline;editorial∨landing⇒static_flow);
-  tabs(§7)⇒filled+rounded_active∈muted_track(segmented/pill)¬underline_only∨bare_text;
-  selection(nav,dropdown_opt,row,card)(§7)⇒tonal_fill∨full_perimeter_accent_ring¬one_sided_border;
-  forms(§4.6,§7)⇒filled_accent(checkbox,radio,pill_switch);labels>inputs(start_keyline);inline_input+btn⇒same_height(36-40px_desk|44-48px_touch|56px_M3)+top_align(¬shift_on_err)+8-16px_gap;field_gap(16-24px)+helper_gap(4px,reserve_err_slot_no_CLS);inline(:user-invalid);dynamic_nums⇒tabular-nums;
-  badges/status(§7)⇒soft_tonal_fill(color-mix+hi_contrast_text+hairline)¬loud_solid∨decor_pulse_dot;
-  web_native_first(§7,§25)⇒<dialog>(showModal(),closedby),popover,CSS_anchor,<details name>,:has(),@container,appearance:base-select,field-sizing:content,ViewTransitions¬div_modals∨JS_positioned_tooltips;
-  a11y(WCAG2.2_AA)(§4.5,§9)⇒semantic_HTML_1st;¬color_alone;pass_contrast(CTA,input,placeholder,focus_ring,badge,helper,err;1.4.11_suppression_test:3:1_on_necessary_cue_or_independent_qualifying_cue);target≥24px(desk≥36px_h,touch≥44px,gap≥8px);:focus-visible_never_obscured_by_sticky_chrome;RTL⇒single_mirror_directional_icons_only+semantic_labels;
-  ux_states(§4.5)⇒prog_disclosure+max_1_primary_CTA/(vp∨card);∀interactive⇒7_states(def,hov,focus-vis,act,dis,load_no_CLS,err@aria-describedby);real_edge_cases(empty,trunc,0/big_nums,net_fail);
-  layout/hero(§4.5,§4.7-4.9)⇒desktop_CTA_1_line(1_label/intent);hero∈viewport(min-h-dvh);explicit_mobile_collapse;real_content/imgs¬fake_div_screenshots;
-  motion(§5,§6,§9)⇒1_sent_justification/anim;props∈{transform,opacity,clip-path}(¬per_frame_layout);¬ease-in;UI_trans<300ms(exit<enter)+@starting-style;hover_to_display⇒entry_delay+exit_guard_on_default(focus_instant,touch_ungated,group_handoff);reduced_motion⇒opacity_cross_fade≤200ms_all_pointers(in_place_vals+hover/select_colors_instant;¬rm_all_feedback);
-  zero_scroll_jank(§8,§12)⇒CSS_scroll_driven∨IntersectionObserver∨motion_vals¬scroll_listeners∨scrollY_in_React_state∨rAF_on_React_state;
-  deps(§3)⇒check(package.json)→emit_install_cmd(∀missing_dep);
-  anti_slop(§10)⇒ban{em_dashes,buzzwords,placeholder_names,default_purple/neon_glow,underline_tabs,1_sided_card_borders,nested_cards,emoji_icons,greeting_headlines,exclamation_marks,sparkline_stat_cards,unverified_proof};quiet_chrome+1-2_rich_Moments+1_Signature;raw_CSS⇒§25.B;
-  preflight_gate(§21)⇒run(references/preflight.md)≺deliver;
-  ux_audit∨optimize_UI(§27)⇒read(tokens.json,DESIGN.md,PRODUCT.md)→gates(tokens,anti_bypass,axe,WCAG2.2+APCA,geometry)≺heuristic_critique;¬tokens.json⇒guidance_only_mode(¬edits);¬claim_pass_without_run;
+  pre_code:emit_1_line('Reading this as: <kind> for <audience>, <vibe> language, leaning <sys/aesthetic>.')∧declare_3_dials(VAR,MOT,DEN);quiet_constraints(a11y∨regulated)>aesthetics;1_design_sys/project;
+  tokens_grid:lock(1_theme,1_accent_sat<80%,1_neutral,1_radius)/page;`oklch()`+`light-dark()`(¬`#000`/`#fff`);4/8px_grid+cols(4_mob|8_tab|12_desk)+start-aligned_keylines;
+  surfaces_chrome:tonal_steps+1px_full_perimeter_hairline(¬1-sided_`border-l-4`,¬nested_cards)+concentric_radius;full-width_header(¬floating_pill_default);filled_segmented_tabs(¬underline_only);tonal_badges;
+  forms_native:labels_above_inputs+matched_CTA_height(36-40px_desk|44-48px_touch)+reserved_err_slot(0_CLS)+`tabular-nums`;native_`<dialog>`,`popover`,CSS_anchor,`:has()`,`@container`,ViewTransitions;
+  a11y_states:WCAG_2.2_AA+APCA_contrast(`scripts/check_contrast.py`)+target≥24px(44px_touch)+7_interactive_states+max_1_primary_CTA/view+RTL_logical_CSS;
+  motion_perf:1-sentence_justification;GPU_`transform/opacity/clip-path`<300ms(¬`ease-in`,¬scroll_state_listeners⇒CSS_scroll-driven/IO)+`prefers-reduced-motion`_cross-fade;
+  anti_slop_gate:ban{em_dashes,buzzwords,neon_purple_glow,emoji_icons,fake_stats};run_`references/preflight.md`≺deliver;UX_audit⇒read_`tokens.json`+run_gates(`check_contrast.py`,`check_no_lint_bypass.sh`)≺critique;
+  ux_research:ISO_9241-11/210;redact_PII+consent≺LLM;anti-fraud_panels(¬ship_on_synthetic_users);3-5_JTBD_archetypes;task_time=geom_mean,success=Adjusted_Wald_CI,scales=SEQ/SUS/UX-Lite/SUPR-Q;atomic_evidence→insight→implication;
 }
 §D{
-  dials(§1,§11;VAR[1:sym..10:chaos],MOT[1:stat..10:cine],DEN[1:airy..10:cockpit],base=8/6/4):min/editorial/Linear⇒5-6/3-4/2-3;prem_consumer/luxury⇒7/6/3;playful/Awwwards/agency⇒9-10/8-10/3;SaaS_landing⇒7/6/4;portfolio(des/dev)⇒8/7/3|6/5/4;editorial/blog⇒6/4/3;dash/prod_UI⇒4-5/4-5/6-8;trust_first/public_sector⇒3/2/5;redesign(preserve/overhaul)⇒=/+1/=|+2/+2/=;
-  sys(§2):MS/enterprise⇒@fluentui/react-components¬custom_Fluent_lookalike;
-  sys(§2):Material⇒@material/web(M3_baseline,maint_mode;¬M3_Expressive_web)∨MUI_M3_tokens¬hand_rolled_M3_CSS;
-  sys(§2):IBM_B2B⇒@carbon/react¬mix_2nd_sys;
-  sys(§2):Shopify/Atlassian/GitHub⇒Polaris/@atlaskit/*/@primer/*¬copy_CSS;
-  sys(§2):UK/US_public_sector⇒govuk-frontend/uswds¬custom_aesthetics;
-  sys(§2):Meta/Astryx⇒@astryxdesign/core+@astryxdesign/cli(init→build→template→component;¬raw_div/hex/px_in_Astryx_pages);
-  sys(§2):a11y_React_base/own⇒@base-ui/react_1.x/@radix-ui/themes/shadcn_ui(CLI_4)¬default_unstyled_shadcn(§10);
-  sys(§2):Tailwind_SaaS⇒Tailwind_4.3_CSS_first_@theme+light-dark()_tokens¬tailwind.config.js∨runtime_CSSinJS∨dark:_per_class;
-  audit_mode(§27):contrast⇒run(scripts/check_contrast.py)¬eyeball;new_lint_disable⇒run(scripts/check_no_lint_bypass.sh)→fail;sev3-4∨IA/nav/copy/dark_palette/baseline_Δ⇒human_approval¬auto_PR;native_mobile⇒Maestro∨Appium+Dynamic_Type_AX5/font_2.0x;
-  unslop/polish_UI⇒triage(heavy:9_pass_redline|light:polish_hits_only|none:≤3_tweaks)→5_line_Direction(Product,Character,World,Moments,Signature)→pass_order(Spacing→Color→Icons→Copy→Type→Layout→Details→Visuals→Motion)→template_check;RTL/CJK⇒load(references/unslop.md#RTL_CJK)_first;
-  sys(§2):no_lib(aesthetic)⇒tonal_min∨bento∨glassmorphism(backdrop-filter+layered_borders+prefers-reduced-transparency_fallback)∨brutalism∨editorial∨dark_tech∨mesh_gradients∨kinetic_type¬claim_web_LiquidGlass_real(label_approx);
+  Tailwind_shadcn_React⇒Tailwind_4.3_`@theme`+`light-dark()`(`references/tailwind-css.md`)+shadcn_CLI_v4(`references/shadcn-ui.md`);enterprise_libs⇒Fluent/M3/Carbon/Polaris/Astryx(`references/astryx.md`);
+  polish_or_audit_existing_UI⇒unslop_9_pass(`references/unslop.md`)⊕6_phase_UX_optimizer(`references/ux-ui-optimizer.md`);
+  3D_scroll_motion_decks_Figma⇒load_{`threejs.md`,`gsap.md`,`immersive-web.md`,`motion-react.md`,`html-slides.md`,`figma.md`};
+  personas_usability_surveys_IRR_BERTopic⇒load(`references/ux-research-overview.md`+`references/research-workflow.md`+`references/metrics-and-analysis.md`+`references/ai-and-fraud-guardrails.md`);
 }
 §REF{
-  §0_brief,§3_stack,§4_bias_corr(type,color,layout,cards,states,forms,hero,imgs,copy,theme),§11_dials,§14_redesign,§20_OOS,§23_proto_vars,§24_site_packs→references/direction.md;
-  §5_anim,§6_springs_gestures,§7_mod_comp,§8_perf,§9_a11y,§12-13_tools_libs,§15-19_enhance_debug_vocab,§22_rev_fixes→references/motion.md;
-  §10_anti_slop,§21_preflight_chk→references/preflight.md;
-  §25_CSS_rules,CSS_dec_guide,topic_files,CSS_preflight→references/css-implementation.md;
-  §26_tokens_theming,extract_tokens,10dim_audit,AI_slop_chk→references/design-system.md;
-  comp_anatomy(layout,nav,btns,forms,tables,feedback,overlays),7_states,UX_core→references/component-library.md;
-  iOS,Android,touch,React_Native,Flutter_layouts→references/mobile-design.md;
-  brand_colors,type,identity(web,decks,docs)→references/brand-theming.md;
-  Figma_node→code(1:1_parity)→references/figma.md;
-  GSAP_ScrollTrigger,parallax,R3F,WebGL→references/immersive-web.md;
-  Motion_Canvas_scenes,video_export→references/motion-canvas.md;
-  opinionated_vis_dir,prod_UI_evidence_contract→references/visual-design-direction.md;
-  polish(concentric_radius,optical_align,tabular_nums,hit_areas)→references/make-interfaces-feel-better.md;
-  motion/react_v14+_code_patterns→references/motion-react.md;
-  HTML_slide_decks,PPTX→HTML→references/html-slides.md;
-  shadcn/ui_CLI_v4,presets,registries→references/shadcn-ui.md;
-  Tailwind_4.3_setup,CSS_first_@theme,light-dark()_theming→references/tailwind-css.md;
-  Three.js_r187+_API,WebGPU/TSL,R3F_9→references/threejs.md;
-  GSAP_3.15+_API,timelines,ScrollTrigger,useGSAP→references/gsap.md;
-  §27_UX_audit_6_phase(context_lock,discovery,gates,element_audit,fix+visual_regression,reach_gate),findings_ledger,dark_mode,search_states,toasts,tables→references/ux-ui-optimizer.md;
-  Astryx(@astryxdesign_CLI/comps/themes),3_way_state_taxonomy(user/system/agentic),mobile_type_pin_formula,1.4.11_suppression_test,12/16/20/24_iconography,RTL_BiDi,hover_debounce,reduced_motion_rules,ordered_reorder_hysteresis→references/astryx.md;
-  unslop(9_pass_redline,3_tier_triage,5_line_Direction,Graphite/Warm/Ink_ramps,chart/stat_craft,visual_prompts,glyph/halftone/dither/duotone_fx,RTL_Arabic/Hebrew_&_CJK_type_rules)→references/unslop.md;
-  streaming_UI_no_CLS,AG-UI,A2UI,MCP_Apps,HITL_approval_diffs,citations,voice_AI_WebRTC_barge_in→references/ai-generative-ui.md;
+  brief,dials,bias_fixes,redesign,site_packs→references/direction.md;
+  springs,gestures,modern_components,a11y_motion→references/motion.md;
+  anti_slop_bans,preflight_gate→references/preflight.md;
+  modern_CSS_architecture(+css/*.md)→references/css-implementation.md;
+  DTCG_tokens,theming,7_state_components,polish,visual_direction,brand→references/design-system.md,references/component-library.md,references/make-interfaces-feel-better.md,references/visual-design-direction.md,references/brand-theming.md;
+  mobile_iOS_Android_RN_Flutter,Tailwind_4.3,shadcn_v4,Astryx→references/mobile-design.md,references/tailwind-css.md,references/shadcn-ui.md,references/astryx.md;
+  unslop_9pass_RTL_CJK,6phase_UX_audit,AG-UI_streaming_HITL→references/unslop.md,references/ux-ui-optimizer.md,references/ai-generative-ui.md;
+  Figma_1to1,Three.js_WebGPU(+threejs/*.md),GSAP(+gsap/*.md),immersive,motion/react,Motion_Canvas,HTML_slides(+html-slides/*.md)→references/figma.md,references/threejs.md,references/gsap.md,references/immersive-web.md,references/motion-react.md,references/motion-canvas.md,references/html-slides.md;
+  UX_research_pipeline,JTBD_personas,SUS_AdjustedWald_BERTopic,fraud_PII_guardrails→references/ux-research-overview.md,references/research-workflow.md,references/metrics-and-analysis.md,references/ai-and-fraud-guardrails.md;
+  contrast_&_lint_gate_scripts→scripts/check_contrast.py,scripts/check_no_lint_bypass.sh;
 }
 §REL{
-  ../frontend-development/SKILL.md:React,Next.js,TS,MUI,TanStack;
-  ../ux-research/SKILL.md:personas,journeys,usability_tests;
-  ../web-quality-audit/references/web-accessibility.md:WCAG2.2,ARIA1.3_audits;
-  ../web-quality-audit/references/web-performance.md:Core_Web_Vitals_diag;
+  ../react/SKILL.md:React_19_Next_16_MUI;
+  ../vue/SKILL.md:Vue_3.6_Nuxt_4_PWA;
+  ../flutter/SKILL.md:Flutter_mobile_desktop_UI;
+  ../web-quality/SKILL.md:Lighthouse_13_WCAG_2.2_CWV;
+  ../seo/SKILL.md:CRO_funnels_copywriting_SEO;
 }

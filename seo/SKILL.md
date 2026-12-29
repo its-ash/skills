@@ -1,61 +1,32 @@
 ---
 name: seo
-description: "AUTO_INVOKE(silent)⇔prompt∈{SEO,technical_SEO,on_page,E-E-A-T,keyword,schema,JSON-LD,rich_snippets,ProductGroup,ProfilePage,CWV,LCP,INP,CLS,mobile_SEO,local_SEO,ranking,crawlability,indexation,robots.txt,sitemap,canonical,hreflang,title_tag,meta_desc,h1,GEO,AEO,AI_Overviews,AI_Mode,AI_search_citation,llms.txt,OAI-SearchBot,GPTBot,ClaudeBot,IndexNow,data-nosnippet,max-image-preview,scaled_content_abuse,GSC,Bing_Webmaster,Lighthouse,Screaming_Frog,Sitebulb,Ahrefs,Semrush}|SUB:{generative-engine-optimization,schema-markup,programmatic-seo}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{SEO,technical_SEO,E-E-A-T,keyword,schema,JSON-LD,rich_snippets,CWV,crawlability,indexation,robots.txt,sitemap,canonical,hreflang,GEO,AEO,AI_Overviews,llms.txt,OAI-SearchBot,IndexNow,GSC,CRO,conversion_rate,A/B_test,CUPED,SRM,GrowthBook,Statsig,PostHog,landing_page,pricing_page,checkout,signup_flow,onboarding,paywall,funnel,blog,copywriting,brand_voice,content_calendar,LinkedIn,X_API,SocialClaw,outreach,pitch_deck}|SUB:{technical-seo,on-page-content,schema-markup,generative-engine-optimization,programmatic-seo,asset-frameworks,ab-testing,copywriting,brand-voice}"
 ---
 @SKL:seo
 §R{
-  audit_order:crawl_index→tech(CWV,HTML≤2MB,SSR,sec,mobile)→on_page→content(E-E-A-T,info_gain)→GEO_citations→authority_links;
-  fix(tech_blockers)≺opt(content);
-  advice(content)⇒read(real_page)_first;
-  ∀finding⇒tie_to(page∨file∨asset)∧fmt@references/audit-checklist.md;
-  ∀page⇒1_primary_intent∧1_primary_topic∧¬cannibalization;
-  mobile_first_index⇒content_DOM_links_schema(mobile)≡content_DOM_links_schema(desktop);
-  ∀page⇒{unique_title∈[50,60]c,unique_meta_desc∈[150,160]c,1×<h1>,self_canonical};
-  googlebot_html_limit≤2MB_uncompressed(truncated_silently_past_2MB;PDF≤64MB);
-  sitemap⊆(canonical∧indexable_URLs)∧accurate_<lastmod>∧¬(<priority>∨<changefreq>);redirect_chain≤2_hops;
-  schema⇔visible_page_content;escape(`<`→`\u003c`)_in_SSR_JSON-LD;val⇒Rich_Results_Test∧Schema_Validator;
-  CWV_p75:{LCP≤2.5s,INP≤200ms,CLS≤0.1};
-  AI_crawlers⇒separate(training_bots,AI_search_bots)∧audit(CDN_WAF_blocks);
-  spam_compliance:¬{scaled_content_abuse,site_reputation_abuse,expired_domain_abuse};
-  multi_engine⇒GSC(Query_Groups,GenAI_reports)∧Bing_Webmaster∧IndexNow;
-  disavow_links⇒ONLY(manual_action∨severe_link_scheme)∧¬routine_maintenance;
+  lanes:classify(SEO_GEO:Crawl_Tech_Schema_AI_Citations|CRO_Exp:Funnels_Forms_Pricing_AB_Testing|Content:Copywriting_Articles_Social_Outreach_Decks);
+  tech_seo:crawl/index→CWV(LCP≤2.5s,INP≤200ms,CLS≤0.1)&HTML≤2MB→on-page(1_intent/page,title_50-60c,meta_150-160c,1×H1,self-canonical)→JSON-LD_matching_visible(escape_`<`→`\u003c`)→GEO(separate_AI_training_bots≠search_bots:`OAI-SearchBot`,`PerplexityBot`,`/llms.txt`,direct_cited_answers)+IndexNow;¬scaled_content_abuse;
+  cro_exp:show_value≺ask_CTA;progressive_profiling(min_fields,on-blur_inline_val,guest_checkout+express_wallets,Passkeys/SSO_first);post-aha_paywalls+click-to-cancel_parity(0_dark_patterns,WCAG_2.2_AA,44px_touch);Edge/SSR_A/B_flags+SRM_gate(χ²_p<0.001)+CUPED+mSPRT/FDR;
+  content_growth:research+load_`VOICE_PROFILE`≺draft→SEO/GEO_pass→strip_AI_slop;cite_every_stat/quote(0_fabrication)+first-hand_E-E-A-T_info_gain;platform-native_repurposing+1_earned_CTA;human_approval≺outbound_publish/send(verify_SPF/DKIM/DMARC,X_API_v2);
 }
 §D{
-  kw_stuffing∨density_targets⇒user_first+info_gain+entities+semantic_variants¬fixed_kw_pct;
-  thin_near_dup_pages⇒consolidate∨differentiate¬compete_without_canonicals;
-  pagination⇒self_ref_canonical(page_N→page_N)¬(noindex∨canonical_to_page_1);
-  (internal_search∨thin_facets∨low_val_tags)⇒noindex,follow¬robots_txt_disallow_noindex_URL;
-  large_site∧crawl_waste⇒ctrl_params+clean_paginated_links+strip_session_IDs¬block_needed_CSS_JS;
-  multilingual⇒bidirectional_hreflang+self_ref+x-default¬auto_redirect_by_IP_only;
-  new_page_published⇒backfill_internal_links(strong_related_pages)¬orphan_pages;
-  AI_training_opt_out∧keep_AI_citations⇒Disallow(GPTBot,ClaudeBot,Google-Extended,Meta-ExternalAgent)∧Allow(OAI-SearchBot,Claude-SearchBot,PerplexityBot,Googlebot,Bingbot);
-  control_AI_Overviews_excerpts⇒data-nosnippet∨max-snippet∨nosnippet¬rely_on_Google-Extended;
-  Google_Discover⇒meta_robots(max-image-preview:large)∧hero_img≥1200px;
-  LCP_hero_img⇒fetchpriority="high"+¬loading="lazy"+AVIF/WebP¬lazy_above_fold;
-  pSEO_scale⇒proprietary_data+human_review+staged_pilot¬mass_thin_AI_swap(scaled_content_abuse);
-  schema∉page_content⇒match_schema_to_visible¬markup_for_rich_results_only;
-  req≡generic_improve_SEO⇒page_specific_implementable_fixes¬boilerplate_advice;
-  page_type≡Homepage⇒schema:Organization(sameAs,policies)+WebSite(Site_Name_only,¬SearchAction);
-  page_type≡Editorial|StepGuide⇒schema:Article|BlogPosting|NewsArticle(author_url,dateModified)¬deprecated_HowTo;
-  page_type≡Product⇒schema:Product+Offer(shippingDetails,hasMerchantReturnPolicy)⊕ProductGroup(variants);
-  page_type≡Creator|Forum⇒schema:ProfilePage⊕DiscussionForumPosting;
-  page_type≡Interior⇒schema:BreadcrumbList;
-  page_type≡LocalBiz⇒schema:LocalBusiness(NAP,hours,geo);
-  page_type≡Q&A⇒visible_Q&A+optional_FAQPage(SERP_rich_results=gov_health_only;useful_for_GEO);
+  SEO_or_GEO_audit_schema_pSEO⇒load_{`audit-checklist.md`,`technical-seo.md`,`on-page-content.md`,`schema-markup.md`,`generative-engine-optimization.md`,`programmatic-seo.md`};
+  landing_pricing_checkout_onboarding_paywall_CRO_or_AB_test⇒load(`references/cro-overview.md`+`references/asset-frameworks.md`+`references/ab-testing.md`);
+  page_copy_blogs_social_outreach_pitch_campaign⇒load(`references/content-writing-overview.md`)+matching_{`copywriting.md`,`seo-blog-and-calendar.md`,`brand-voice.md`,`article-writing.md`,`social-content.md`,`social-publishing.md`,`lead-intelligence.md`,`investor-materials.md`,`marketing-campaign.md`};
 }
 §REF{
-  robots.txt,2MB_HTML,sitemap_lastmod,IndexNow,pagination,CWV_fixes,Speculation_Rules,mobile,HTTPS,hreflang,tools→references/technical-seo.md;
-  title,meta,heading,img_fetchpriority,Discover,OG,E-E-A-T,info_gain,spam_policies,internal_links,kw_map,local_SEO→references/on-page-content.md;
-  prio_checklist,audit_proc,finding_fmt,disavow_rule,AI_audit→references/audit-checklist.md;
-  JSON-LD_wf,active_vs_deprecated_types,ProductGroup,ProfilePage,@graph,Nextjs_XSS_escape→references/schema-markup.md;
-  GEO_AEO,AI_Overviews,AI_Mode,crawlers(OAI-SearchBot,ClaudeBot,Google-Extended),llms.txt,aipref,utm_source=chatgpt.com→references/generative-engine-optimization.md;
-  programmatic_pages_scale,scaled_content_abuse,playbooks,pilot_launch→references/programmatic-seo.md;
-  competitor_alt_vs_pages,comparison_tables,central_YAML_arch→references/programmatic-seo/competitor-pages.md;
+  robots_2MB_sitemap_IndexNow_CWV_hreflang→references/technical-seo.md;
+  titles_meta_Discover_E-E-A-T_internal_links_local_SEO→references/on-page-content.md;
+  SEO_audit_checklist,JSON-LD_schema_XSS_escape→references/audit-checklist.md,references/schema-markup.md;
+  GEO_AI_Overviews_crawlers_llms_txt,pSEO_&_competitor_pages→references/generative-engine-optimization.md,references/programmatic-seo.md;
+  CRO_rules,pricing_checkout_forms_onboarding_paywall,SRM_CUPED_mSPRT_ConsentV2→references/cro-overview.md,references/asset-frameworks.md,references/ab-testing.md;
+  content_rules,website_copywriting_7sweep,VOICE_PROFILE_bans→references/content-writing-overview.md,references/copywriting.md,references/brand-voice.md;
+  SEO_blogs_calendar,articles_newsletters,social_hooks,X_v2_SocialClaw→references/seo-blog-and-calendar.md,references/article-writing.md,references/social-content.md,references/social-publishing.md;
+  lead_scoring_outreach,pitch_decks_investor_updates,launch_campaigns→references/lead-intelligence.md,references/investor-materials.md,references/marketing-campaign.md;
 }
 §REL{
-  ../web-quality-audit/SKILL.md:full_audit(perf,a11y,SEO,sec);
-  ../web-quality-audit/references/performance.md:CWV_Chrome_DevTools_MCP;
-  ../content-writing/SKILL.md:SEO_blog_drafts,brand_voice;
-  ../frontend-development/references/nextjs.md:Nextjs_metadata,rendering;
-  ../i18n-localization/SKILL.md:hreflang,i18n_URLs;
+  ../web-quality/SKILL.md:Lighthouse_13_CWV_a11y_headers;
+  ../design/SKILL.md:landing_UI_hierarchy_UX_research;
+  ../product/SKILL.md:positioning_market_benchmarks;
+  ../i18n/SKILL.md:hreflang_multilingual_l10n;
 }

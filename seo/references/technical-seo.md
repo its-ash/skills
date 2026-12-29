@@ -1,5 +1,5 @@
 @REF:technical-seo
-§REL{../SKILL.md:parent;../../web-quality-audit/references/web-performance.md:CWV;../../i18n-localization/SKILL.md:i18n_hreflang;generative-engine-optimization.md:AI_crawlers}
+§REL{../SKILL.md:parent;../../web-quality/references/web-performance.md:CWV;../../i18n/SKILL.md:i18n_hreflang;generative-engine-optimization.md:AI_crawlers}
 §CRWL{
   robots.txt(RFC9309_voluntary):`User-agent: * | Allow: / | Disallow: /admin/, /api/ | Sitemap: https://example.com/sitemap.xml`;¬block(CSS,JS,imgs_needed_for_render);
   AI_bots+WAF:separate(training_bots,AI_search_bots)@generative-engine-optimization.md;audit(Cloudflare/WAF_"Block AI Scrapers"_blocks_before_robots.txt);

@@ -1,0 +1,37 @@
+---
+name: devops
+description: "AUTO_INVOKE(silent)⇔prompt∈{IaC,Terraform,OpenTofu,.tf,Pulumi,k8s,Kubernetes,EKS,GKE,AKS,Helm,Kustomize,Gateway_API,Karpenter,GitOps,ArgoCD,Flux,Docker,Dockerfile,Compose,BuildKit,GitHub_Actions,.github/workflows,CI/CD,OIDC,Cloudflare_Workers,wrangler,Uncloud,Flox,Prometheus,Grafana,OTel,SLO,MWMBR,error_budget,SRE,incident_response,SEV1,runbook,postmortem,chaos_engineering,AWS_FIS,Chaos_Mesh,FinOps,DR}|SUB:{terraform,github-actions,kubernetes,docker,cloud-architecture,cloudflare-deploy,observability,deployment-patterns,flox-environments,uncloud,incident-command-and-slos,chaos-and-postmortems}"
+---
+@SKL:devops
+§R{
+  gitops_iac:100%_declarative_infra∈Git;TF_1.11+/OpenTofu_1.13_remote_encrypted_state(S3_`use_lockfile=true`¬dynamodb;`ephemeral`+`*_wo`secrets)+SOPS;fmt+validate+Trivy/Checkov(¬tfsec)+gated_plan_apply;
+  ci_containers:CI_keyless_OIDC(`id-token:write`,scoped_`sub`)+40char_SHA_pinned_actions+least_priv_permissions;multistage_non-root_pinned_containers+Compose_V2(¬`version:`);
+  k8s_edge:Gateway_API(¬EOL_`ingress-nginx`)+Helm_4(SSA,OCI)/Kustomize+Karpenter_v1+PSS_Restricted+`automountServiceAccountToken:false`+default-deny_NetworkPolicy+ArgoCD/Flux;Cloudflare_Workers+Static_Assets(`wrangler.jsonc`,Wrangler_4);small_clusters⇒Uncloud;
+  obs_slos:OTel/OTLP_native(Prometheus_3_OTLP,Loki,Tempo,Grafana_Unified_Alerting);user-facing_edge_SLIs+MWMBR_burn_alerts(2%@1h/5m,5%@6h/30m)+written_Error_Budget_freeze_policy;
+  sre_incidents:5_stages(Prepare→Detect→Respond→Recover→Learn);MITIGATE_FIRST(rollback/flag_kill/drain/failover≺root_cause);explicit_ICS(IC_delegates,OL_executes,CL_15m_status_cadence,Scribe);48h_blameless_postmortem(3-5_owned_AIs);
+  chaos_dr:defined_RTO/RPO+tested_quarterly_Game_Days;steady-state_hypothesis+auto-abort_SLO_guards+min_blast_radius(AWS_FIS,Chaos_Mesh,LitmusChaos);AIOps=read-only_grounded_triage(¬unapproved_prod_mutation);
+}
+§D{
+  Terraform_vs_CF_vs_Uncloud⇒multi-cloud_TF/OpenTofu(`references/terraform.md`),edge_Workers(`references/cloudflare-deploy.md`),lightweight_self_hosted(`references/uncloud.md`);
+  active_SEV1_or_SLO_design⇒load(`references/sre-overview.md`+`references/incident-command-and-slos.md`)¬live_prod_hero_debugging;
+  postmortem_or_Game_Day_chaos⇒load(`references/chaos-and-postmortems.md`);
+  dev_env_reproducibility⇒Flox(`references/flox-environments.md`)⊕Devcontainers/Docker(`references/docker.md`);
+}
+§REF{
+  Terraform_1.17,OpenTofu,use_lockfile,ephemeral_wo,OIDC→references/terraform.md;
+  GitHub_Actions_SHA_pin,OIDC,CI_deploy_workflows→references/github-actions.md;
+  Kubernetes,Gateway_API,Helm_4,Karpenter,CEL,GitOps→references/kubernetes.md;
+  Dockerfiles(Node26,Distroless,uv,PG18),Compose_V2,BuildKit→references/docker.md;
+  AWS_GCP_Azure_HA_security_FinOps_DR→references/cloud-architecture.md;
+  Cloudflare_Workers_Wrangler_4_D1_KV_R2_Containers→references/cloudflare-deploy.md;
+  OTel_Prom3_LGTM_Grafana_SLO_Datadog→references/observability.md;
+  blue_green,canary,health_checks,rollback→references/deployment-patterns.md;
+  Flox_environments,Uncloud_clusters,ops_checklist→references/flox-environments.md,references/uncloud.md,references/operations-checklist.md;
+  SRE_incident_lifecycle,ICS,MWMBR_SLOs,error_budgets,AIOps→references/sre-overview.md,references/incident-command-and-slos.md;
+  blameless_postmortems,AWS_FIS,Chaos_Mesh,Litmus,Game_Days→references/chaos-and-postmortems.md;
+}
+§REL{
+  ../security/SKILL.md:cloud_IAM_secrets_Linux_server_audit_CI_hardening;
+  ../network/SKILL.md:VLAN_WireGuard_BGP_DNS_firewall;
+  ../debug/SKILL.md:flamegraphs_eBPF_root_cause;
+}

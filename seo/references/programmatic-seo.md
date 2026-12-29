@@ -1,5 +1,5 @@
 @REF:programmatic-seo
-§REL{programmatic-seo/competitor-pages.md:competitor_alt_vs;../SKILL.md:seo_core;schema-markup.md:structured_data;technical-seo.md:crawl_index;../../content-writing/SKILL.md:copy_blog;../../web-scraping-apis/SKILL.md:data_scrape}
+§REL{programmatic-seo/competitor-pages.md:competitor_alt_vs;../SKILL.md:seo_core;schema-markup.md:structured_data;technical-seo.md:crawl_index;../content-writing-overview.md:copy_blog;../../browser/references/web-scraping-routing.md:data_scrape}
 §R{
   when:repeatable_intent(`"[service] in [city]"`,`"[tool] vs [tool]"`,`"convert [X] to [Y]"`)∧defensible_unique_data∧(local|compare|utility);
   spam_gate:MUST_clear_Google_Scaled_Content_Abuse(method_agnostic:applies_to_pSEO+AI+human_mass_pages_targeting_Search_OR_AI_Overviews/AI_Mode);

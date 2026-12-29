@@ -1,6 +1,6 @@
 @REF:mybatis-patterns
 §STACK{MyBatis_3.6.0,mybatis-spring-boot-starter_4.0(SpringBoot_4/MyBatis-Spring_4.0,Java_17+,JSpecify),MyBatis_Dynamic_SQL_2.0(Java_17+)}
-§REL{java/references/springboot-patterns.md;database-design/references/database-migration.md;database-design/references/postgresql.md;database-design/references/mysql-patterns.md;secure-coding/SKILL.md}
+§REL{java/references/springboot-patterns.md;database/references/database-migration.md;database/references/postgresql.md;database/references/mysql-patterns.md;security/SKILL.md}
 §URL{https://mybatis.org/mybatis-3/sqlmap-xml.html;https://mybatis.org/mybatis-3/dynamic-sql.html;https://mybatis.org/spring/mappers.html;https://mybatis.org/spring/transactions.html;https://docs.spring.io/spring-framework/reference/data-access/transaction.html}
 
 §ARCH{

@@ -41,6 +41,6 @@ description: "Enforce React TDD (RTL + Vitest/Jest, behavior/a11y-first) and ver
 }
 §REL{
   cmds:/react-build(fix_build_first), /react-review(post-impl);
-  skills:`unit-testing-patterns/references/react-testing.md`,`unit-testing-patterns/references/test-driven-development.md`,`unit-testing-patterns/references/playwright.md`,`web-quality-audit/references/web-accessibility.md`;
-  agents:react-reviewer,tdd-guide,e2e-runner
+  skills:`testing/references/react-testing.md`,`testing/references/test-driven-development.md`,`testing/references/playwright.md`,`web-quality/references/web-accessibility.md`;
+  agents:react,tdd-guide,browser
 }

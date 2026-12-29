@@ -3,7 +3,7 @@ description: "Fix React build/bundler/hydration failures incrementally via react
 ---
 @CMD:react-build
 agent:react-build-resolver
-skills:[`frontend-development/SKILL.md`,`frontend-development/references/react-patterns.md`]
+skills:[`react/SKILL.md`,`react/references/react-patterns.md`]
 scope:React build/bundler/runtime hydration(Vite,Next.js,Bun,esbuild,webpack,Parcel,legacy CRA);pure TS(¬React)⇒`/build-fix`
 triggers:[build fail,JSX/TSX err post-upgrade,Next.js hydration mismatch,RSC/Client boundary err,React/bundler upgrade,missing types/module not found]
 §FLOW{

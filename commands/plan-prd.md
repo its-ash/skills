@@ -47,5 +47,5 @@ We believe **{capability}** will **{solve problem}** for **{users}**. We'll know
 §GATE{PROBLEM_CLEAR,USER_CONCRETE(≠"users"),HYPOTHESIS_TESTABLE,SCOPE_BOUNDED,NO_IMPLEMENTATION_DETAIL}
 §OUT{
   report:"PRD created: .claude/prds/{name}.prd.md | Problem:{1L} Hypothesis:{1L} MVP:{1L} | Validation: Problem={validated|assumption}, Users={concrete|generic — refine}, Metrics={defined|TBD} | Open questions:{n} | Next: /plan .claude/prds/{name}.prd.md"
-  rel:{/plan <prd-path>,unit-testing-patterns/references/test-driven-development.md,/pr}
+  rel:{/plan <prd-path>,testing/references/test-driven-development.md,/pr}
 }

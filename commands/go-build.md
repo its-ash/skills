@@ -1,8 +1,8 @@
 ---
-description: "Fix Go build, go vet, and linter issues incrementally via go-build-resolver"
+description: "Fix Go build, go vet, and linter issues incrementally via go"
 ---
 @CMD:go-build
-§AGENT:go-build-resolver # minimal,surgical fixes
+§AGENT:go # minimal,surgical fixes
 §WHEN{`go build ./...` fail|`go vet ./...` warn|`golangci-lint run` warn|broken mod deps|post-pull break}
 §CMD{
   build:`go build ./...`
@@ -36,6 +36,6 @@ description: "Fix Go build, go vet, and linter issues incrementally via go-build
 }
 §REL{
   cmds:/go-test,/go-review
-  agent:go-build-resolver
-  skill:golang/SKILL.md
+  agent:go
+  skill:go/SKILL.md
 }

@@ -2,7 +2,7 @@
 §REL{
   parent:[`design`](../SKILL.md);
   refs:[`threejs.md`](threejs.md)[Three.js+R3F],[`gsap.md`](gsap.md)[GSAP+ScrollTrigger];
-  siblings:[`frontend-development`](../../frontend-development/SKILL.md),[`web-performance`](../../web-quality-audit/references/web-performance.md),[`web-accessibility`](../../web-quality-audit/references/web-accessibility.md);
+  siblings:[`frontend-development`](../../frontend/SKILL.md),[`web-performance`](../../web-quality/references/web-performance.md),[`web-accessibility`](../../web-quality/references/web-accessibility.md);
   topics:[3d-web-experience,scroll-experience,interactive-portfolio,frontend,landing-page-design]
 }
 §USE{long_form_storytelling;cinematic_landing;portfolios(scroll_reveal|3D_configurator);scroll_primary_nav}

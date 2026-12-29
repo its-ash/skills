@@ -1,8 +1,8 @@
 ---
-description: "Go code review for idiomatic patterns, concurrency, error handling, security via go-reviewer"
+description: "Go code review for idiomatic patterns, concurrency, error handling, security via go"
 ---
 @CMD:go-review
-§AGENT:go-reviewer
+§AGENT:go
 §WHEN{post-Δ Go|pre-commit|Go PR review|onboarding Go repo|learning idiomatic Go}
 §FLOW{
   1:find Δ `.go` files via `git diff`
@@ -31,6 +31,6 @@ description: "Go code review for idiomatic patterns, concurrency, error handling
 }
 §REL{
   cmds:/go-test(first),/go-build(on_build_err),/go-review(pre-commit),/code-review(non-Go)
-  agent:go-reviewer
-  refs:golang/references/golang-patterns.md,golang/references/golang-testing.md
+  agent:go
+  refs:go/references/golang-patterns.md,go/references/golang-testing.md
 }

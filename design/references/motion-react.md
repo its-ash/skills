@@ -112,4 +112,4 @@
 §ANTI{
   "framer-motion"⇒"motion/react";SSR_initial_0⇒mount_guard;no_useReducedMotion⇒useSafeMotion;width:"100%"⇒scaleX;inline_dur_stiff_damp⇒tokens;no_"use client"⇒add_top;module_navigator⇒typeof_guard;AnimatePresence_no_key⇒key;initial+animate_no_exit⇒exit;page_no_mode_wait⇒mode="wait";layout_50_items⇒popLayout|transforms;stagger_0.2⇒0.03-0.08;whileInView_no_once⇒once:true;repeat_Infinity_no_pause⇒visibilitychange;onDragEnd_single_check⇒offset∧velocity;useEffect_no_cleanup⇒cleanup;svg_morph_diff_cmds⇒normalize_cmds
 }
-§REL{../SKILL.md§5-§9;immersive-web.md;make-interfaces-feel-better.md;../../frontend-development/SKILL.md}
+§REL{../SKILL.md§5-§9;immersive-web.md;make-interfaces-feel-better.md;../../frontend/SKILL.md}

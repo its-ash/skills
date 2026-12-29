@@ -40,11 +40,11 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{Python,3.12+,3.14,3.15,.py,pyproje
   Nuitka_4,--mode=standalone,PySide6,32/64-bit,dist_slim,DLLs,VC++_runtime,Inno_Setup_6→references/windows-installer.md;
 }
 §REL{
-  ../backend-development/references/fastapi.md:FastAPI_endpoints,Pydantic_v2,SQLAlchemy_async;
-  ../backend-development/references/django.md:Django,DRF,Celery,Channels;
-  ../backend-development/SKILL.md:API_design,services,resilience;
-  ../unit-testing-patterns/SKILL.md:cross_lang_unit_test_patterns;
-  ../machine-learning/SKILL.md:ML_pipelines,PyTorch,serving;
-  ../devops-iac/SKILL.md:Docker,CI_CD,deployment;
-  ../secure-coding/SKILL.md:auth,secrets,injection,OWASP;
+  ../backend/references/fastapi.md:FastAPI_endpoints,Pydantic_v2,SQLAlchemy_async;
+  ../backend/references/django.md:Django,DRF,Celery,Channels;
+  ../backend/SKILL.md:API_design,services,resilience;
+  ../testing/SKILL.md:cross_lang_unit_test_patterns;
+  ../ai/references/ml-production-overview.md:ML_pipelines,PyTorch,serving;
+  ../devops/SKILL.md:Docker,CI_CD,deployment;
+  ../security/SKILL.md:auth,secrets,injection,OWASP;
 }

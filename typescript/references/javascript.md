@@ -79,8 +79,8 @@
 
 §REL{
   [typescript](../SKILL.md):TS_setup_migration_monorepo;
-  [node](../../node/SKILL.md):Node_conventions_setup;
-  [nextjs](../../frontend-development/references/nextjs.md):Next_AppRouter;
-  [frontend-development](../../frontend-development/SKILL.md):React_Next_MUI_TanStack;
-  [browser-extensions](../../browser-extensions/SKILL.md):MV3_Chrome_Edge_Firefox
+  [node](../../backend/references/node-runtime.md):Node_conventions_setup;
+  [nextjs](../../react/references/nextjs.md):Next_AppRouter;
+  [frontend-development](../../frontend/SKILL.md):React_Next_MUI_TanStack;
+  [browser-extensions](../../browser/references/mv3-extensions.md):MV3_Chrome_Edge_Firefox
 }

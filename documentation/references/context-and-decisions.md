@@ -25,7 +25,7 @@
   adr_handoff:{
     ¬2nd_ADR_dir|numbering|lifecycle|tpl;
     trigger:hard-to-reverse∧confusing_w/o_context∧real_tradeoff(routine|reversible|short_exp⇒∅);
-    target:[architecture-decision-records.md](../../software-architecture/references/architecture-decision-records.md);
+    target:[architecture-decision-records.md](../../architect/references/architecture-decision-records.md);
     madr4:if_repo_lacks_ADR_tpl⇒prefer_MADR_4.0_bare/minimal(`adr-template-bare-minimal.md`:strips_instructional_HTML_comments_for_clean_agent_parsing);
     link:reference_from_`CONTEXT.md`|map|spec|issue(¬copy_body);ADR_accepted|superseded|deprecated⇒log_history([living-docs-governance.md](living-docs-governance.md))
   };
@@ -48,7 +48,7 @@
   glossary_edit=code_Δ_auth∨code=biz_rule_proof
 }
 §REL{
-  [architecture-decision-records.md](../../software-architecture/references/architecture-decision-records.md):ADR_workflow;
+  [architecture-decision-records.md](../../architect/references/architecture-decision-records.md):ADR_workflow;
   [living-docs-governance.md](living-docs-governance.md):4_roles_and_history_logging;
   Matt_Pocock(MIT):https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/domain-modeling
 }

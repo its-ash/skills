@@ -41,7 +41,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{research,deep_dive,investigation,t
   score_paper_9_dims,RoB2,ROBINS-I_V2,retraction_chk→references/scholar-evaluation.md;
 }
 §REL{
-  ../web-scraping-apis/SKILL.md:Firecrawl,Tavily,Cloudflare_HTTP_APIs;
-  ../product-strategy/SKILL.md:market_research,competitor_benchmarks;
-  ../content-writing/SKILL.md:research→cited_articles;
+  ../browser/references/web-scraping-routing.md:Firecrawl,Tavily,Cloudflare_HTTP_APIs;
+  ../product/SKILL.md:market_research,competitor_benchmarks;
+  ../seo/references/content-writing-overview.md:research→cited_articles;
 }

@@ -1,8 +1,8 @@
 ---
-description: "Review Flutter/Dart idioms, widgets, state, perf, a11y, security via flutter-reviewer"
+description: "Review Flutter/Dart idioms, widgets, state, perf, a11y, security via flutter"
 ---
 @CMD:flutter-review
-@AGENT:flutter-reviewer
+@AGENT:flutter
 §GATE:PRE{build_pass(/flutter-build) ∧ tests_pass(/flutter-test) ∧ ¬merge_conflicts ∧ flutter_analyze_clean}
 §WHEN{pre_PR(post_build_test) ∨ post_feature ∨ peer_review ∨ audit(widget,state,service) ∨ pre_release}
 §FLOW{1:diff(git diff --staged, git diff) → 2:inspect(pubspec.yaml,analysis_options.yaml,state_mgmt,arch) → 3:sec_prescan(secrets,cleartext_http) → 4:audit(§AREAS) → 5:emit(§OUT)}
@@ -19,4 +19,4 @@ finding_fmt: "[SEVERITY] <title>\nFile: <path>:<line>\nIssue: <what>\nFix: <conc
 summary:{CRITICAL,HIGH,MEDIUM,LOW counts+status(pass|block|info|note)}
 verdict: (CRITICAL=0 ∧ HIGH=0) ⇒ APPROVE | else ⇒ BLOCK(fix_before_merge)
 }
-§REL{cmd:{/flutter-build,/flutter-test,/code-review}, agent:flutter-reviewer, skill:flutter/SKILL.md}
+§REL{cmd:{/flutter-build,/flutter-test,/code-review}, agent:flutter, skill:flutter/SKILL.md}

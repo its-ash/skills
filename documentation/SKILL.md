@@ -44,12 +44,12 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{docs,documentation,doc_drift,docs-
   persona_CodeTour,.tour,1_based_selection,pattern_anchor,ref_semantics→references/code-tour.md;
   overloaded_domain_terms,glossary,CONTEXT.md,MADR_4_ADR_handoff→references/context-and-decisions.md;
   learning_entry,hard_task,failure,rollback,pattern_promotion→references/growth-log.md;
-  ADR_format,lifecycle→../software-architecture/references/architecture-decision-records.md;
-  module_local_harness,lifecycle_records→../software-architecture/references/module-governance.md;
+  ADR_format,lifecycle→../architect/references/architecture-decision-records.md;
+  module_local_harness,lifecycle_records→../architect/references/module-governance.md;
 }
 §REL{
-  ../software-architecture/SKILL.md:ADRs,module_governance,regression_ledgers;
-  ../code-review/SKILL.md:flag_arch_Δ_without_docs_or_ADRs;
-  ../clean-code/SKILL.md:naming,structure_convs_to_record;
-  ../ai-agent-engineering/SKILL.md:context_eng,hooks,MCP_docs,harness_design;
+  ../architect/SKILL.md:ADRs,module_governance,regression_ledgers;
+  ../review/SKILL.md:flag_arch_Δ_without_docs_or_ADRs;
+  ../refactor/SKILL.md:naming,structure_convs_to_record;
+  ../ai/SKILL.md:context_eng,hooks,MCP_docs,harness_design;
 }

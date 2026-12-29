@@ -1,5 +1,5 @@
 @REF:ai-generative-ui
-§REL{../SKILL.md:parent_design;component-library.md:7_states_overlays;motion.md:anim_reduced_motion;../../frontend-development/SKILL.md:React_Next_TanStack;../../web-quality-audit/references/web-accessibility.md:WCAG_ARIA_live;../../ai-agent-engineering/SKILL.md:agent_loops_MCP}
+§REL{../SKILL.md:parent_design;component-library.md:7_states_overlays;motion.md:anim_reduced_motion;../../frontend/SKILL.md:React_Next_TanStack;../../web-quality/references/web-accessibility.md:WCAG_ARIA_live;../../ai/SKILL.md:agent_loops_MCP}
 §WHEN{LLM_streaming_UI,generative_UI,AG-UI,A2UI,MCP_Apps,agent_HITL_approval,citations_provenance,voice_AI_UI,WebRTC_realtime}
 §R{
   streaming_CLS≡0:reserve_slot_height+sticky_auto_scroll(pause_on_user_scroll_up+jump_to_bottom_btn)+buffered_frame_flush(rAF/30-50ms)¬token_by_token_DOM_thrash;

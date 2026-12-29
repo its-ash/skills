@@ -8,5 +8,5 @@
 §PERF{idx:{status,slug,FKs,composite(status,created_at)};qry:¬select *→proj;batch:saveAll+hibernate.jdbc.batch_size}
 §POOL{HikariCP:spring.datasource.hikari.{maximum-pool-size=20,minimum-idle=5,connection-timeout=30000,validation-timeout=5000};spring.threads.virtual.enabled=true⇒pool≤DB_cap(¬threads)}
 §CACHE{L1:per_EntityManager(¬cross_txn);L2:read_heavy+eviction_val}
-§MIG{Flyway_13.x∨Liquibase_5.0.x;¬Hibernate_auto_DDL_prod;idempotent+additive;plan_col_drops;ref:database-design/references/database-migration.md}
+§MIG{Flyway_13.x∨Liquibase_5.0.x;¬Hibernate_auto_DDL_prod;idempotent+additive;plan_col_drops;ref:database/references/database-migration.md}
 §TEST{Boot4_dep:spring-boot-starter-data-jpa-test;ann:org.springframework.boot.data.jpa.test.autoconfigure.@DataJpaTest+Testcontainers_2(org.testcontainers:testcontainers-postgresql)+@ServiceConnection;SQL:logging.level.org.hibernate.{SQL=DEBUG,orm.jdbc.bind=TRACE}}

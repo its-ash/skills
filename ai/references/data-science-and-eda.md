@@ -1,0 +1,32 @@
+@REF:data-science-and-eda
+§FLOW{
+  1:clarify(biz_Q,decision,data_src/fmt/qual,target_metric/thresh,constraints,depth);ask_missing_only;¬propose(model|causal|forecast)≺(Q∧metric∧src);start(EDA|viz|cluster)⇔(Q∧data);
+  2:profile+QA_data→def(preprocess);
+  3:run_EDA+verify_stat_assumptions(normality,homoscedasticity,independence,stationarity);
+  4:fit_method(stat_test|ML_model|time_series|causal_estimator);
+  5:validate(p_val+effect_size+CI,structure_matched_CV[k_fold|stratified|time_series|grouped],held_out_lift_ROI,fairness/bias);
+  6:deliver(decision_insights,impact+risk_recs,limits,repro_artifacts)
+}
+§EDA{
+  profile:{distributions,correlations,outliers,missingness_mech(MCAR|MAR|MNAR),entity_rels};
+  viz:{hypotheses,multi_period_trends,growth_rates,derived_metrics};
+  cite:{src_URL+date_collected,sample_size_n,CI,anomalies};forecast⇔data_supports
+}
+§CHK{
+  exp:report(p_value∧effect_size∧CI);
+  cv:match_data_ topology(time_dep⇒time_split¬random_split;grouped⇒GroupKFold);
+  fairness(people_affecting):audit(`Fairlearn`|`AIF360`:`demographic_parity_ratio`,`equalized_odds_diff`)∧explain(`SHAP`|`LIME`);
+  repro:anonymize_PII∧pin_versions∧fix_seeds∧verify_e2e_rerun
+}
+§METHODS{
+  stats:{hypothesis_test,regression,ANOVA/MANOVA,survival,Bayesian};
+  exp:{AB_test,MAB,factorial,sequential,power/sample_size};
+  feat:{domain_xforms,interactions,dim_reduction,selection,encoding,scaling,temporal};
+  models:{linear,GBDT(`XGBoost`,`LightGBM`,`CatBoost`,`scikit-learn`),NN,clustering,anomaly;tuning:(`Optuna`,`Ray_Tune`)};
+  ts:{decomposition,ARIMA,Prophet,state_space,DL_forecast,ts_anomaly};
+  causal:{RCT,PSM/IPW,IV,DiD,RDD,synthetic_ctrl,mediation,sensitivity(`DoWhy`,`EconML`,`CausalML`)};
+  stack:{`Polars`,`DuckDB`,`NumPy`,`PySpark`,`StatsModels`,`Plotly`,`Altair`,`MLflow`,`DVC`,`Pandera`}
+}
+§SCHEMA{
+  quant_report_json:`{data_sources:[{name,type,url,date_collected,methodology,sample_size,limitations}],key_metrics:[{metric_name,value,unit,context,confidence_level,comparison}],trends:[{trend_description,direction,rate_of_change,time_period,significance,forecast}],comparisons:[{comparison_type,entities,key_differences,statistical_significance}],insights:[{finding,supporting_data,confidence,implications}],visualization_suggestions:[{data_to_visualize,chart_type,rationale,key_elements}],data_quality_assessment:{completeness,reliability,potential_biases,recommendations}}`
+}

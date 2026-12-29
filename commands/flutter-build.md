@@ -1,8 +1,8 @@
 ---
-description: "Fix Dart/Flutter analyzer & build errors incrementally via dart-build-resolver"
+description: "Fix Dart/Flutter analyzer & build errors incrementally via flutter"
 ---
 @CMD:flutter-build
-@AGENT:dart-build-resolver
+@AGENT:flutter
 §WHEN{flutter_analyze_err ∨ flutter_build_fail ∨ pub_get_conflict ∨ build_runner_fail ∨ post_pull_break}
 §FLOW{1:diag(flutter analyze,flutter pub get) → 2:parse(group_by_file,sort_by_sev) → 3:fix_1_at_a_time → 4:reanalyze_after_each_Δ → 5:verify(flutter test) → 6:emit(§OUT)}
 §CMD_RUN{
@@ -24,4 +24,4 @@ immutable_state_list_add ⇒ Cubit.addItem()¬Bloc.add(event)
 }
 §GATE:STOP{same_err≥3_tries ∨ fix_adds_errs ∨ needs_arch_Δ ∨ pkg_upgrade_needs_user}
 §OUT{metrics:{errs_fixed,files_modified,remaining_issues}, status:PASS|BLOCKED}
-§REL{cmd:{/flutter-test,/flutter-review}, agent:dart-build-resolver, skill:flutter/SKILL.md}
+§REL{cmd:{/flutter-test,/flutter-review}, agent:flutter, skill:flutter/SKILL.md}

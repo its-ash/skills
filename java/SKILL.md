@@ -56,10 +56,10 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{Java,Java21+,Java25,Java27,.java,p
   tinystruct1.7.39:@Action,dispatcher,CLI/HTTP,SSE,MCP_tools→references/tinystruct-patterns.md;
 }
 §REL{
-  ../backend-development/SKILL.md:API_design,resilience,o11y;
-  ../database-design/SKILL.md:schema,idx,migrations(JPA/MyBatis);
+  ../backend/SKILL.md:API_design,resilience,o11y;
+  ../database/SKILL.md:schema,idx,migrations(JPA/MyBatis);
   ../kotlin/SKILL.md:Kotlin_JVM,Ktor,Android;
-  ../secure-coding/SKILL.md:auth,secrets,inj_review;
-  ../unit-testing-patterns/SKILL.md:TDD,test_struct;
-  ../clean-code/SKILL.md:nesting,magic_nums,method_size;
+  ../security/SKILL.md:auth,secrets,inj_review;
+  ../testing/SKILL.md:TDD,test_struct;
+  ../refactor/SKILL.md:nesting,magic_nums,method_size;
 }

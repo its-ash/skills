@@ -89,5 +89,5 @@
 §REL{
   ../SKILL.md:parent_design_workflow;
   ../../flutter/SKILL.md:Dart3_Flutter_arch;
-  ../../ux-research/SKILL.md:personas_journeys_UX_research
+  ../ux-research-overview.md:personas_journeys_UX_research
 }

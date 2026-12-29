@@ -33,4 +33,4 @@ mock:MockK `coEvery`/`coVerify`(`suspend`)
 DO:{test_1st,run_after_Δ,Kotest_matchers,MockK_coEvery/coVerify,test_behavior¬impl,edge_cases(empty,null,max)}
 ¬DO:{impl_before_tests,skip_RED,test_private_fns,`Thread.sleep()`_in_coroutine_tests,ignore_flaky}
 }
-§REL:/kotlin-build,/kotlin-review,`kotlin/references/kotlin-testing.md`,`unit-testing-patterns/references/test-driven-development.md`
+§REL:/kotlin-build,/kotlin-review,`kotlin/references/kotlin-testing.md`,`testing/references/test-driven-development.md`

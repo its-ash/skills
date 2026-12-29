@@ -40,8 +40,8 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{.rs,Cargo.toml,lib.rs,cargo(build|
   TDD,nextest,#[tokio::test],rstest,proptest,insta,mockall,miri,doc_tests,Criterion_0.8,Divan,cargo-llvm-cov,CI_SHA_pin→references/rust-testing.md;
 }
 §REL{
-  ../systematic-debugging/SKILL.md:panics,test_fail,race_cond;
-  ../secure-coding/SKILL.md:in_val,secrets,dep_audit;
-  ../backend-development/SKILL.md:rust_svc_API_design;
-  ../devops-iac/references/docker.md:rust_multi_stage_build;
+  ../debug/SKILL.md:panics,test_fail,race_cond;
+  ../security/SKILL.md:in_val,secrets,dep_audit;
+  ../backend/SKILL.md:rust_svc_API_design;
+  ../devops/references/docker.md:rust_multi_stage_build;
 }

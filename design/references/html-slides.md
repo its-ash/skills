@@ -1,5 +1,5 @@
 @REF:html-slides
-§REL{../SKILL.md:§10+§5.B;html-slides/style-presets.md:CSS/presets/moods/gotchas;html-slides/html-template.md:HTML;html-slides/viewport-base.css:CSS_base;html-slides/animation-patterns.md:motion;motion-react.md:React;../../unit-testing-patterns/references/playwright.md:QA;pptx:PPTX_out}
+§REL{../SKILL.md:§10+§5.B;html-slides/style-presets.md:CSS/presets/moods/gotchas;html-slides/html-template.md:HTML;html-slides/viewport-base.css:CSS_base;html-slides/animation-patterns.md:motion;motion-react.md:React;../../testing/references/playwright.md:QA;pptx:PPTX_out}
 §WHEN{zero-dep browser HTML deck(scratch|.ppt/.pptx|enhance)|style_previews;deps_ok⇒reveal.js5|Slidev}
 §R{
   1_ZERO_DEP:1_HTML(inline CSS+JS);`assets/` only imgs|WOFF2(`font-display:swap`;net font⇔user accepts);

@@ -1,8 +1,8 @@
 ---
-description: "Python code review (PEP 8, type hints, security, idioms) via python-reviewer agent."
+description: "Python code review (PEP 8, type hints, security, idioms) via python agent."
 ---
 @CMD:python-review
-agent:python-reviewer
+agent:python
 skills:[`python/references/python-patterns.md`,`python/references/python-testing.md`]
 §FLOW{
   1:identify modified `.py` files via `git diff`
@@ -40,6 +40,6 @@ skills:[`python/references/python-patterns.md`,`python/references/python-testing
   `# Python Code Review Report`:Files Reviewed,Static Analysis Results,Issues([CRITICAL|HIGH|MEDIUM],`file:line`,issue,fix),Summary counts,Recommendation(PASS/WARNING/FAIL),Formatting cmd(`uv run ruff format ...`)
 }
 §REL{
-  pre:`unit-testing-patterns/references/test-driven-development.md`
+  pre:`testing/references/test-driven-development.md`
   other:`/code-review`(non-Python),`/python-review`(pre-commit),`/build-fix`(tool fail)
 }

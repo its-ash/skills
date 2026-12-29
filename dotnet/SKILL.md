@@ -41,8 +41,8 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{.cs,.fs,.csproj,.sln,.slnx,C#,F#,.
   desktop_E2E(WPF,WinForms,WinUI3,Win32/MFC,Qt,FlaUI,pywinauto,UIA,sandbox,CI=windows-latest)→references/windows-desktop-e2e.md;
 }
 §REL{
-  ../backend-development/SKILL.md:API,service_design,ASP.NET_Core;
-  ../database-design/SKILL.md:schema,migration_design,EF_Core;
-  ../secure-coding/SKILL.md:auth,secrets,input_val;
-  ../unit-testing-patterns/SKILL.md:TDD,mock_patterns;
+  ../backend/SKILL.md:API,service_design,ASP.NET_Core;
+  ../database/SKILL.md:schema,migration_design,EF_Core;
+  ../security/SKILL.md:auth,secrets,input_val;
+  ../testing/SKILL.md:TDD,mock_patterns;
 }

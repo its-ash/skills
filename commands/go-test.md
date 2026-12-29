@@ -34,5 +34,5 @@ description: "Enforce Go TDD: table-driven tests first, implement, verify >=80% 
 §REL{
   cmds:/go-build,/go-review
   agent:tdd-guide
-  refs:golang/references/golang-testing.md,unit-testing-patterns/references/test-driven-development.md
+  refs:go/references/golang-testing.md,testing/references/test-driven-development.md
 }

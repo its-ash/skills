@@ -17,7 +17,7 @@
     Map:what/where/owner/next|arch,codemap,index,module_map|¬health,ledger;
     Status:health,blockers,thresholds,delete-zone|roadmap,status,maint|¬struct_ref,narrative;
     History:decisions,removals,replacements,incidents|ADR_idx,decision/change/maint_logs|¬Git_copy;
-    route:{"where_auth?"→Map;"blocked?"→Status;"why_removed?"→History/ADR([architecture-decision-records.md](../../software-architecture/references/architecture-decision-records.md));"term_meaning?"→glossary([context-and-decisions.md](context-and-decisions.md))}
+    route:{"where_auth?"→Map;"blocked?"→Status;"why_removed?"→History/ADR([architecture-decision-records.md](../../architect/references/architecture-decision-records.md));"term_meaning?"→glossary([context-and-decisions.md](context-and-decisions.md))}
   };
   3_harness_and_scoped_rules:{
     universal:`AGENTS.md`(AAIF/Linux_Foundation_open_std;read_by_Codex,Copilot,Cursor,Gemini_CLI,Zed,Aider,Windsurf,Claude_fallback;hierarchical_nested_subfolders⇒nearest_file_wins);
@@ -40,7 +40,7 @@
     durable_decision|removal|replacement|incident⇒History∨ADR(MADR_4_bare|repo_tpl);
     routine_commit|fix⇒∅_doc_Δ(Git+issue_tracker);
     history_edits:append_oriented(dated_corrections,redact_secrets/PII+sanitized_note,¬silent_past_rewrite);
-    module_local:new_biz_module∨scope_Δ⇒[module-governance.md](../../software-architecture/references/module-governance.md);global⇒root;routine_fixes⇒∅_local_`AGENTS`/`CONTEXT`
+    module_local:new_biz_module∨scope_Δ⇒[module-governance.md](../../architect/references/module-governance.md);global⇒root;routine_fixes⇒∅_local_`AGENTS`/`CONTEXT`
   }
 }
 §CFG{

@@ -119,5 +119,5 @@
 }
 
 §REL{
-  [typescript](../SKILL.md):compiler_opts,adv_types,migration,monorepo;[tooling-and-config](tooling-and-config.md):tsconfig,TS6_7,Biome,Oxlint,Vitest;[zod](zod.md):Zod_v4_runtime_val;[nestjs](../../backend-development/references/nestjs.md):TS_backend;[frontend-development](../../frontend-development/SKILL.md):React/Next_TS;[prisma](../../database-design/references/prisma.md):TS_DB
+  [typescript](../SKILL.md):compiler_opts,adv_types,migration,monorepo;[tooling-and-config](tooling-and-config.md):tsconfig,TS6_7,Biome,Oxlint,Vitest;[zod](zod.md):Zod_v4_runtime_val;[nestjs](../../backend/references/nestjs.md):TS_backend;[frontend-development](../../frontend/SKILL.md):React/Next_TS;[prisma](../../database/references/prisma.md):TS_DB
 }

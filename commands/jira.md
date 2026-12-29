@@ -21,7 +21,7 @@ Requirements: 1..N [extracted]
 Acceptance Criteria: - [ ] [criterion]
 Test Scenarios: Happy Path / Error Case / Edge Case
 Dependencies: [linked issues, APIs, services]
-Recommended Next Steps: /plan | unit-testing-patterns/references/test-driven-development.md
+Recommended Next Steps: /plan | testing/references/test-driven-development.md
 ```
 }
-§REL:/plan→`unit-testing-patterns/references/test-driven-development.md`→/code-review→`/jira comment`→`/jira transition`;skill:`git-workflow/references/jira-integration.md`
+§REL:/plan→`testing/references/test-driven-development.md`→/code-review→`/jira comment`→`/jira transition`;skill:`git/references/jira-integration.md`

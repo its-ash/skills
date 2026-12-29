@@ -53,7 +53,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{Kotlin,.kt,.kts,K2,Gradle_9,AGP_9,
 }
 §REL{
   ../java/SKILL.md:JVM_backends,SpringBoot,Quarkus,JPA;
-  ../backend-development/SKILL.md:API_design,resilience,o11y;
+  ../backend/SKILL.md:API_design,resilience,o11y;
   ../design/references/mobile-design.md:Android,iOS_screen_design;
-  ../unit-testing-patterns/SKILL.md:test_struct,TDD,mocking;
+  ../testing/SKILL.md:test_struct,TDD,mocking;
 }

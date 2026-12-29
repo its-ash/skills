@@ -1,8 +1,8 @@
 ---
-description: "Review C++ code for memory safety, modern C++ idioms, concurrency, and security via cpp-reviewer agent."
+description: "Review C++ code for memory safety, modern C++ idioms, concurrency, and security via cpp agent."
 ---
 @CMD:cpp-review
-§META{agent:cpp-reviewer,skills:{`cpp/SKILL.md`,`cpp/references/cpp-testing.md`},flow_rel:`/cpp-test`→`/cpp-build`→`/cpp-review`→`/code-review`(non-C++)}
+§META{agent:cpp,skills:{`cpp/SKILL.md`,`cpp/references/cpp-testing.md`},flow_rel:`/cpp-test`→`/cpp-build`→`/cpp-review`→`/code-review`(non-C++)}
 §FLOW{
   1:identify_Δ(`git diff`:`.cpp`,`.hpp`,`.cc`,`.h`);
   2:analyze:```bash

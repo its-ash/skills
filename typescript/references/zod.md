@@ -50,5 +50,5 @@
 }
 
 §REL{
-  [typescript](../SKILL.md):setup,migration,monorepo;[typescript-patterns](typescript-patterns.md):TS_patterns,boundaries;[nextjs](../../frontend-development/references/nextjs.md):App_Router,data;[node](../../node/SKILL.md):Node_conventions;[frontend-development](../../frontend-development/SKILL.md):React/Next_TS,MUI,TanStack
+  [typescript](../SKILL.md):setup,migration,monorepo;[typescript-patterns](typescript-patterns.md):TS_patterns,boundaries;[nextjs](../../react/references/nextjs.md):App_Router,data;[node](../../backend/references/node-runtime.md):Node_conventions;[frontend-development](../../frontend/SKILL.md):React/Next_TS,MUI,TanStack
 }

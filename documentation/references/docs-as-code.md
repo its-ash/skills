@@ -81,5 +81,5 @@ jobs:
 §REL{
   [../SKILL.md](../SKILL.md):docs_governance_router;
   [living-docs-governance.md](living-docs-governance.md):repo_4_roles_and_harness_rules;
-  [../../ai-agent-engineering/SKILL.md](../../ai-agent-engineering/SKILL.md):MCP_servers_and_context_budgets
+  [../../ai/SKILL.md](../../ai/SKILL.md):MCP_servers_and_context_budgets
 }

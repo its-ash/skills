@@ -23,4 +23,4 @@ LOG_PII: redact sensitive fields; structured JSON logging
 UPLOADS: validate size, content-type, extension; store outside web root; scan if required
 }
 §CHK{release:[Lambda_DSL∧PathPatternRequestMatcher,tokens_validated_expired,authz_sensitive_paths,inputs_validated_sanitized,¬concat_SQL,CSRF_app_type,secrets_externalized_none_committed,sec_headers_set,rate_limit_APIs,deps_scanned_current,logs_no_sensitive_data]}
-§REL{../secure-coding/SKILL.md}
+§REL{../security/SKILL.md}

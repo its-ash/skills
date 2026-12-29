@@ -1,8 +1,8 @@
 ---
-description: "Fix Rust build/borrow/dep errors incrementally via rust-build-resolver agent (minimal surgical fixes)"
+description: "Fix Rust build/borrow/dep errors incrementally via rust agent (minimal surgical fixes)"
 ---
 @CMD:rust-build
-§META{agent:rust-build-resolver;skill:rust/SKILL.md;rel:[/rust-test,/rust-review]}
+§META{agent:rust;skill:rust/SKILL.md;rel:[/rust-test,/rust-review]}
 §WHEN{
   `cargo build|check` fail
   `cargo clippy` warnings

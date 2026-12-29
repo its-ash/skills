@@ -65,6 +65,6 @@
 }
 §REL{
   [codebase-onboarding.md](codebase-onboarding.md):full_onboarding_guide;
-  [code-review](../../code-review/SKILL.md):PR_review;
+  [code-review](../../review/SKILL.md):PR_review;
   https://github.com/microsoft/codetour
 }

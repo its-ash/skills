@@ -1,12 +1,12 @@
 ---
-description: "React/JSX review: hooks, perf, RSC, a11y, sec via react-reviewer (+typescript-reviewer on TSX/JSX)."
+description: "React/JSX review: hooks, perf, RSC, a11y, sec via react (+typescript on TSX/JSX)."
 ---
 @CMD:react-review
 §SCOPE{
 when:PR∨commit∩Δ{.tsx,.jsx} ∨ post-Δ(component|hook|page) ∨ pre-merge_React ∨ a11y_audit ∨ hook_rules/deps ∨ Next_RSC_boundary;
 pure(.ts,.js)∧¬React_imports ⇒ `/code-review`;
-lanes:react-reviewer(hooks,JSX,RSC,a11y,React_sec,perf) | typescript-reviewer(TS/JS:`any`,async,Node_sec) | security-reviewer(repo_sec) | /code-review(generic);
-TSX/JSX_PR ⇒ react-reviewer ∧ typescript-reviewer(non-overlapping)
+lanes:react(hooks,JSX,RSC,a11y,React_sec,perf) | typescript(TS/JS:`any`,async,Node_sec) | security(repo_sec) | /code-review(generic);
+TSX/JSX_PR ⇒ react ∧ typescript(non-overlapping)
 }
 §FLOW{
 1:`git diff`→Δ{.tsx,.jsx}∧React-importing{.ts,.js};
@@ -77,6 +77,6 @@ Recommendation: <PASS|WARNING|FAIL>: <reason>
 }
 §REL{
 cmds:/react-build(if_broken)→/react-test→/react-review(pre-merge), /code-review(non-React);
-agents:react-reviewer,typescript-reviewer;
-skills:`frontend-development/references/react-patterns.md`,`unit-testing-patterns/references/react-testing.md`,`web-quality-audit/references/web-accessibility.md`
+agents:react,typescript;
+skills:`react/references/react-patterns.md`,`testing/references/react-testing.md`,`web-quality/references/web-accessibility.md`
 }

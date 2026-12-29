@@ -32,4 +32,4 @@
 }
 §CHK{pkg("type":"module");deps(core,2d,vite-plugin,ui);vite.config.js(¬.ts,createRequire);tsconfig(esModuleInterop,jsxImportSource,strict);index.html(/src/project.ts);?scene_imports;function*+refs+sec_durations+split_scenes;npm_run_dev}
 §RES{https://motioncanvas.io/docs;https://github.com/motion-canvas/motion-canvas}
-§REL{../../typescript/SKILL.md;../../frontend-development/references/d3-visualization.md;../SKILL.md}
+§REL{../../typescript/SKILL.md;../../frontend/references/d3-visualization.md;../SKILL.md}

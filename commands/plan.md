@@ -57,5 +57,5 @@ argument-hint: "[feature description | path/to/*.prd.md]"
 }
 §OUT{
   inline_sections:[Requirements Restatement,Implementation Phases,Dependencies,Risks(HIGH|MEDIUM|LOW),Estimated Complexity(per_area+Total),WAITING FOR CONFIRMATION]
-  rel:{unit-testing-patterns/references/test-driven-development.md,/build-fix,/code-review,/pr,/prp-pr,/plan-prd,.claude/PRPs/(/prp-plan,/prp-implement)}
+  rel:{testing/references/test-driven-development.md,/build-fix,/code-review,/pr,/prp-pr,/plan-prd,.claude/PRPs/(/prp-plan,/prp-implement)}
 }

@@ -1,6 +1,6 @@
 @REF:flutter-code-review
 §USE{PR/branch/codebase_review|pre-release_audit|any_state_mgmt(Riverpod_3,BLoC_9,Provider,GetX,MobX,Signals,ValueNotifier)}
-§REL{../../code-review/SKILL.md:workflow,report_fmt|dart-flutter-patterns.md:fix_patterns|project-workflow.md:release_ci}
+§REL{../../review/SKILL.md:workflow,report_fmt|dart-flutter-patterns.md:fix_patterns|project-workflow.md:release_ci}
 
 §CHK:HEALTH{
   consistent_structure(feature-first+official_MVVM∨Clean_Arch)|SoC(UI/logic/data)|¬logic∈widget|

@@ -1,5 +1,5 @@
 @REF:figma
-§REL{../SKILL.md:parent_workflow(load_first);../../frontend-development/SKILL.md:React/Next;../../typescript/SKILL.md:TS;../../screenshot/SKILL.md:capture;../../ux-research/SKILL.md:UX}
+§REL{../SKILL.md:parent_workflow(load_first);../../frontend/SKILL.md:React/Next;../../typescript/SKILL.md:TS;../../browser/references/screen-capture.md:capture;../ux-research-overview.md:UX}
 §WHEN{figma_URL|node_id,gen_framework_code_from_design,figma_MCP_avail,existing_DS}
 §CFG:prereqs_setup{
   MCP:Dev_Mode(`https://mcp.figma.com/mcp`|Figma_Desktop_local);

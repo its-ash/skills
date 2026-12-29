@@ -36,4 +36,4 @@
   get_code_context_exa⇒API/code(GitHub,SO,docs);tokensNum:1000-2000(focused)∨5000+(deep);
   fresh_tech/news⇒set(maxAgeHours∨livecrawl)
 }
-§REL{../SKILL.md:cited_research_Firecrawl+Exa;../../product-strategy/references/market-research.md:business_research_frameworks}
+§REL{../SKILL.md:cited_research_Firecrawl+Exa;../../product/references/market-research.md:business_research_frameworks}

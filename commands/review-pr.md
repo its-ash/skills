@@ -7,7 +7,7 @@ argument-hint: "[pr-number | pr-url] [--focus=comments|tests|errors|types|code]"
 §FLOW{
 1:`gh pr view`→PR,Δfiles,diff;
 2:guidance:`AGENTS.md`,`CLAUDE.md`,lint,TS,conventions;
-3:agents(¬focus⇒all):code=code-reviewer,comments=comment-analyzer,tests=pr-test-analyzer,errors=silent-failure-hunter,types=type-design-analyzer;
+3:agents(¬focus⇒all):code=review,comments=comment-analyzer,tests=review,errors=review,types=typescript;
 4:dedupe∧rank(severity);
 5:emit_grouped
 }

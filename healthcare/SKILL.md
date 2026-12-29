@@ -32,7 +32,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{HIPAA,PHI,ePHI,PII,covered_entity,
   AI_visit_summary_or_CDS⇒BAA+ZDR+AI_DRAFT_attestation+HTI-1_DSI_basis+FDA_4_criteria_check¬black_box_autonomous_rec;
   EHR_integration⇒FHIR_R4(4.0.1)+US_Core_v9+SMART_v2.2(PKCE)+CDS_Hooks_v2.0¬screen_scraping_or_R5_breaking_EHR;
   patient_messages→analytics⇒non_PHI_event_model∨Safe_Harbor_redact∧BAA_vendor¬raw_message_text;
-  general_auth,secrets,API_hardening⇒../secure-coding/SKILL.md¬restate_here;
+  general_auth,secrets,API_hardening⇒../security/SKILL.md¬restate_here;
 }
 §REF{
   PHI/ePHI/PII,HIPAA_Security_Rule,42_CFR_Part_2,Safe_Harbor_18_IDs,OCR_trackers,DPDP,ABDM,GDPR,EHDS,EU_AI_Act,FORCE_RLS,tamper_evident_audit,break_glass→references/phi-compliance.md;
@@ -41,8 +41,8 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{HIPAA,PHI,ePHI,PII,covered_entity,
   deploy_gate,CDSS_accuracy,PHI_exposure,data_integrity,clinical_workflows,FHIR/Inferno_conformance,clinical_AI_safety,Jest30/Vitest4/CI→references/eval-harness.md;
 }
 §REL{
-  ../secure-coding/SKILL.md:auth,secrets,hardening;privacy∈../secure-coding/references/data-privacy-compliance.md;
-  ../unit-testing-patterns/SKILL.md:Vitest4,Jest30,pytest_for_CDSS∧PHI_suites;
-  ../database-design/SKILL.md:patient-data_schema,PostgreSQL_RLS,audit_tables;
-  ../ai-agent-engineering/SKILL.md:LLM_eval_harness,prompt_injection,guardrails_for_clinical_AI;
+  ../security/SKILL.md:auth,secrets,hardening;privacy∈../security/references/data-privacy-compliance.md;
+  ../testing/SKILL.md:Vitest4,Jest30,pytest_for_CDSS∧PHI_suites;
+  ../database/SKILL.md:patient-data_schema,PostgreSQL_RLS,audit_tables;
+  ../ai/SKILL.md:LLM_eval_harness,prompt_injection,guardrails_for_clinical_AI;
 }

@@ -34,7 +34,7 @@ allowed-tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "Write", "Agent
   rule:confirm_save_location_before_write
 }
 §DELEG{
-  agents:{content-marketer:plan+copy,researcher:audience+competitive_intel}
-  refs:content-writing/references/{brand-voice,social-content,social-publishing,copywriting}.md
+  agents:{content-marketer:plan+copy,research:audience+competitive_intel}
+  refs:seo/references/{brand-voice,social-content,social-publishing,copywriting}.md
   rel:{/plan,/plan-prd,/code-review}
 }

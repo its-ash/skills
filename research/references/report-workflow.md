@@ -4,7 +4,7 @@ req≥1_MCP:{
   firecrawl(firecrawl_search,firecrawl_scrape,firecrawl_map,firecrawl_crawl,firecrawl_agent,firecrawl_parse,firecrawl_interact),
   exa(https://mcp.exa.ai/mcp?dynamicHighlights=true:web_search_exa,web_fetch_exa,web_search_advanced_exa,get_code_context_exa,agent_run)
 };both⇒best
-pre_promise⇒chk(tools,live_docs)(names/quotas/shapes_drift);¬MCP⇒../../web-scraping-apis/SKILL.md∨builtin(search/fetch)
+pre_promise⇒chk(tools,live_docs)(names/quotas/shapes_drift);¬MCP⇒../../browser/references/web-scraping-routing.md∨builtin(search/fetch)
 
 §PAT{steps}
 1_Goal:1-2_Q(learn|decide|write?angle/depth?);"Just research it"⇒defaults

@@ -41,7 +41,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{Perl,.pl,.pm,.t,use_v5.40,v5.42,v5
   Test2::V0(core_5.40+),Test2::Tools::Mock,yath,prove,Test::Mojo,Plack::Test,Test::More,Devel::Cover→references/perl-testing.md;
 }
 §REL{
-  ../secure-coding/SKILL.md:general_sec_checklists;
-  ../database-design/SKILL.md:DBI,DBIx::Class_schema_design;
-  ../systematic-debugging/SKILL.md:failing_tests,runtime_errors_root_cause;
+  ../security/SKILL.md:general_sec_checklists;
+  ../database/SKILL.md:DBI,DBIx::Class_schema_design;
+  ../debug/SKILL.md:failing_tests,runtime_errors_root_cause;
 }

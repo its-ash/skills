@@ -93,7 +93,7 @@ Q:"st behind cam+May25 fest?"|pkt:{notch,statue→road→shop,2_maps,Aug23_arch,
 §ANTI{anchor(1st_name/no/mod);count(mirror|wrap)as_corr;rep_srch(¬Δev);cur|gen_pix|ok|score≡proof;C2PA_sig≡scene_truth;no_C2PA≡fake;spill(loc→t|ID|evt);hide_contra∨drop_orig∨withhold_prov}
 
 §REL
-../SKILL.md:research;exa-search.md:opt_disc;../../secure-coding/SKILL.md:app_sec(≠OSINT)
+../SKILL.md:research;exa-search.md:opt_disc;../../security/SKILL.md:app_sec(≠OSINT)
 
 §LIC
 CC-BY-SA-4.0(https://creativecommons.org/licenses/by-sa/4.0/)¬MIT;from:THE_HUNTER_v1.4.0(https://github.com/shoyann/RZK-The-Hunter/tree/2ef02bcfd7f021b4b5287d0ff52f03aafa79e448)¬toolkit;res(https://github.com/shoyann/RZK-The-Hunter/blob/2ef02bcfd7f021b4b5287d0ff52f03aafa79e448/README.md#field-results)≡orig_only;no_priv_loc_exc;cred:Awesome_OSINT(https://github.com/jivoi/awesome-osint);no_endorse

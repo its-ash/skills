@@ -28,5 +28,5 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{HarmonyOS,OpenHarmony,ArkTS,ArkUI,
 }
 §REL{
   ../typescript/SKILL.md:strict_typing_mental_model;
-  ../i18n-localization/SKILL.md:multi_lang_resource_dirs;
+  ../i18n/SKILL.md:multi_lang_resource_dirs;
 }

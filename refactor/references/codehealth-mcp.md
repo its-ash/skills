@@ -1,0 +1,49 @@
+@REF:codehealth-mcp
+§REL{coding-standards.md:style_naming_vs_structure;deslop.md:post_Δ_cleanup;../../review/references/verification-loop.md:verify_gate;../../security/SKILL.md:sec+maint;../../testing/references/test-driven-development.md:tests_pass≠healthy}
+§R{
+  engine:CodeScene_CodeHealth_MCP(`cs-mcp`,repo:`github.com/codescene-oss/codescene-mcp-server`|`codehealth-mcp`);deterministic_local_analysis(1.0-10.0_score+smells);
+  privacy:standalone_runs_locally(source_code_¬sent_to_external_servers);pass_only_relevant_local_paths(+base_branch_for_change_set);¬scan_secrets|creds|restricted_paths;
+  auth:opt_in;¬bundled_token;OAuth_first(`login`_tool|IDE_command_palette)⊕user_CS_ACCESS_TOKEN_env(¬commit);
+  unavailable(offline|auth_err|crash)⇒¬invent_scores,report_skipped,continue_only_with_user_approval,gate=lint+tests+`../../review/references/verification-loop.md`,re_enable_on_reconnect;
+  when:pre_edit_hotspot|legacy|unfamiliar;post_large_or_AI_diff;pre_commit|PR_gate;pair_TDD+linters(¬replaces_tests|lint);
+}
+§CMD[install]{
+  macOS_Linux_Homebrew:`brew tap codescene-oss/codescene-mcp-server && brew install cs-mcp`;
+  Windows_PowerShell:`irm https://raw.githubusercontent.com/codescene-oss/codehealth-mcp/main/install.ps1 | iex`;
+  VS_Code_Copilot:install_official_"CodeScene CodeHealth MCP"_extension(bundled_server+OAuth_zero_config);
+  alt_install:GitHub_Releases_prebuilt_binary(`cs-mcp-macos-aarch64`,`cs-mcp-linux-amd64`)⊕Docker_container;
+}
+§CFG{
+  mcp_json(`.mcp.json`|`~/.claude.json`|Cursor_mcp.json):`{"mcpServers":{"codescene":{"command":"cs-mcp","args":[],"env":{"CS_ACCESS_TOKEN":"<PAT_IF_NOT_OAUTH>"}}}}`;
+  AGENTS.md:copy_upstream_`AGENTS-standalone.md`_rules→root_`AGENTS.md`(symlink_`CLAUDE.md`_if_used;`.amazonq/rules`_for_Amazon_Q);keep_repo_budget≤150-200L;
+  minimal_AGENTS_rule:`Pre-edit: code_health_review (<4 narrow, 4-8.9 ¬broad); Post-edit: code_health_score (fix if <baseline); Pre-commit: pre_commit_code_health_safeguard; Pre-PR: analyze_change_set`;
+}
+§PAT[tools_scores_loop]{
+  standalone_all_users_tools:{
+    code_health_review:pre_edit_structural_analysis+smell_diagnostics;
+    code_health_score:post_edit_numeric_maintainability_delta(1.0-10.0);
+    pre_commit_code_health_safeguard:local_staged_or_modified_regression_gate;
+    analyze_change_set:pre_PR_branch_diff_check_vs_base(e.g.main);
+    code_health_refactoring_business_case:quantifies_tech_debt_ROI_and_business_impact;
+    explain_code_health|explain_code_health_productivity:structural_pattern_guidance
+  };
+  core_enterprise_only:repo_wide_historical_debt_hotspots+evolutionary_team_metrics_require_CodeScene_Core(Cloud|On-Prem)+PAT;
+  score_bands:{
+    9.0-10.0⇒Green(healthy:safe_to_extend,vertical_slices);
+    4.0-8.9⇒Yellow(debt:cautious_scoped_edits,¬drive_by_refactors);
+    1.0-3.9⇒Red(severe:narrow_scoped_diff_only+characterization_tests)
+  };
+  loop:1_pre_edit(`code_health_review(path)`→baseline+smells→band_plan)→2_edit(minimal_cohesive_Δ)→3_post_edit(`code_health_score(path)`→score<baseline⇒fix_pre_continuing)→4_pre_commit(`pre_commit_code_health_safeguard`)→5_pre_PR(`analyze_change_set(base)`);
+}
+§D{
+  interactive_IDE_setup⇒OAuth_login(VS_Code_ext|login_tool)¬manual_PAT_copy;
+  headless_CI_or_Core_Cloud⇒CS_ACCESS_TOKEN_env_var¬hardcoded_token;
+  tests_pass_but_score_regressed⇒fix_structural_regression¬ship_as_done;
+  idle_or_trivial_edit⇒disable_idle_MCP_to_preserve_context_budget¬keep_bloated_tool_list;
+}
+§ANTI{
+  edit_first_check_later;invent_scores_when_offline;ignore_score_drop(tests_pass≠healthy);drive_by_cleanup_on_score<5;commit_CS_ACCESS_TOKEN;prefer_legacy_npx_over_native_cs-mcp
+}
+§CHK{
+  cs-mcp_verified_or_fallback_reported∧baseline_recorded∧post_score≥baseline∧safeguard_green∧change_set_checked
+}

@@ -1,14 +1,14 @@
 ---
-description: "Vue.js review (Composition API, reactivity, composables, template sec, a11y, perf) via vue-reviewer (+typescript-reviewer on .vue/.ts)."
+description: "Vue.js review (Composition API, reactivity, composables, template sec, a11y, perf) via vue (+typescript on .vue/.ts)."
 ---
 @CMD:vue-review
 §SCOPE{
 when:{PR/commit∈`.vue`,post_edit(comp/composable/Pinia),pre_merge,audit(`v-html`/URL_bind),new_composable,Router_guards/nav,Nuxt_SSR/routes}
-`vue-reviewer`:reactivity,composables,template_sec,a11y,Vue_perf,Pinia/Router
-`typescript-reviewer`:generic_TS/JS,`any`_abuse,async,Node_sec
-`security-reviewer`:proj_wide_sec
+`vue`:reactivity,composables,template_sec,a11y,Vue_perf,Pinia/Router
+`typescript`:generic_TS/JS,`any`_abuse,async,Node_sec
+`security`:proj_wide_sec
 `/code-review`:generic_PR/diff(pure_TS/JS_sans_Vue_imports⇒use_this)
-`.vue`∨Vue_`.ts`/`.js`⇒invoke(`vue-reviewer`∧`typescript-reviewer`,non_overlapping)
+`.vue`∨Vue_`.ts`/`.js`⇒invoke(`vue`∧`typescript`,non_overlapping)
 }
 §FLOW{
 1:precheck→fix_broken_build∧run_component_tests
@@ -46,5 +46,5 @@ MEDIUM:large_replaced_sans_`shallowRef`;custom_val_vs_vetted_lib;`defineExpose`_
 }
 §OUT{
 fmt:`# Vue Code Review Report`→`## Files Reviewed`→`## Lint Results`(`PASS: eslint clean`,`PASS: vue-tsc clean`)→`## Issues Found`(`[<SEV>] <Title>\nFile: <path:line>\nIssue:\nWhy:\nFix:`)→`## Summary`(CRITICAL/HIGH/MEDIUM)→`Recommendation: <GATE>`
-rel:{`vue-reviewer`,`typescript-reviewer`,`/code-review`(non-Vue),`web-quality-audit/references/web-accessibility.md`}
+rel:{`vue`,`typescript`,`/code-review`(non-Vue),`web-quality/references/web-accessibility.md`}
 }

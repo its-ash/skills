@@ -33,6 +33,6 @@ description: "Run Flutter/Dart tests, diagnose failures, fix incrementally (unit
 }
 §REL{
   cmds:/flutter-build,/flutter-review
-  agents:flutter-reviewer,dart-build-resolver
-  refs:unit-testing-patterns/references/test-driven-development.md,flutter/SKILL.md
+  agents:flutter,flutter
+  refs:testing/references/test-driven-development.md,flutter/SKILL.md
 }

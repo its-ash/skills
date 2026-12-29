@@ -1,7 +1,7 @@
 @REF:windows-desktop-e2e
 §SCOPE{Windows_UIA;drivers:FlaUI(.NET/C#,UIA3/UIA2,preferred_for_.NET_solutions)⊕pywinauto(Py,backend="uia",preferred_for_Qt/Win32/cross-stack);targets:WPF,WinForms,WinUI3,Win32/MFC,Qt5.x/6.x}
 §USE{win_native_GUI_E2E;suite_setup;flaky_debug;testability(AutomationId,accessible_names);CI(windows-latest)}
-§SKIP{web⇒[playwright](../../unit-testing-patterns/references/playwright.md);Electron|CEF|WebView2⇒browser_automation(HTML_layer,¬UIA);mobile⇒UIAutomator|XCUITest;headless_unit/int⇒¬GUI}
+§SKIP{web⇒[playwright](../../testing/references/playwright.md);Electron|CEF|WebView2⇒browser_automation(HTML_layer,¬UIA);mobile⇒UIAutomator|XCUITest;headless_unit/int⇒¬GUI}
 
 §CORE{
   stack_dotnet:test(C#/xUnit_v3)→FlaUI.UIA3→Windows_UIA_API→App_UIA_provider→.exe;
@@ -192,4 +192,4 @@ def restrict_process(pid: int):
 
 §ANTI{"time.sleep(3)"⇒wait_visible/wait_until/Retry.WhileNull;"by_class('Edit',index=2)"⇒by_id("usernameInput");"pixel coords(left==120)"⇒state/text(get_text,is_enabled);"scope='session' app"⇒scope='function'(∨class);"self-hosted Win Service"⇒interactive_user_session}
 §CMD{flaui:`dotnet test --project tests/MyApp.E2E/MyApp.E2E.csproj`;all:`pytest tests/ -v`;smoke:`pytest tests/ -m smoke -v`;file:`pytest tests/test_login.py -v`;env:`APP_PATH="C:\build\Release\MyApp.exe" APP_TITLE="MyApp" pytest tests/ -v`;flake:`pip install pytest-repeat && pytest tests/test_login.py --count=5 -v`}
-§REL{../../unit-testing-patterns/references/playwright.md:"web E2E";../../cpp/references/cpp-testing.md:"C++ GoogleTest";../../cpp/SKILL.md:"C++ style"}
+§REL{../../testing/references/playwright.md:"web E2E";../../cpp/references/cpp-testing.md:"C++ GoogleTest";../../cpp/SKILL.md:"C++ style"}

@@ -1,5 +1,5 @@
 @REF:schema-markup
-§REL{../SKILL.md:parent;../../frontend-development/references/nextjs.md:Nextjs_metadata;generative-engine-optimization.md:entity_graph}
+§REL{../SKILL.md:parent;../../react/references/nextjs.md:Nextjs_metadata;generative-engine-optimization.md:entity_graph}
 §USE{add_schema∨fix_errors_missing_fields∨expand_rich_results(Product,ProductGroup,ProfilePage,Article,Breadcrumb,LocalBusiness)∨entity_graph_for_GEO∨audit_structured_data}
 §FLOW{
   1:identify_page_type(article,product,variants,profile,forum,local,event,...)→

@@ -44,7 +44,7 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{C++,C++17,C++20,C++23,C++26,Core_G
   CMake4.5,CMakePresets.json,import_std,modules,vcpkg,Conan2,clang-tidy,clangd,STL_hardening,C++23/26(expected,span,print,jthread,contracts,reflection)→references/modern-cpp-tooling.md;
 }
 §REL{
-  ../systematic-debugging/SKILL.md:root_cause(crashes,segfaults,mem_bugs);
+  ../debug/SKILL.md:root_cause(crashes,segfaults,mem_bugs);
   ../dotnet/references/windows-desktop-e2e.md:E2E_tests(Win32,MFC,Qt);
-  ../secure-coding/SKILL.md:in_val,secure_defaults;
+  ../security/SKILL.md:in_val,secure_defaults;
 }

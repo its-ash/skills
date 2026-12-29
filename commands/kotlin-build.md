@@ -1,8 +1,8 @@
 ---
-description: "Fix Kotlin/Gradle build errors, warnings, and deps incrementally via kotlin-build-resolver"
+description: "Fix Kotlin/Gradle build errors, warnings, and deps incrementally via kotlin"
 ---
 @CMD:kotlin-build
-§AGENT:kotlin-build-resolver
+§AGENT:kotlin
 §USE:build_fail∨kotlinc_err∨detekt_fail∨dep_err∨post_pull_break
 §DIAG{
 `./gradlew build 2>&1`

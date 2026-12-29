@@ -1,8 +1,8 @@
 ---
-description: "Fix C++ build/CMake/linker errors incrementally via cpp-build-resolver agent with minimal diffs."
+description: "Fix C++ build/CMake/linker errors incrementally via cpp agent with minimal diffs."
 ---
 @CMD:cpp-build
-§META{agent:cpp-build-resolver,skill:`cpp/SKILL.md`,rel:{`/cpp-test`,`/cpp-review`}}
+§META{agent:cpp,skill:`cpp/SKILL.md`,rel:{`/cpp-test`,`/cpp-review`}}
 §USE{`cmake --build build`_fail,linker_err(`undefined reference`|`multiple definition`),template_fail,include/dep_err,post_pull_break}
 §FLOW{
   1:diag:```bash

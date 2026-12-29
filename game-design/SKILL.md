@@ -27,6 +27,6 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{game_design,GDD,core_loop,mechanic
 }
 §REL{
   ../design/SKILL.md:HUD_UI_flows_onboarding;
-  ../ux-research/SKILL.md:playtest_protocols_usability_metrics;
-  ../product-strategy/SKILL.md:retention_KPIs_monetization_strategy;
+  ../design/references/ux-research-overview.md:playtest_protocols_usability_metrics;
+  ../product/SKILL.md:retention_KPIs_monetization_strategy;
 }

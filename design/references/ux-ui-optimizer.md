@@ -1,6 +1,6 @@
 @REF:ux-ui-optimizer
 @PARENT:[design](../SKILL.md)
-§REL{../SKILL.md:§R_a11y+ux_states;component-library.md:7_states+overlays+forms;design-system.md:DTCG_tokens+10dim_audit;mobile-design.md:HIG/M3_targets+thumb_zone;css/accessibility.md:1.4.12+2.4.11+reduced_motion;../../web-quality-audit/references/web-accessibility.md:WCAG2.2+APCA+forced-colors;../../ux-research/SKILL.md:heuristic_eval+real_user_validation;../../unit-testing-patterns/references/playwright.md:AxeBuilder+toHaveScreenshot+toMatchAriaSnapshot}
+§REL{../SKILL.md:§R_a11y+ux_states;component-library.md:7_states+overlays+forms;design-system.md:DTCG_tokens+10dim_audit;mobile-design.md:HIG/M3_targets+thumb_zone;css/accessibility.md:1.4.12+2.4.11+reduced_motion;../../web-quality/references/web-accessibility.md:WCAG2.2+APCA+forced-colors;../ux-research-overview.md:heuristic_eval+real_user_validation;../../testing/references/playwright.md:AxeBuilder+toHaveScreenshot+toMatchAriaSnapshot}
 §WHEN{audit_UX,optimize_UI,run_UX_review,/ux-ui-optimizer,pre_release_UI_QA,fix_a11y∨form_UX,enforce_tokens,responsive∨native_mobile_layout}
 §CTX{
   read≺inspect∨edit:{tokens.json(DTCG_2025.10:$value,$type,$description,{group.token}∨$ref_aliases),DESIGN.md(palette,type_scale,spacing_grid,comp_contracts,banned_defaults),PRODUCT.md(personas,top_3-5_flows,domain/regulatory)};
@@ -64,7 +64,7 @@
 §OUT{
   1_gate_table:pass/fail∀{token_linter,anti_bypass,axe/scanner,WCAG2.2AA+APCA,target/viewport_geometry,visual_regression};
   2_ledger:|#|Route/Screen|Selector/File|Rule/Heuristic/WCAG|Provisional_Sev(0-4)|Finding|Token_Fix|Gate(Auto-PR/Human)|;sev:4=catastrophe/WCAG_AA_blocker(fix≺release)|3=major|2=minor|1=cosmetic|0=non_issue;LLM_sev⇒"Provisional"_until_human_triage;
-  3_unresolved:list(real_user_mental_models,aesthetics,screen_reader_voice(VoiceOver/NVDA/TalkBack;opt_Guidepup_automation),distracted_one_handed_ergonomics,cognitive_load/plain_language)→../../ux-research/SKILL.md
+  3_unresolved:list(real_user_mental_models,aesthetics,screen_reader_voice(VoiceOver/NVDA/TalkBack;opt_Guidepup_automation),distracted_one_handed_ergonomics,cognitive_load/plain_language)→../ux-research-overview.md
 }
 §PORT{
   agentskills.io_spec:folder==name;frontmatter=YAML(---)¬markdown_heading;SKILL.md<500_lines;refs_1_level_deep;allowed-tools=experimental;validate⇒skills-ref_validate_<dir>;

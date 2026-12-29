@@ -1,8 +1,8 @@
 ---
-description: "Rust code review via rust-reviewer: ownership, lifetimes, errors, unsafe, idioms"
+description: "Rust code review via rust: ownership, lifetimes, errors, unsafe, idioms"
 ---
 @CMD:rust-review
-§META{agent:rust-reviewer;skills:[rust/SKILL.md,rust/references/rust-testing.md];rel:[/rust-test,/rust-build,/code-review]}
+§META{agent:rust;skills:[rust/SKILL.md,rust/references/rust-testing.md];rel:[/rust-test,/rust-build,/code-review]}
 §WHEN{post_edit/new_Rust;pre_commit;PR;onboarding;idioms}
 §GATE_PRE{
   must_pass(STOP_on_fail):

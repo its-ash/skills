@@ -1,0 +1,32 @@
+@REF:requirements-and-ba
+§FLOW{
+  1:clarify(domain,stakeholders,existing_docs,pain_point/decision);
+  2:search(reqs,process_maps,data_exports,stakeholder_inputs);
+  3:analyze(gaps,opportunities,confirmed_facts_only);
+  4:formalize(BRD⊕User_Stories;scale_to_size,omit_inapplicable);
+  5:deliver(session_grounded_insights+traceable_recs)
+}
+§GATE{
+  STOP+confirm⇔{stakeholders_ambig|contradictory;scope_indeterminable;unresolved_req_conflict;touches_OOS_sys;ROI_uses_unconfirmed_assumptions;verbatim_PII|confidential_data(flag_src_instead)}
+}
+§MODEL{
+  cross_fn_formal⇒BPMN_2.0_swimlane;fast_internal⇒flow_sketch;cycle_time/waste⇒Value_Stream_Map;
+  state_map:ALWAYS(current_state→future_state);
+  prio:MoSCoW(`Must`|`Should`|`Could`|`Won't`);
+  req_invariant:∀req⇒{`Owner`,measurable_`AC`(Given/When/Then),`Traceability`→biz_obj};
+  sources:separate(external_attributed_src≠measured_internal_data)
+}
+§GOV{
+  elicit:{interviews,workshops,doc_analysis,surveys,5_Whys_RCA,iface_analysis,prototyping,use_cases,stories+AC};
+  stakeholder_map:`{Name,Role,Interest(H|M|L),Influence(H|M|L),Comm_Pref}`∧mediate_conflicts(impact_vs_effort);
+  phases:{
+    Discovery:stakeholders→process_map→data_inv→pain_pts→scope+success→gaps→prio_reqs→validate;
+    Analysis_Design:func_specs+data_flow/integ_diags+tech_clarifications;
+    Delivery_Val:trace_to_obj+curr/fut_diags+sign_off+verified_ROI+risk_owners+UAT+realized_vs_proj_benefits
+  };
+  integrity:report_measured_counts_only∧mark_estimates_explicitly∧¬fabricate(counts,ROI,sign_offs,KPI_baselines)
+}
+§TPL{
+  BRD:`{Exec_Summary,Biz_Objectives,Scope(In|Out),Stakeholders,FR_MoSCoW[ID|Req|Prio|Owner|AC|Trace],NFR_MoSCoW,Success_Metrics(TBD_if_undef),Assumptions_Constraints,Risks[Risk|Prob|Impact|Mitigation|Owner],ROI(flag_est_vs_measured)}`;
+  Story:`As <role>, want <cap>, so <val> | Prio:<MoSCoW> | Owner:<who> | Trace:<obj> | AC: Given <ctx>, when <act>, then <out>`
+}

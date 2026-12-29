@@ -42,9 +42,9 @@ description: "AUTO_INVOKE(silent)⇔prompt∈{TypeScript,.ts,.tsx,.d.ts,tsc,tsgo
   JS_coercion,closures,this,event_loop,prototypes,ES2023-2026(iterators,Set_methods,Promise.try,using,Error.isError,Temporal)→references/javascript.md
 }
 §REL{
-  ../node/SKILL.md:Node_proj_setup,scripts,.nvmrc;
-  ../frontend-development/SKILL.md:React_Nextjs_with_TS;
-  ../fullstack-development/SKILL.md:stack_choice,scaffolding;
-  ../unit-testing-patterns/SKILL.md:Vitest,Jest,Playwright,testing;
-  ../clean-code/SKILL.md:naming,fn_design,deslop
+  ../backend/references/node-runtime.md:Node_proj_setup,scripts,.nvmrc;
+  ../frontend/SKILL.md:React_Nextjs_with_TS;
+  ../fullstack/SKILL.md:stack_choice,scaffolding;
+  ../testing/SKILL.md:Vitest,Jest,Playwright,testing;
+  ../refactor/SKILL.md:naming,fn_design,deslop
 }

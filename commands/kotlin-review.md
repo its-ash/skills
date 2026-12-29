@@ -1,8 +1,8 @@
 ---
-description: "Comprehensive Kotlin code review (idioms, null/coroutine safety, security) via kotlin-reviewer"
+description: "Comprehensive Kotlin code review (idioms, null/coroutine safety, security) via kotlin"
 ---
 @CMD:kotlin-review
-§AGENT:kotlin-reviewer
+§AGENT:kotlin
 §USE:post_edit_kt∨pre_commit∨PR_review∨onboarding∨idiom_check
 §CHECKS{
 `./gradlew build`
