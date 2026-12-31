@@ -1,0 +1,35 @@
+@REF:implementation
+@PARENT:[review](../SKILL.md)
+§SCOPE{optional patterns for diff and readiness; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  goal:find_real_risk(Δ)∧improve_net_code_health¬perfect_code(report_by_severity+evidence);
+  first⇒read({Δ_desc,linked_issues,reqs})_pre_diff(ticket≡source_of_truth);
+  diff≡(git diff <base>...HEAD∨gh pr diff)∧(truncated⇒read_∀_Δ_files)∧list_∀_Δ_files_pre_review;
+  layers:1_CI_gates(build,types,lint,tests,SAST,SCA,secrets)→2_AI_prepass→3_human_judgment(intent,arch,sec,risk);
+  ∀file⇒map_attack_surface({user_input,DB_queries,auth/authz,session,SSRF/ext_calls,crypto,deser,deps,CI_workflows});
+  ∀Δ_file⇒run_sec_checklist(OWASP_Top10:2025∧ASVS_5.0);
+  AI_generated_Δ⇒verify(intent_vs_spec,edge_cases,exceptional_paths_A10,hallucinated_APIs/deps,silent_fallbacks)¬trust_clean_naming;
+  ∀suspect_issue⇒verify_in(surrounding_code∧callers∧tests)∧¬report_unverified_guess_as_fact;
+  run_checks∈{build,typecheck,lint,tests,SAST/SCA/secrets(semgrep|osv-scanner|trivy|gitleaks|stack_equiv)};
+  order_findings:(sec→correctness→perf→quality)¬(style∨format_owned_by_linter);
+  ∀finding⇒{File:Line,Severity,Conventional_Label,Problem,Evidence,Fix,References}∧uncertain⇒question(Have_you_considered...?);
+  findings≡∅⇒state_so¬invent_issues;
+  mode≡report_only¬modify_code_unless_asked;
+  pre_conclude⇒list({files_reviewed,checks_done,unverified_areas});
+  only_minor/nitpick⇒approve(non-blocking)¬block_on_pref∧target_turnaround<24h;
+}
+§D{
+  Δ∈{schema,API_contract,framework,hot_path,sec_code,CI_workflow}⇒flag_senior_review∧load(change-impact)¬approve_on_diff_alone;
+  large_diff(>400L∨multi_concern)⇒ask_stacked_PRs∧review(Critical∨High_first)¬line_by_line_nits_∀_files;
+  CI_gates_red⇒fix_CI_first¬burn_human_review_on_broken_build;
+  many_findings⇒report(Critical∨High_first)∧track_rest(issues+owners)¬flat_list;
+  suspect_issue⇒check({callers,guards,tests})¬report_wo_evidence;
+  prod_readiness_Q⇒run_audit_table(review-checklist)¬diff_only_review;
+  UI_action_does_nothing∨optimistic_snapback_post_refactor⇒load(click-path-audit)¬guess_from_component_code;
+  receive_review_cmts(human∨bot)⇒load(code-review-feedback)¬agree_wo_verification;
+  pre_PR_gate⇒run(verification-loop)¬self_approve_unverified_diff;
+  sev≡Critical(exploit∨data_loss∨outage∨supply_chain)⇒block_merge¬merge;
+  sev≡High(wrong_behavior@main_path∨unhandled_fail_A10)⇒block_merge¬merge;
+  sev≡Medium(edge_bug∨missing_test∨perf_risk)⇒fix⊕ticket¬ignore;
+  sev≡Low(maintainability∨nitpick)⇒comment(non-blocking)¬block_merge;
+}

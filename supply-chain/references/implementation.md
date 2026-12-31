@@ -1,0 +1,28 @@
+@REF:implementation
+@PARENT:[supply-chain](../SKILL.md)
+§SCOPE{optional patterns for operations and planning; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  ∀decision⇒data_backed∧quote(benchmark∨metric∨threshold);
+  priority≡(safety∧regulatory_compliance)>(customer_commitments)>(cost);
+  ∀step⇒doc(evidence,rationale,approvals)∧audit_claim_ready;
+  trigger∈defined_escalation_triggers⇒escalate_immediately∧¬wait(critical);
+  ∀fn⇒track(KPI_targets∧red_flags)∧review(trends)∧¬single_data_point;
+  pre_prod⇒adapt(thresholds,templates,escalation_chains)→org;
+  scope≡ops_guidance∧¬(legal∨tax∨financial_advice);filings∨penalties∨contracts⇒require(counsel);
+  customs_2026⇒enforce(US_Sec321_suspended,EU_CBAM_definitive,EU_ICS2,UK_CDS_only,USMCA_review_risk);
+  qms_2026⇒align(FDA_QMSR_ISO13485+CP_7382.850,IATF_Rules_6th,IA9100_ISO9001_2026);
+  freight_2026⇒apply(NMFC_2025_13tier_density,FMCSA_Motus_$75K_bond_7bd_rule,MC99_26_SDR_kg);
+  energy_2026⇒factor(PJM_capacity_spike,ERCOT_RTC+B,solar_vs_48E_BESS_ITC,Scope2_hourly_trajectory);
+  circular_2026⇒comply(EU_ESPR_unsold_apparel_ban,MEIO_probabilistic_fcst,AI_RaaS_fraud_controls);
+  ref∈*.md⇒provides(knowledge,decision_frameworks,edge_cases,comm_templates,escalation_triggers,KPIs)
+}
+§D{
+  physical_goods_ops_problem⇒load(1_matching_ref)¬load(all_refs);
+  software_supply_chain_sec⇒use(../../security/SKILL.md)¬this_skill;
+  build(TMS∨WMS∨ERP∨MES)⇒use(../../architect/SKILL.md)¬encode_playbooks_ad_hoc;
+  US_low_val_parcel(≤$800)⇒file(formal∨informal_entry+duties)¬assume(Sec321_duty_free);
+  US_med_device_QMS⇒map(FDA_QMSR_ISO13485)¬legacy(QSR_QSIT);
+  LTL_pricing_or_dispute⇒measure(actual_dims_density_NMFC_13tier)¬legacy_commodity_class;
+  EU_unsold_returned_apparel(large_ent)⇒route(resale∨refurb∨donation)¬destroy(ESPR_ban);
+  volatile_demand_or_multi_tier_net⇒use(probabilistic_fcst+MEIO)¬single_point_deterministic
+}

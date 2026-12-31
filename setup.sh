@@ -192,6 +192,7 @@ do_install() {
   fi
   mkdir -p "$ZED_SKILLS_DIR"
   prune_dangling "$ZED_SKILLS_DIR"
+  link "$REPO_DIR/SKILLS.md" "$ZED_SKILLS_DIR/SKILLS.md"
   for skill_dir in "$REPO_DIR"/*/; do
     local name
     name="$(basename "$skill_dir")"
@@ -260,6 +261,7 @@ do_unlink() {
   unlink_path "$CLAUDE_COMMANDS_DIR"
   unlink_path "$ZED_AGENTS_FILE"
   unlink_path "$CODEX_AGENTS_FILE"
+  unlink_path "$ZED_SKILLS_DIR/SKILLS.md"
   for skill_dir in "$REPO_DIR"/*/; do
     local name
     name="$(basename "$skill_dir")"
@@ -295,6 +297,7 @@ do_status() {
   status_path "$CLAUDE_COMMANDS_DIR"
   status_path "$ZED_AGENTS_FILE"
   status_path "$CODEX_AGENTS_FILE"
+  status_path "$ZED_SKILLS_DIR/SKILLS.md"
   for skill_dir in "$REPO_DIR"/*/; do
     local name
     name="$(basename "$skill_dir")"

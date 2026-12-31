@@ -1,0 +1,43 @@
+@REF:implementation
+@PARENT:[java](../SKILL.md)
+§SCOPE{optional patterns for services and persistence; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  detect_fw(build_file)⇒('quarkus'→[Q])⊕('spring-boot'→[S])⊕(∅→shared_only)
+  target≥Java21(25_LTS_rec,27_cur)⇒records∧sealed_iface∧switch_patterns∧var∧unnamed(_)∧flex_ctors∧virtual_threads(IO_bound)∧structured_concurrency
+  [S]Spring_Boot_4(4.2.x;Framework_7,Security_7,JakartaEE_11)⇒modular_starters∧Jackson_3(tools.jackson)∧RestClient/@ImportHttpServices∧native_API_ver∧JSpecify(@NullMarked)∧core_resilience(@Retryable,@ConcurrencyLimit)∧RFC9457_ProblemDetail∧Boot_3.5=last_3.x
+  [Q]Quarkus_4.0(Java21+,Vertx_5,Hibernate_8,Jackson_3,Quarkus_Data/Panache_2,HTTP/3)∨Quarkus_3_LTS(3.40/3.33;Hibernate_7)⇒jakarta.*∧quarkus-rest∧Mutiny_2∧@RunOnVirtualThread
+  domain_types⇒record∧final_fields∧min_shared_mutable_state∧¬setters(except:Panache_entity)
+  naming⇒PascalCase(types)∧camelCase(members)∧UPPER_SNAKE(consts)∧[S]:*Controller∧[Q]:*Resource
+  find*⇒return_Optional∧(map∨orElseThrow)∧¬bare_get()
+  streams⇒short_pipelines∧.toList()∧(deep_nest⇒loop)
+  DI⇒ctor_inject∧¬@Autowired(fields)
+  errors⇒throw_unchecked_domain_ex(MarketNotFoundException)∧wrap_tech_ex(ctx)∧1_central_handler
+  catch(Exception)⇒only(log∨rethrow_central)∧¬silent_catch
+  generics⇒bounded_generics(reusable_utils)∧¬raw_types
+  validation⇒Bean_Validation(@NotNull,@NotBlank,@Valid)∧JSpecify(@NullMarked,@Nullable_only_if_unavoidable)
+  typed_cfg⇒[S]:@ConfigurationProperties(record)∧[Q]:@ConfigMapping(interface)
+  log⇒structured_kv('fetch_market slug={}')∧[S]:SLF4J∧[Q]:JBoss_Logging
+  file_layout⇒1_public_top_type/file∧order:(consts,fields,ctors,public,protected,private)
+  tests⇒JUnit_6(6.0.x)∧AssertJ≥3.27.7(CVE-2026-24400)∧Mockito_5∧JaCoCo_0.8.16∧Testcontainers_2∧¬partial_mocks∧¬sleep∧deterministic
+  [Q]native_safety⇒build_time_proc∧¬runtime_reflection
+}
+§D{
+  [Q]CDI_service_scope⇒@ApplicationScoped¬@Singleton(if_interception∨lazy_init:non_proxyable);
+  [Q]field_inject⇒pkg_private(@Inject)¬private(@Inject);
+  [Q]reactive_ep⇒Uni∨Multi∧.chain()¬blocking_in_pipeline;
+  [Q]blocking_IO_ep⇒@RunOnVirtualThread¬block_event_loop;
+  [Q]shared_Uni_2x⇒Uni.memoize()¬subscribe_2x;
+  [Q]REST_stack⇒1_stack:quarkus-rest(ex_RESTEasy_Reactive)¬mix(quarkus-rest,quarkus-resteasy);
+  [Q]HTTP_filters⇒@ServerRequestFilter/@ServerResponseFilter(RestResponse)¬HttpServletRequest;
+  [Q]Panache_style⇒1/bounded_ctx:(active_record⊕repo⊕Quarkus_Data)¬mix_in_1_ctx;
+  [S]resilience⇒Framework7_@Retryable/@ConcurrencyLimit¬hand_rolled_sleep_loops;
+  [S]rate_limit⇒Bucket4j_Bandwidth.builder()¬deprecated_Bandwidth.classic();
+  central_err_map⇒[S]:@RestControllerAdvice(ProblemDetail_RFC9457)∧[Q]:(@ServerExceptionMapper∨ExceptionMapper)¬per_method_try_catch→HTTP;
+  many_params⇒DTO∨builder¬long_param_lists;
+  shared_state⇒DI¬static_mutable_fields;
+  test_unit⇒[S]:JUnit_6+Mockito∧[Q]:JUnit_6+Mockito¬@QuarkusTest;
+  test_web_ctrl⇒[S]:@WebMvcTest(spring-boot-starter-webmvc-test)+RestTestClient/MockMvc+@MockitoBean(Boot4_rm_@MockBean)∧[Q]:@QuarkusTest(quarkus-junit)+@InjectMock(quarkus-junit-mockito)+REST_Assured;
+  test_repo⇒[S]:@DataJpaTest(spring-boot-starter-data-jpa-test)∧[Q]:@QuarkusTest+Dev_Services;
+  test_integ⇒[S]:@SpringBootTest+RestTestClient¬TestRestTemplate∧[Q]:@QuarkusTest(@WithTestResource_custom);
+  test_DB_Kafka_Redis⇒[S]:Testcontainers_2+@ServiceConnection∧[Q]:Dev_Services>manual_Testcontainers;
+}

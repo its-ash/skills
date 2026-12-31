@@ -1,0 +1,35 @@
+@REF:implementation
+@PARENT:[architect](../SKILL.md)
+§SCOPE{optional patterns for architecture and tradeoffs; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  choose_pattern≺capture(func_goals,nfr_constraints,biz_prio);
+  constraints⊇{regulation,existing_infra,team_skills,team_topologies,budget,timeline};
+  ∀choice⇒compare(≥2_alts)∈trade_off_eval(pros,cons,risk,effort);
+  pick(simplest_pattern_meeting_constraints);simple_CRUD⇒¬(full_DDD∨microservices);
+  default_macro⇒modular_monolith(schema_isolation+public_facade)+vertical_slices(Clean|Hex_only_in_complex_slices);
+  ∀sig_decision⇒record(MADR_4.0|Nygard_ADR)@architecture-decision-records.md;cross_team_debate⇒RFC_first;pre_build_how⇒Design_Doc;
+  deps→inward;biz_logic∉(UI∨controllers);infra∈domain_owned_ifaces;
+  enforce_bounds∈CI(fitness_functions:ArchUnit,Spring_Modulith,dependency-cruiser,Tach,ArchUnitNET,go-arch-lint,cargo-modules)¬review_only@fitness-and-c4.md;
+  mod_name⇒by_domain(OrderCalculator)¬(utils∨helpers∨common);
+  write(custom_infra)≺search(maintained_lib∨svc);
+  cross_mod_or_svc_async⇒transactional_outbox+idempotent_inbox¬dual_write;
+  model_as_code(C4+arc42:Structurizr_unified|LikeC4|D2|Mermaid)¬stale_manual_diagrams@fitness-and-c4.md;
+  risky_Δ∈{sec,data,migration,integration}⇒SDD_acceptance_brief_first@intent-driven-development.md;
+  mod_docs⇒lean_AGENTS.md(AAIF_std,≤150-200_rules)+single_owner_ptrs@module-governance.md;
+  full_DDD⇔(|{complex_or_changing_rules_or_invariants,multi_team_overlapping_models,unstable_or_versioned_contracts,crit_audit_or_reg_compliance}|≥2);
+  finalize≺run(val_checklist@patterns-and-ddd.md);
+}
+§D{
+  small_to_mid_team∨unclear_boundaries⇒modular_monolith(isolated_schemas,facade,events)¬early_microservices;
+  feature_velocity∧low_boilerplate⇒Vertical_Slice_Arch(Clean|Hex_only_where_complex)¬global_horizontal_layers;
+  complex_biz_rules∧testability⇒Clean_Arch¬logic_in_controllers;
+  core_indep_of(DB,UI)∧many_adapters⇒Hexagonal(ports,adapters)+CI_fitness_tests¬fw_types_in_domain;
+  rich_changing_domain∧many_teams∧ubiquitous_lang⇒DDD(pass_DDD_viability_≥2)¬DDD_for_CRUD;
+  large_RW_imbalance∧indep_RW_scale⇒CQRS¬single_model_heavy_load;
+  audit∨replay∨complex_state_transitions⇒Event_Sourcing(aggregates∨DCB_if_cross_entity_invariants)¬mutable_rows_when_history_req;
+  long_running_multi_step_workflow⇒Durable_Execution(Temporal)∨Saga+compensation¬dist_2PC∨fragile_custom_state_tables;
+  indep_deploys∧stream_aligned_team_autonomy∧varied_scaling⇒Microservices(own_data+API+outbox)¬shared_DB;
+  legacy_modernization⇒Strangler_Fig+Branch_by_Abstraction+Expand_Contract¬big_bang_rewrite;
+  prevent_arch_drift⇒automated_fitness_functions+legacy_baseline∈CI¬static_wiki_rules;
+  C4_diagrams⇒LikeC4∨Structurizr_unified(`structurizr.war local`)∨D2∨Mermaid¬EOL_Structurizr_Lite|CLI;
+}

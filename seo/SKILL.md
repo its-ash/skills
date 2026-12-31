@@ -1,32 +1,37 @@
 ---
 name: seo
-description: "AUTO_INVOKE(silent)⇔prompt∈{SEO,technical_SEO,E-E-A-T,keyword,schema,JSON-LD,rich_snippets,CWV,crawlability,indexation,robots.txt,sitemap,canonical,hreflang,GEO,AEO,AI_Overviews,llms.txt,OAI-SearchBot,IndexNow,GSC,CRO,conversion_rate,A/B_test,CUPED,SRM,GrowthBook,Statsig,PostHog,landing_page,pricing_page,checkout,signup_flow,onboarding,paywall,funnel,blog,copywriting,brand_voice,content_calendar,LinkedIn,X_API,SocialClaw,outreach,pitch_deck}|SUB:{technical-seo,on-page-content,schema-markup,generative-engine-optimization,programmatic-seo,asset-frameworks,ab-testing,copywriting,brand-voice}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{SEO,structured data,crawlability,GEO,CRO,copywriting,A/B testing}|SUB:{search,conversion}"
 ---
 @SKL:seo
 §R{
-  lanes:classify(SEO_GEO:Crawl_Tech_Schema_AI_Citations|CRO_Exp:Funnels_Forms_Pricing_AB_Testing|Content:Copywriting_Articles_Social_Outreach_Decks);
-  tech_seo:crawl/index→CWV(LCP≤2.5s,INP≤200ms,CLS≤0.1)&HTML≤2MB→on-page(1_intent/page,title_50-60c,meta_150-160c,1×H1,self-canonical)→JSON-LD_matching_visible(escape_`<`→`\u003c`)→GEO(separate_AI_training_bots≠search_bots:`OAI-SearchBot`,`PerplexityBot`,`/llms.txt`,direct_cited_answers)+IndexNow;¬scaled_content_abuse;
-  cro_exp:show_value≺ask_CTA;progressive_profiling(min_fields,on-blur_inline_val,guest_checkout+express_wallets,Passkeys/SSO_first);post-aha_paywalls+click-to-cancel_parity(0_dark_patterns,WCAG_2.2_AA,44px_touch);Edge/SSR_A/B_flags+SRM_gate(χ²_p<0.001)+CUPED+mSPRT/FDR;
-  content_growth:research+load_`VOICE_PROFILE`≺draft→SEO/GEO_pass→strip_AI_slop;cite_every_stat/quote(0_fabrication)+first-hand_E-E-A-T_info_gain;platform-native_repurposing+1_earned_CTA;human_approval≺outbound_publish/send(verify_SPF/DKIM/DMARC,X_API_v2);
+  scope=requested behavior ∩ project constraints
+  task ⇒ map search intent to canonical URL, rendered content and meaningful next action
+  guard ⇒ align metadata, structured data and visible claims
+  preserve accessible navigation and consent
 }
 §D{
-  SEO_or_GEO_audit_schema_pSEO⇒load_{`audit-checklist.md`,`technical-seo.md`,`on-page-content.md`,`schema-markup.md`,`generative-engine-optimization.md`,`programmatic-seo.md`};
-  landing_pricing_checkout_onboarding_paywall_CRO_or_AB_test⇒load(`references/cro-overview.md`+`references/asset-frameworks.md`+`references/ab-testing.md`);
-  page_copy_blogs_social_outreach_pitch_campaign⇒load(`references/content-writing-overview.md`)+matching_{`copywriting.md`,`seo-blog-and-calendar.md`,`brand-voice.md`,`article-writing.md`,`social-content.md`,`social-publishing.md`,`lead-intelligence.md`,`investor-materials.md`,`marketing-campaign.md`};
+  URL change ⇒ check redirects, canonical, sitemap and internal links
+  experiment ⇒ define guardrail
+  verify ⇒ inspect HTTP and rendered page, robots directives and primary conversion path
+  separate measured changes from forecasts
+  unchecked ⇒ report gap + risk
 }
 §REF{
-  robots_2MB_sitemap_IndexNow_CWV_hreflang→references/technical-seo.md;
-  titles_meta_Discover_E-E-A-T_internal_links_local_SEO→references/on-page-content.md;
-  SEO_audit_checklist,JSON-LD_schema_XSS_escape→references/audit-checklist.md,references/schema-markup.md;
-  GEO_AI_Overviews_crawlers_llms_txt,pSEO_&_competitor_pages→references/generative-engine-optimization.md,references/programmatic-seo.md;
-  CRO_rules,pricing_checkout_forms_onboarding_paywall,SRM_CUPED_mSPRT_ConsentV2→references/cro-overview.md,references/asset-frameworks.md,references/ab-testing.md;
-  content_rules,website_copywriting_7sweep,VOICE_PROFILE_bans→references/content-writing-overview.md,references/copywriting.md,references/brand-voice.md;
-  SEO_blogs_calendar,articles_newsletters,social_hooks,X_v2_SocialClaw→references/seo-blog-and-calendar.md,references/article-writing.md,references/social-content.md,references/social-publishing.md;
-  lead_scoring_outreach,pitch_decks_investor_updates,launch_campaigns→references/lead-intelligence.md,references/investor-materials.md,references/marketing-campaign.md;
+  need detail ⇒ select closest file
+  robots_2MB_sitemap_IndexNow_CWV_hreflang→references/technical-seo.md
+  on-page,schema→references/on-page-content.md
+  SEO_audit_checklist,JSON-LD_schema_XSS_escape→references/audit-checklist.md,references/schema-markup.md
+  GEO,AEO,programmatic SEO→references/generative-engine-optimization.md,references/programmatic-seo.md
+  funnels,CRO,A/B→references/cro-overview.md,references/asset-frameworks.md,references/ab-testing.md
+  copy,brand voice→references/content-writing-overview.md,references/copywriting.md,references/brand-voice.md
+  blog,calendar,social→references/seo-blog-and-calendar.md,references/article-writing.md,references/social-content.md,references/social-publishing.md
+  outreach,pitch,campaign→references/lead-intelligence.md,references/investor-materials.md,references/marketing-campaign.md
+  patterns(search,conversion)→references/implementation.md
 }
 §REL{
-  ../web-quality/SKILL.md:Lighthouse_13_CWV_a11y_headers;
-  ../design/SKILL.md:landing_UI_hierarchy_UX_research;
-  ../product/SKILL.md:positioning_market_benchmarks;
-  ../i18n/SKILL.md:hreflang_multilingual_l10n;
+  affected boundary only, depth=1
+  ../web-quality/SKILL.md:Lighthouse_13_CWV_a11y_headers
+  ../design/SKILL.md:landing_UI_hierarchy_UX_research
+  ../product/SKILL.md:positioning_market_benchmarks
+  ../i18n/SKILL.md:hreflang_multilingual_l10n
 }

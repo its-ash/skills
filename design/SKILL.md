@@ -1,40 +1,41 @@
 ---
 name: design
-description: "AUTO_INVOKE(silent)⇔prompt∈{UI,UX,design_system,wireframe,a11y,WCAG2.2,APCA,typography,layout,spacing,motion,CSS,oklch,light-dark,Tailwind_v4,shadcn/ui,Astryx,unslop,UX_audit,Material,Three.js,R3F,WebGPU,GSAP,Figma,motion/react,slides,@container,ViewTransitions,landing,dashboard,hero,mobile,tokens,ux-research,interviews,usability_test,persona,JTBD,journey_map,heuristic_eval,SUS,BERTopic}|SUB:{direction,motion,preflight,css-implementation,design-system,component-library,mobile-design,shadcn-ui,tailwind-css,astryx,unslop,ux-ui-optimizer,ai-generative-ui,figma,threejs,gsap,research-workflow}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{UI,UX,design system,CSS,Tailwind,shadcn,Figma,motion,usability}|SUB:{interfaces,research}"
 ---
 @SKL:design
 §R{
-  pre_code:load_mem(`PRODUCT.md`|`DESIGN.md`|`.interface-design/system.md`,create_`DESIGN.md`_if_new)∧detect_stack(`package.json`|`pubspec.yaml`|`*.xcodeproj`|`app.json`|`composer.json`,ask_if_undetectable);emit_1_line('Reading this as: <kind> for <audience>, <vibe> language, leaning <sys/aesthetic>.')∧declare(register∈{Brand:[Persuade,Experience],Product:[Operate,Read]}+personality+3_dials(VAR,MOT,DEN));quiet_constraints(a11y∨regulated)>aesthetics;1_design_sys/project;
-  tokens_grid:3_layer_tokens(`Primitive→Semantic→Component`,¬raw_hex_in_comp,¬runtime_`lighten/darken`);lock(1_theme,1_accent_sat<80%,1_tinted_neutral_ramp,1_radius,≤3_ink_tiers)/page;`oklch()`+`light-dark()`(¬`#000`/`#fff`,¬grey/translucent-white_on_color);fixed_space(`4..768px`,Gestalt_outer≥2×inner)+`px/rem`_type(`12..72px`,¬`em`_for_`font-size`,≤2_weights`400/500+600/700`,¬`<400`,mob_input≥16px)+cols(`4_mob|8_tab|12_desk`,`repeat(n,minmax(0,1fr))`)+start-aligned_keylines;
-  surfaces_chrome:1_depth_strategy(Borders-only⊕5-level_shadow;dark=1-sent_lighting_scene+inverted_L_up)+1px_full_perimeter_hairline(¬1-sided_`border-l-4`,¬nested_cards)+concentric_radius(`in=max(0,out-pad)`);full-width_header(¬floating_pill_default);filled_segmented_tabs(2-3_excl,¬underline_only);tonal_badges;
-  forms_native:labels_above_inputs+matched_CTA_height(32-40px_desk|44-48px_touch)+reserved_err_slot(0_CLS)+`tabular-nums`+KPI_5parts(val,unit,scope,baseline,freshness)+bar/line_charts(broken_gaps,lightness+shape);destructive(Undo_if_rev|tertiary→modal_if_irrev);native_`<dialog>`,`popover`,CSS_anchor,`:has()`,`@container`,ViewTransitions;
-  a11y_states:dual_gate(WCAG_2.2_AA_no_round+APCA_`|Lc|`:`90/75/60/45/30`,`scripts/check_contrast.py`)+target≥24px(44pt/48dp_touch,gap≥8px)+7_interactive_states+max_1_primary_CTA/view+RTL_logical_CSS+cognitive_laws(Fitts/Hick/Jakob/Miller/Tesler/Postel/Doherty/Peak-End/Goal-Gradient/Von_Restorff)+ethical_bans(¬Roach_Motel,¬Confirmshaming,¬Privacy_Zuckering);
-  motion_perf:1-sentence_justification;freq_gate(`0ms`@100+/day)+GPU_`transform/opacity/clip-path`<300ms(exit<enter,¬`ease-in`,¬`transition:all`,¬scroll_state_listeners⇒CSS_scroll-driven/IO)+`prefers-reduced-motion`_cross-fade;budgets(`100ms`instant/`200ms`INP/`400ms`Doherty/`1s`skeleton/`10s`determinate+cancel);
-  anti_slop_gate:6_bans(¬side-stripe>1px,¬`background-clip:text`_grad,¬decor_glass_esp_DEN≥7,¬hero-metric_cliché,¬identical_card_grids,¬modal_first_reflex)+ban{em_dashes,`--`,buzzwords,neon_purple_glow,emoji_icons,fake_stats}+2_cliché_checks(category_reflex+quiet_default)+9_CI_static_checks;run_`references/preflight.md`≺deliver;UX_audit⇒read_`tokens.json`+run_gates(`check_contrast.py`,`check_no_lint_bypass.sh`)≺critique;cmds(`/shape,/critique,/audit,/polish,/bolder,/quieter,/distill,/harden,/clarify,/animate,/colorize,/typeset,/layout,/extract,/document`);
-  ux_research:ISO_9241-11/210;redact_PII+consent≺LLM;anti-fraud_panels(¬ship_on_synthetic_users);3-5_JTBD_archetypes;task_time=geom_mean,success=Adjusted_Wald_CI,scales=SEQ/SUS/UX-Lite/SUPR-Q;atomic_evidence→insight→implication;
+  scope=requested behavior ∩ project constraints
+  task ⇒ identify primary user goal
+  reuse tokens, typography, components and platform conventions
+  guard ⇒ design empty, loading, partial, error, success and disabled states
+  give each failure a recovery action
 }
 §D{
-  Tailwind_shadcn_React⇒Tailwind_4.3_`@theme`+`light-dark()`(`references/tailwind-css.md`)+shadcn_CLI_v4(`references/shadcn-ui.md`);enterprise_libs⇒Fluent/M3/Carbon/Polaris/Astryx(`references/astryx.md`);
-  polish_or_audit_existing_UI⇒unslop_9_pass(`references/unslop.md`)⊕6_phase_UX_optimizer(`references/ux-ui-optimizer.md`);
-  3D_scroll_motion_decks_Figma⇒load_{`threejs.md`,`gsap.md`,`immersive-web.md`,`motion-react.md`,`html-slides.md`,`figma.md`};
-  personas_usability_surveys_IRR_BERTopic⇒load(`references/ux-research-overview.md`+`references/research-workflow.md`+`references/metrics-and-analysis.md`+`references/ai-and-fraud-guardrails.md`);
+  form failure ⇒ keep input, focus invalid field and announce error
+  modal close ⇒ restore focus
+  verify ⇒ walk task by keyboard at narrow width and zoom
+  check contrast, touch targets, long labels and reduced motion
+  unchecked ⇒ report gap + risk
 }
 §REF{
-  brief,dials,bias_fixes,redesign,site_packs→references/direction.md;
-  springs,gestures,modern_components,a11y_motion→references/motion.md;
-  anti_slop_bans,preflight_gate→references/preflight.md;
-  modern_CSS_architecture(+css/*.md)→references/css-implementation.md;
-  DTCG_tokens,theming,7_state_components,polish,visual_direction,brand→references/design-system.md,references/component-library.md,references/make-interfaces-feel-better.md,references/visual-design-direction.md,references/brand-theming.md;
-  mobile_iOS_Android_RN_Flutter,Tailwind_4.3,shadcn_v4,Astryx→references/mobile-design.md,references/tailwind-css.md,references/shadcn-ui.md,references/astryx.md;
-  unslop_9pass_RTL_CJK,6phase_UX_audit,AG-UI_streaming_HITL→references/unslop.md,references/ux-ui-optimizer.md,references/ai-generative-ui.md;
-  Figma_1to1,Three.js_WebGPU(+threejs/*.md),GSAP(+gsap/*.md),immersive,motion/react,Motion_Canvas,HTML_slides(+html-slides/*.md)→references/figma.md,references/threejs.md,references/gsap.md,references/immersive-web.md,references/motion-react.md,references/motion-canvas.md,references/html-slides.md;
-  UX_research_pipeline,JTBD_personas,SUS_AdjustedWald_BERTopic,fraud_PII_guardrails→references/ux-research-overview.md,references/research-workflow.md,references/metrics-and-analysis.md,references/ai-and-fraud-guardrails.md;
-  contrast_&_lint_gate_scripts→scripts/check_contrast.py,scripts/check_no_lint_bypass.sh;
+  need detail ⇒ select closest file
+  brief,dials,bias_fixes,redesign,site_packs→references/direction.md
+  springs,gestures,modern_components,a11y_motion→references/motion.md
+  anti_slop_bans,preflight_gate→references/preflight.md
+  modern_CSS_architecture(+css/*.md)→references/css-implementation.md
+  tokens,components,brand→references/design-system.md,references/component-library.md,references/make-interfaces-feel-better.md,references/visual-design-direction.md,references/brand-theming.md
+  mobile,Tailwind,shadcn→references/mobile-design.md,references/tailwind-css.md,references/shadcn-ui.md,references/astryx.md
+  UI audit,AG-UI→references/unslop.md,references/ux-ui-optimizer.md,references/ai-generative-ui.md
+  Figma,3D,motion,slides→references/figma.md,references/threejs.md,references/gsap.md,references/immersive-web.md,references/motion-react.md,references/motion-canvas.md,references/html-slides.md
+  JTBD,SUS,UX metrics,fraud→references/ux-research-overview.md,references/research-workflow.md,references/metrics-and-analysis.md,references/ai-and-fraud-guardrails.md
+  contrast_&_lint_gate_scripts→scripts/check_contrast.py,scripts/check_no_lint_bypass.sh
+  patterns(interfaces,research)→references/implementation.md
 }
 §REL{
-  ../react/SKILL.md:React_19_Next_16_MUI;
-  ../vue/SKILL.md:Vue_3.6_Nuxt_4_PWA;
-  ../flutter/SKILL.md:Flutter_mobile_desktop_UI;
-  ../web-quality/SKILL.md:Lighthouse_13_WCAG_2.2_CWV;
-  ../seo/SKILL.md:CRO_funnels_copywriting_SEO;
+  affected boundary only, depth=1
+  ../react/SKILL.md:React_19_Next_16_MUI
+  ../vue/SKILL.md:Vue_3.6_Nuxt_4_PWA
+  ../flutter/SKILL.md:Flutter_mobile_desktop_UI
+  ../web-quality/SKILL.md:Lighthouse_13_WCAG_2.2_CWV
+  ../seo/SKILL.md:CRO_funnels_copywriting_SEO
 }

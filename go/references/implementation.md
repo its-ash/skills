@@ -1,0 +1,35 @@
+@REF:implementation
+@PARENT:[go](../SKILL.md)
+§SCOPE{optional patterns for modules and concurrency; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  deps⇒Go_modules(go.mod,go.sum)∧dev_tools⇒go.mod_tool_directive(1.24+)∧multi-module⇒go.work;
+  checks⇒gofmt∧go_vet∧go_fix(1.26+_modernize)∧golangci-lint_v2∧govulncheck∧CI_fail_on(warnings);
+  errors⇒wrap(fmt.Errorf("...: %w",err))∧match(errors.Is∨errors.AsType[T](1.26+)∨errors.As)∧¬ignore(err);
+  ∀(IO∨blocking_fn)⇒arg0(context.Context)∧honor(ctx.Done())∧¬store_ctx_in_struct;
+  ∀goroutine⇒owner∧exit_path(ctx∨closed_chan∨WaitGroup.Go(1.25+)∨errgroup)∧profile(goroutineleak(1.27+));
+  CI⇒go_test_-race_./...∧fix_all_races;
+  pipelines⇒bound(buffered_chan∨worker_pool)∧¬unbounded_goroutines;
+  sync⇒prefer(chan∧WaitGroup.Go);(sync.Mutex∨atomic)⇔shared_state_needs_it;
+  interfaces⇒small∧define@consumer(accept_interfaces,return_structs);
+  stdlib⇒log/slog∧encoding/json/v2(1.27+)∨omitzero(1.24+)∧stdlib_uuid(1.27+);
+  DB∧HTTP_clients⇒reuse_1_client∧pool_conns∧explicit(pool_limits∧timeouts);
+  tests⇒table-driven(exported_fns)∧synctest(concurrent)∧b.Loop(benchmarks)∧t.Context();
+  security⇒os.Root(1.24+_path_confinement)∧http.CrossOriginProtection(1.25+_CSRF)∧param_queries_only;
+  containers⇒multi-stage(CGO_ENABLED=0→distroless:nonroot)∧set(GOMEMLIMIT)∧native_cgroup_GOMAXPROCS(1.25+);
+  failures⇒return_err(expected)∧panic(programmer_bugs_only);
+}
+§D{
+  N_independent_jobs⇒worker_pool(jobs_chan+ctx)¬1_goroutine_per_item_unbounded;
+  fail_fast_across_goroutines⇒errgroup.WithContext¬manual_WaitGroup+err_chan;
+  multi-stage_stream⇒pipeline(buffered_chans,back-pressure)¬unbounded_slices;
+  simple_wait⇒sync.WaitGroup.Go(1.25+)¬(manual_Add/Done∨busy_loops∨time.Sleep);
+  concurrent_time_test⇒testing/synctest(synctest.Test)¬time.Sleep;
+  router⇒(net/http_ServeMux(1.22+)∨chi;gin∨fiber_v3(rich_mw))¬heavy_fw_for_small_APIs;
+  RPC⇒ConnectRPC(net/http+gRPC+browser)∨gRPC+buf¬hand-rolled_framing;
+  SQL⇒(pgx/v5+sqlc(type-safe);sqlx(dynamic_SQL))¬(gorm_on_hot_paths∨lib/pq);
+  DI⇒manual_ctors(samber/do∨uber-go/dig_for_large_graphs)¬(google/wire[archived]∨global_pkg_state);
+  slow_code⇒b.Loop_bench+pprof_first→fix_top_hotspot¬guess_tuning;
+  many_short_buffers⇒sync.Pool∧prealloc_slices¬alloc_per_call;
+  dev_tools⇒go_get_-tool+go_tool_<name>(1.24+)¬tools.go_blank_imports;
+  container_image⇒multi-stage_static_bin→distroless:nonroot∨scratch¬(ship_toolchain∨root_alpine);
+}

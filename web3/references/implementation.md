@@ -1,0 +1,30 @@
+@REF:implementation
+@PARENT:[web3](../SKILL.md)
+§SCOPE{optional patterns for contracts and wallets; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  fail_closed:(check∨oracle∨budget_store∨simulation)_fails⇒block_action;
+  libs:hardened(OZ_v5,SafeERC20,Math.mulDiv,ReentrancyGuardTransient)¬custom_guards;
+  accounting:internal_tracking∧ERC4626(_decimalsOffset∨dead_shares)¬raw_balanceOf(address(this));
+  eip7702:¬assume(tx.origin==msg.sender∨extcodesize==0⇒EOA);guard_all_state_mut_fns;
+  oracle:TWAP∨Chainlink(answer>0,staleness,L2_sequencer_up+grace)¬spot_reserves;
+  decimals:query(decimals()@runtime)∧exact_math(Decimal,BigInt)¬floats;
+  hash(EVM):Keccak-256(viem∨ethers_v6∨@noble/hashes_v2)¬crypto.createHash('sha3-256')∧¬web3.js(sunset);
+  agent_auth:scoped_session_keys(ERC-7579/EIP-7702)∨orchestrator_policy∧agent¬modify_own_limits;
+  pre_sig:validate(network,asset,recipient,amount)_from_server_challenge;
+  tx:eth_simulateV1/eth_call_pre_send∧∀swap:require(amountOutMin∧deadline)∧private_RPC(MEV);
+  keys∈(env_vars∨secret_manager∨enclave)∧dedicated_hot_wallet(session_funds_only);
+  untrusted_LLM_in←{on_chain_text,token_names,social_feeds};structural_isolation¬regex_only;
+  prediction_market_prices=signals¬truth∧¬investment_advice
+}
+§D{
+  entrypoint_reentrant⇒ReentrancyGuardTransient(EIP-1153)∨ReentrancyGuard+nonReentrantView+CEI¬ext_call_before_state_update;
+  vault_erc4626⇒OZ_v5_ERC4626(_decimalsOffset∨dead_shares)+Math.mulDiv(Rounding)¬naive_balanceOf_ratio;
+  uniswap_v4_hook⇒require(msg.sender==poolManager)+verify_flag_bits+flash_accounting_invariants¬open_callbacks;
+  contract_reads_price⇒TWAP∨Chainlink(staleness+L2_sequencer_uptime+grace)¬spot_reserves_1_pool;
+  admin_fns⇒AccessManager∨Ownable2Step+timelock+pause_tested¬single_step_transferOwnership;
+  pre_prod⇒Slither+Aderyn(static)+Foundry_invariant+Medusa/Echidna(fuzz)+Halmos(symbolic)¬manual_review_only;
+  js_ts_evm⇒viem_v2∨ethers_v6∨@noble/hashes_v2(.js_subpath)¬web3.js(sunset_2025-03);
+  agent_spends_funds⇒ERC-7579/EIP-7702_session_keys+spend_limits+circuit_breakers+audit_logs¬unbounded_EOA_or_model_editable_limits;
+  payment_client⇒pin_exact_v2_pkg_versions(@x402/*,¬x402-fetch_v1)+testnet_first¬floating_versions_on_mainnet;
+  general_web_app_sec⇒../../security/SKILL.md¬this_skill
+}

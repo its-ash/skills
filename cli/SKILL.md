@@ -1,33 +1,32 @@
 ---
 name: cli
-description: "AUTO_INVOKE(silent)⇔prompt∈{CLI_tool,CLI_cmd,arg_parse,cli_workflow,cmd_spec,subcommand,flags,POSIX_CLI,dry_run,exit_codes,stdout_stderr,TTY,stdin_pipe,CLI_UX}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{CLI design,subcommands,flags,TTY,stdin,exit codes}|SUB:{arguments,streams}"
 ---
 @SKL:cli
 §R{
-  purpose:id(purpose,users,in,out,success_criteria)∧pick_type∈{codegen,analysis,build_deploy,dev_workflow};
-  naming:action_oriented∧concise∧imperative_verb+target(file:kebab-case);
-  args:def(pos_args,flags,std_opts∈{--config,--output,--verbose,--dry-run,--force,--help,--version});
-  in_val:chk(exists(file|dir),perms(r|w),fmt_ext,arg_combos,cfg_syntax,deps,tool_avail,net?req);
-  streams:data→stdout∧logs/progress/errs→stderr∧machine_fmt(--json|--plain)⇔¬TTY;
-  exit_codes:0=ok∧1=err∧2=usage∧non_zero∀fail∧signal_clean(SIGINT/SIGTERM);
-  file_args:val_paths∧exists→glob_multi→perms_chk→process_w_err_handle→summary;
-  err_rec:graceful_degrade(non_crit)∧retry_transient∧clear_err+remedy∧rollback(destruct?poss);
-  dry_run:preview_planned_Δ¬exec_side_effects∧--force_overrides_safety_prompts;
-  logging:structured_ctx∧progress_indicator(long_ops)∧final_summary(ok,fail,next_act);
-  spec_req:doc(process_steps,out_expect,assumptions,known_limits,usage_examples);
-  qa:test(arg_combos,out_fmt,err_edge,large_in,install_disc,cross_plat,pipe_stdin);
+  scope=requested behavior ∩ project constraints
+  task ⇒ define usage, config precedence and exit status
+  validate inputs before writes
+  guard ⇒ stdout=data
+  stderr=diagnostics+remedy
+  pipes ⇒ no color, prompts or spinners
 }
 §D{
-  destructive_op⇒require(--dry-run_preview∨confirm_prompt)¬silent_delete;
-  non_TTY_or_pipe⇒disable_color+spinners∧emit_parseable_out¬ANSI_garble;
-  missing_dep_or_bad_arg⇒fail_fast(exit_2)+actionable_fix¬stack_trace;
-  cmd_spec_md⇒include(Task[$ARGUMENTS],Process[1..4],Categories,Best_Practices)¬vague_prose;
-  multi_file_target⇒glob+per_file_err_isolation+summary¬abort_all_on_first_warn;
+  batch failure ⇒ identify failed paths and exit nonzero
+  interrupt ⇒ clean temporary files
+  verify ⇒ compare interactive, piped and invalid input
+  dry run ⇒ zero writes
+  unchecked ⇒ report gap + risk
+}
+§REF{
+  need detail ⇒ select closest file
+  patterns(arguments,streams)→references/implementation.md
 }
 §REL{
-  ../backend/references/node-runtime.md:Node/Bun_CLI_entrypoints;
-  ../python/SKILL.md:Python_CLI_uv_packaging;
-  ../go/SKILL.md:Go_CLI_binaries;
-  ../rust/SKILL.md:Rust_CLI_clap;
-  ../refactor/SKILL.md:error_handling_standards;
+  affected boundary only, depth=1
+  ../backend/references/node-runtime.md:Node/Bun_CLI_entrypoints
+  ../python/SKILL.md:Python_CLI_uv_packaging
+  ../go/SKILL.md:Go_CLI_binaries
+  ../rust/SKILL.md:Rust_CLI_clap
+  ../refactor/SKILL.md:error_handling_standards
 }

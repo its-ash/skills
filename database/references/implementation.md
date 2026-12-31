@@ -1,0 +1,35 @@
+@REF:implementation
+@PARENT:[database](../SKILL.md)
+§SCOPE{optional patterns for queries and migrations; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  pick_db⇒f(access_patterns,CAP_consistency,scale)¬default_1_engine;
+  model⇒business_concepts¬UI_layouts;
+  db_integrity⇒{NOT_NULL,UNIQUE,CHECK};
+  PK⇒BIGINT_IDENTITY;(distributed⇒UUIDv7¬random_UUIDv4_Btree_bloat);
+  ∀FK⇒explicit(ON_DELETE)∧index(FK);
+  money⇒DECIMAL∨NUMERIC(¬FLOAT);dates⇒TIMESTAMPTZ∨UTC_DATETIME(¬strings);
+  ∀table⇒{created_at,updated_at};
+  index(WHERE,ORDER_BY,JOIN);composite_order⇒EQ_cols_first→range/sort(sel_tiebreak);
+  profile_first⇒EXPLAIN(ANALYZE,BUFFERS)¬guess_indexes;
+  explicit_cols¬SELECT_*;keyset_pagination¬deep_OFFSET;prevent_N+1⇒JOIN∨eager_loading;
+  conn_pool(PgBouncer∨driver_pool)@serverless|high_concurrency¬unbounded_conns;
+  ∀migration⇒version(Atlas∨Flyway∨Liquibase∨Alembic∨Prisma∨Drizzle)+forward_only_prod+rollback_plan;
+  live_DDL⇒SET_lock_timeout(2-5s)+separate_DDL_&_DML;
+  live_add_NOT_NULL|CHECK|FK⇒nullable→batched_backfill→NOT_VALID→VALIDATE_CONSTRAINT;
+  large_tbl_DDL⇒CONCURRENTLY|ALGORITHM=INSTANT|online_schema_change(gh-ost,REPACK)¬blocking_locks;
+  AI_RAG_embeddings⇒start_in_primary_DB(pgvector,MariaDB_Vector,Redis8/Valkey9)¬premature_vec_DB;
+}
+§D{
+  OLTP(transactional,relational)⇒PostgreSQL(18/19)∨MySQL(8.4/9.x)∨MariaDB(11.8/12.x)+3NF¬doc_store_for_joins_heavy;
+  simple∨local∨edge⇒SQLite|libSQL¬db_server;embedded_OLAP⇒DuckDB;
+  OLAP(analytics,events,time_series)⇒ClickHouse(SharedMergeTree|MergeTree)∨TimescaleDB¬row_store_aggregates@scale;
+  cache∨sessions∨rate_limits∨locks⇒Redis(8)∨Valkey(9)¬cache_in_primary_DB;
+  flex_nested_docs_read_together⇒DocDB+embed¬ref_when_always_read_together;
+  large∨indep_updated_children⇒reference¬unbounded_embedded_arrays;
+  full_text∨faceted_search⇒Elasticsearch∨OpenSearch∨Meilisearch¬LIKE_%x%_scans;
+  rel_traversal⇒GraphDB(Neo4j)¬deep_recursive_SQL_joins;
+  global_scale+strong_consistency⇒NewSQL(CockroachDB,Spanner)¬hand_rolled_sharding;
+  TS_ORM⇒Prisma_7(prisma-client+driver_adapter+prisma.config.ts)⊕Drizzle_v1(defineRelations+pgTable.withRLS)¬legacy_prisma-client-js;
+  read_heavy_hot_path∧proven_slow⇒denormalize∨add_replica¬denormalize_pre_measure;
+  large_rearch⇒strangler_pattern+expand_contract¬big_bang_cutover;
+}

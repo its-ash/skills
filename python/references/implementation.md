@@ -1,0 +1,33 @@
+@REF:implementation
+@PARENT:[python](../SKILL.md)
+§SCOPE{optional patterns for packages and async; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  Python≥3.12(active:3.14,latest:3.15;3.9/3.10_EOL);env+deps+py_ver:uv(sync/run)∧commit(uv.lock)∧PEP_735([dependency-groups]);
+  single_pyproject.toml:{[project],[dependency-groups],[tool.ruff],[tool.pytest],type_checker}∧CI+pre-commit;
+  lint+fmt+sec_rules:ruff(check+format+S)¬{black,isort,flake8,pylint,bandit};types:ty⊕pyrefly⊕basedpyright⊕mypy_2.x(strict);
+  type_hint(∀{public_fn,class,API_model})∧PEP_695(type_alias,def_fn[T])∧py≥3.14_deferred_ann(PEP_649);
+  validate({reqs,settings})via(Pydantic_v2);
+  business_logic∈services/∧∉{routes,views};
+  DI({DB_sessions,auth,config})via(FastAPI_Depends,yield_deps);
+  err_model:base(AppError)+subclasses∧chain(raise_from_e)∧handlers→JSON_err_obj(¬leak_internals);
+  close_async_res via(async_with∨yield_deps)∧structured_conc(asyncio.TaskGroup,asyncio.timeout);
+  ¬blocking_libs(requests,sync_DB_drivers)∈async_def⇒use(httpx/asyncpg/SQLAlchemy[asyncio]∨asyncio.to_thread);
+  profile_before_opt:{py≥3.15:profiling.sampling(Tachyon),py-spy,cProfile,memray/scalene(mem),pytest-benchmark}∧cache(lru_cache/cache);
+  ¬ORM_N+1⇒Django(select_related/prefetch_related)∨SQLAlchemy_2.1(selectinload/joinedload);
+  large_data⇒Polars_2.x(default_streaming)∨vectorized(NumPy/Pandas_3.x_CoW)∧¬Python_loops;
+  tests:pytest_9(strict,native_subtests,[tool.pytest])+pytest-asyncio_1.x(asyncio_default_fixture_loop_scope)+hypothesis∧core_cov>90%;
+  supply_chain+deploy:pip-audit∧multi_stage_Dockerfile(ghcr.io/astral-sh/uv,UV_COMPILE_BYTECODE=1,uv_sync_--frozen_--no-dev,non_root);
+}
+§D{
+  pick_framework⇒ask({admin_needs,team_async_skill,curr_infra})_first¬guess;
+  API_first∨microservice∨ML_serving⇒FastAPI(async,Pydantic_v2)¬Django_for_thin_API;
+  full_stack_web∨CMS∨admin_req⇒Django_6.x(native_Tasks,CSP)¬hand_rolled_admin_on_FastAPI;
+  small_script∨learning_proj⇒Flask∨plain_script¬heavy_fw;
+  dist_bg_jobs⇒Celery∨Django_6_Tasks¬threads_in_web_proc;
+  IO_bound(HTTP,DB,files,WS)⇒async+asyncio.TaskGroup/gather+cap(asyncio.Semaphore)+asyncio.timeout¬seq_awaits_in_loop;
+  CPU_bound⇒ProcessPoolExecutor∨py≥3.14_free_threaded/concurrent.interpreters+sync¬async_for_CPU_loops;
+  only_blocking_libs⇒sync∨asyncio.to_thread¬blocking_call_in_async_def;
+  Flask_app⇒sync(unless_async_ext_added)¬unplanned_mixed_sync_async;
+  type_checker⇒ty(Astral_fast)⊕pyrefly(infer/ML)⊕basedpyright(max_strict)⊕mypy_2.x(plugins)¬untyped_code;
+  tabular_data⇒Polars_2.x(large/streaming)⊕Pandas_3.x(CoW/ecosys)¬Python_row_loops;
+}

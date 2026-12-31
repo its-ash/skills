@@ -1,44 +1,47 @@
 ---
 name: backend
-description: "AUTO_INVOKE(silent)⇔prompt∈{backend,API,REST,GraphQL,gRPC,tRPC,OpenAPI,AsyncAPI,protobuf,microservice,Kafka,RabbitMQ,SQS,NATS,JWT,OAuth,mTLS,rate_limit,Redis,BullMQ,Lambda,serverless,multi-tenant,SaaS,PM2,ecosystem.config.cjs,Hono,Express,Fastify,NestJS,FastAPI,Django,Celery,Firebase,Node.js,Bun,RFC9457,idempotent,CQRS,Saga,OTel,realtime,ElectricSQL,Zero,PowerSync,CRDT,Yjs,Loro,WebSocket,SSE,WebTransport,Centrifugo,Durable_Objects}|SUB:{api-design,nodejs-patterns,node-runtime,bun,nestjs,fastapi,django,saas-multi-tenant,serverless,firebase-backend,sync-engines-and-crdts,transport-and-fanout}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{API,REST,GraphQL,gRPC,Node.js,Bun,Django,FastAPI,queues,realtime}|SUB:{services,sync}"
 ---
 @SKL:backend
 §R{
-  arch:stateless_svcs+own_DB_schema;start_coarse→split@bounded_context(log_ADR);layer(thin_controller→svc_logic→repo_data);
-  contracts:contract_first(OpenAPI_3.2|AsyncAPI_3|GraphQL_SDL|proto);errors≡RFC_9457_Problem_Details;cursor_pagination;edge_val(Zod_4/Standard_Schema|Pydantic_v2|JSON_Schema);
-  node_bun:Node_26_Active_LTS(exact_`.nvmrc`,ESM,`erasableSyntaxOnly`+native_TS_strip,builtins:`--env-file`,`node:test`,`node:sqlite`,Temporal;supply-chain_cooldown+block_scripts)⊕Bun_1.4(`bun.lock`,`trustedDependencies`);PM2_`ecosystem.config.cjs`+root_`Makefile`{run,start,deploy};
-  resilience_sec:TLS+svc_mTLS;short_JWT+key_rotation;outbound_timeout+jittered_backoff+circuit_breaker;idempotent_writes/consumers(dedup_key)+DLQ;JSON_logs(`traceId`,`spanId`)+OTel+`/health/{live,ready}`;
-  realtime:separate_durable_state(local-first_sync:Zero/ElectricSQL/PowerSync∨CRDT:Yjs/Loro+snapshot_compaction)≠ephemeral_presence(TTL,throttled);SSE(1-way) vs WS(2-way) vs WebTransport(QUIC);decouple_fanout_gateway(Centrifugo/NATS/CF_DO_Hibernation);full_jitter_reconnect+monotonic_resync_cursor+bounded_backpressure;
+  scope=requested behavior ∩ project constraints
+  task ⇒ trace request → authorization → transaction → response
+  validate tenant and input at entry
+  guard ⇒ preserve wire contracts
+  return stable error codes, field paths and safe request IDs
 }
 §D{
-  CRUD⇒REST;flexible_client_reads⇒GraphQL;TS_monorepo⇒tRPC_v11;hot_internal_RPC⇒gRPC;async_decouple⇒Kafka/NATS/RabbitMQ/SQS+Saga(¬2PC);
-  Node_vs_Bun⇒Node_26_LTS(enterprise_compat)⊕Bun_1.4(speed/all-in-one)→load(`references/node-runtime.md`∨`references/bun.md`);
-  Python_API⇒FastAPI(`references/fastapi.md`)⊕Django_6(`references/django.md`);PHP/Laravel⇒`../php/SKILL.md`;Ruby/Rails⇒`../ruby/SKILL.md`;
-  collaborative_or_streaming⇒load(`references/realtime-architecture.md`+`references/sync-engines-and-crdts.md`+`references/transport-and-fanout.md`);
-  multi_tenant_SaaS⇒Postgres_RLS+tenant_ctx(`references/saas-multi-tenant.md`);
+  timeout after write ⇒ deduplicate by scoped operation key before retry
+  bound deadlines
+  verify ⇒ exercise denied access, duplicate delivery and stale client
+  check API schema and affected integration suite
+  unchecked ⇒ report gap + risk
 }
 §REF{
-  svc_integration,resilience,circuit_breaker,caching,jobs,Dockerfile,deploy→references/service-architecture.md;
-  REST,GraphQL,tRPC_v11,OpenAPI_3.2,RFC9457,pagination,rate_limits→references/api-design.md;
-  OpenAPI_3.2,AsyncAPI_3,protobuf,type_gen→references/contract-first.md;
-  Result_types,RFC9457,retries_jitter(TS,Py,Go)→references/error-handling.md;
-  Node_26_LTS_rules,supply_chain,PM2,Makefile→references/node-runtime.md;
-  .nvmrc,package.json,tsconfig_NodeNext,builtins,PM2,Makefile_tpls→references/node-project-setup.md;
-  Express_5,Fastify_5,Hono_layers_Standard_Schema→references/nodejs-patterns.md;
-  Bun_1.4,Bun.serve/sql/redis/S3,workspaces→references/bun.md;
-  NestJS_12_ESM_DI_guards_pipes_Prisma→references/nestjs.md;
-  FastAPI_Pydantic_v2_SQLAlchemy_2_async→references/fastapi.md;
-  Django_6_DRF_async_ORM_Celery_sec_tests→references/django.md,references/django-celery.md,references/django-security.md,references/django-testing.md;
-  Postgres_RLS_Prisma_7_multi_tenant→references/saas-multi-tenant.md;
-  Lambda_Node24_Py314_CF_Workers_Azure→references/serverless.md;
-  Firebase_13_Functions_v7_Firestore_DataConnect→references/firebase-backend.md;
-  API_connectors,Mailtrap_email,SHA256_cache→references/api-connector-builder.md,references/mailtrap-email-integration.md,references/content-hash-cache-pattern.md;
-  realtime_sync_CRDT_fanout_rules→references/realtime-architecture.md,references/sync-engines-and-crdts.md,references/transport-and-fanout.md;
+  need detail ⇒ select closest file
+  services,queues→references/service-architecture.md
+  REST,GraphQL,gRPC→references/api-design.md
+  OpenAPI,AsyncAPI_3,protobuf,type_gen→references/contract-first.md
+  Result_types,RFC9457,retries_jitter(TS,Py,Go)→references/error-handling.md
+  Node_26_LTS_rules,supply_chain,PM2,Makefile→references/node-runtime.md
+  Node setup→references/node-project-setup.md
+  Express_5,Fastify_5,Hono_layers_Standard_Schema→references/nodejs-patterns.md
+  Bun,Bun.serve/sql/redis/S3,workspaces→references/bun.md
+  NestJS_12_ESM_DI_guards_pipes_Prisma→references/nestjs.md
+  FastAPI_Pydantic_v2_SQLAlchemy_2_async→references/fastapi.md
+  Django,DRF,Celery→references/django.md,references/django-celery.md,references/django-security.md,references/django-testing.md
+  Postgres_RLS_Prisma_7_multi_tenant→references/saas-multi-tenant.md
+  Lambda_Node24_Py314_CF_Workers_Azure→references/serverless.md
+  Firebase_13_Functions_v7_Firestore_DataConnect→references/firebase-backend.md
+  API_connectors,Mailtrap_email,SHA256_cache→references/api-connector-builder.md,references/mailtrap-email-integration.md,references/content-hash-cache-pattern.md
+  realtime_sync_CRDT_fanout_rules→references/realtime-architecture.md,references/sync-engines-and-crdts.md,references/transport-and-fanout.md
+  patterns(services,sync)→references/implementation.md
 }
 §REL{
-  ../database/SKILL.md:Postgres_18,MySQL,Redis,ClickHouse,Prisma,Drizzle;
-  ../security/SKILL.md:OAuth_PKCE,Passkeys,OWASP_2025,RLS;
-  ../devops/SKILL.md:Docker,K8s,Cloudflare_Workers,OTel;
-  ../php/SKILL.md:PHP_8.5_Laravel_12;
-  ../ruby/SKILL.md:Ruby_3.4_Rails_8.1;
+  affected boundary only, depth=1
+  ../database/SKILL.md:Postgres_18,MySQL,Redis,ClickHouse,Prisma,Drizzle
+  ../security/SKILL.md:OAuth_PKCE,Passkeys,OWASP_2025,RLS
+  ../devops/SKILL.md:Docker,K8s,Cloudflare_Workers,OTel
+  ../php/SKILL.md:PHP_8.5_Laravel_12
+  ../ruby/SKILL.md:Ruby_3.4_Rails_8.1
 }

@@ -1,0 +1,34 @@
+@REF:implementation
+@PARENT:[swift](../SKILL.md)
+§SCOPE{optional patterns for Apple apps and actors; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  baseline⇒Swift6.4∧Xcode27∧iOS26–27(SwiftBuild_default_in_SwiftPM6.4);
+  models⇒@Observable∧¬(ObservableObject∨@Published∨@StateObject∨@EnvironmentObject)∧migrate_legacy;
+  property_wrapper⇒simplest_fit(§D);
+  model_state⇒`private(set) var`∧mutate_via_methods;
+  DI⇒init(dep:any_Repository=Default())∧shared⇒(.environment(obj)+@Environment(Type.self))∧custom_keys⇒@Entry;
+  VM_ownership⇒@State_only_in(data_owning_view)∧pass_down→children;
+  views⇒split(small_structs)⇒Δstate_invalidates_only(reader)∧reusable_styling⇒ViewModifier+View_ext;
+  routing⇒NavigationStack(path:)+Hashable_Destination_enum+@Observable_router_in_env∧tabs⇒TabView{Tab(...)};
+  (body∨init)⇒¬(IO∨network∨heavy_work);async_work⇒.task{}∧auto_cancels_on_disappear;
+  large_collections⇒(LazyVStack∨LazyHStack)∧ForEach_stable_IDs∧¬indices∧conditional⇒(@ViewBuilder∨Group)∧¬AnyView;
+  concurrency⇒ApproachableConcurrency(MainActor_default+nonisolated(nonsending))∧@concurrent_only_for_profiled_CPU∧Swift6.4_async_defer;
+  cross_actor_data⇒Sendable∧sync_shared_state⇒Synchronization.Mutex(¬DispatchQueue∨NSLock);
+  testing⇒SwiftTesting(@Suite,@Test,#expect,#require,processExitsWith,Attachment.record,Test.cancel)∧XCTest_only_for(XCUITest);
+  foundation_models⇒chk_availability∧prewarm∧@Generable∧snapshot.content∧Tool_Output:PromptRepresentable∧handle_GenerationError;
+  liquid_glass⇒mandatory_in_Xcode27(UIDesignRequiresCompatibility_ignored)∧wrap_siblings_in(GlassEffectContainer);
+  previews⇒#Preview_per_state+@Previewable_@State+mock_repositories
+}
+§D{
+  view_local_val(toggle∨field∨sheet_flag)⇒@State¬@Observable_class;
+  child_edits_parent_@State⇒@Binding¬copy_callback;
+  view_owns_multi_prop_model⇒@Observable_class_in_@State¬@StateObject;
+  readonly_model_from_parent⇒plain_@Observable_ref(no_wrapper)¬@State_in_child;
+  two_way_bind_@Observable_prop⇒@Bindable¬manual_Binding(get:set:);
+  app_wide_dep⇒.environment(obj)+@Environment(Type.self)¬@EnvironmentObject;
+  custom_env_or_tx_key⇒@Entry¬manual_EnvironmentKey_struct;
+  expensive_body_stable_inputs⇒conform(Equatable)¬rerender_∀parent_Δ;
+  scrolling_list_effects⇒sparse(.shadow,.blur,.mask,.geometryGroup,.sensoryFeedback)¬offscreen_effects_per_row;
+  local_persist⇒(simple_JSON⇒actor_repo+.atomic)⊕(relational/queries⇒SwiftData_@Model+@ModelActor)⊕(sync_lock⇒Mutex);
+  async_work_placement⇒stay_on_calling_actor(nonisolated(nonsending))¬@concurrent_unless_profiled_CPU
+}

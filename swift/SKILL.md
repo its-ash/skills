@@ -1,51 +1,37 @@
 ---
 name: swift
-description: "AUTO_INVOKE(silent)⇔prompt∈{Swift,SwiftUI,.swift,Xcode,iOS,macOS,Swift-6.4,@Observable,@State,@Binding,@Bindable,@Environment,@Entry,@Previewable,NavigationStack,TabView,LazyVStack,@ViewBuilder,#Preview,.task,@MainActor,@concurrent,nonisolated,Sendable,Mutex,actor,SwiftData,Swift-Testing,@Test,#expect,#require,FoundationModels,LanguageModelSession,@Generable,Liquid-Glass,glassEffect,GlassEffectContainer,UIGlassEffect,WidgetKit,UIKit}|SUB:{swiftui-patterns,swift-concurrency,swift-actor-persistence,swift-protocol-di-testing,foundation-models-on-device,liquid-glass-design}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{Swift,SwiftUI,UIKit,Xcode,SwiftData,Swift concurrency}|SUB:{Apple apps,actors}"
 ---
 @SKL:swift
 §R{
-  baseline⇒Swift6.4∧Xcode27∧iOS26–27(SwiftBuild_default_in_SwiftPM6.4);
-  models⇒@Observable∧¬(ObservableObject∨@Published∨@StateObject∨@EnvironmentObject)∧migrate_legacy;
-  property_wrapper⇒simplest_fit(§D);
-  model_state⇒`private(set) var`∧mutate_via_methods;
-  DI⇒init(dep:any_Repository=Default())∧shared⇒(.environment(obj)+@Environment(Type.self))∧custom_keys⇒@Entry;
-  VM_ownership⇒@State_only_in(data_owning_view)∧pass_down→children;
-  views⇒split(small_structs)⇒Δstate_invalidates_only(reader)∧reusable_styling⇒ViewModifier+View_ext;
-  routing⇒NavigationStack(path:)+Hashable_Destination_enum+@Observable_router_in_env∧tabs⇒TabView{Tab(...)};
-  (body∨init)⇒¬(IO∨network∨heavy_work);async_work⇒.task{}∧auto_cancels_on_disappear;
-  large_collections⇒(LazyVStack∨LazyHStack)∧ForEach_stable_IDs∧¬indices∧conditional⇒(@ViewBuilder∨Group)∧¬AnyView;
-  concurrency⇒ApproachableConcurrency(MainActor_default+nonisolated(nonsending))∧@concurrent_only_for_profiled_CPU∧Swift6.4_async_defer;
-  cross_actor_data⇒Sendable∧sync_shared_state⇒Synchronization.Mutex(¬DispatchQueue∨NSLock);
-  testing⇒SwiftTesting(@Suite,@Test,#expect,#require,processExitsWith,Attachment.record,Test.cancel)∧XCTest_only_for(XCUITest);
-  foundation_models⇒chk_availability∧prewarm∧@Generable∧snapshot.content∧Tool_Output:PromptRepresentable∧handle_GenerationError;
-  liquid_glass⇒mandatory_in_Xcode27(UIDesignRequiresCompatibility_ignored)∧wrap_siblings_in(GlassEffectContainer);
-  previews⇒#Preview_per_state+@Previewable_@State+mock_repositories
+  scope=requested behavior ∩ project constraints
+  task ⇒ read deployment target and isolation settings
+  match existing observation model
+  guard ⇒ bind task lifetime to owner
+  isolate UI updates and avoid blocking main actor
 }
 §D{
-  view_local_val(toggle∨field∨sheet_flag)⇒@State¬@Observable_class;
-  child_edits_parent_@State⇒@Binding¬copy_callback;
-  view_owns_multi_prop_model⇒@Observable_class_in_@State¬@StateObject;
-  readonly_model_from_parent⇒plain_@Observable_ref(no_wrapper)¬@State_in_child;
-  two_way_bind_@Observable_prop⇒@Bindable¬manual_Binding(get:set:);
-  app_wide_dep⇒.environment(obj)+@Environment(Type.self)¬@EnvironmentObject;
-  custom_env_or_tx_key⇒@Entry¬manual_EnvironmentKey_struct;
-  expensive_body_stable_inputs⇒conform(Equatable)¬rerender_∀parent_Δ;
-  scrolling_list_effects⇒sparse(.shadow,.blur,.mask,.geometryGroup,.sensoryFeedback)¬offscreen_effects_per_row;
-  local_persist⇒(simple_JSON⇒actor_repo+.atomic)⊕(relational/queries⇒SwiftData_@Model+@ModelActor)⊕(sync_lock⇒Mutex);
-  async_work_placement⇒stay_on_calling_actor(nonisolated(nonsending))¬@concurrent_unless_profiled_CPU
+  view disappears ⇒ cancel obsolete work
+  reentry after await ⇒ recheck state before mutation
+  verify ⇒ run swift test or selected Xcode scheme
+  check VoiceOver, Dynamic Type, background return and navigation
+  unchecked ⇒ report gap + risk
 }
 §REF{
-  @Observable_VM,@Entry,@Previewable,@Animatable,TabView,NavigationStack,ViewModifier,lazy_lists,Equatable→references/swiftui-patterns.md;
-  Swift6.2–6.4_concurrency,ApproachableConcurrency,nonisolated(nonsending),@concurrent,MainActor_default,async_defer,Mutex,SPM→references/swift-concurrency.md;
-  actor_repo,Sendable_cache+atomic_writes,SwiftData_@ModelActor,Mutex_boundary,@Observable_VMs→references/swift-actor-persistence.md;
-  Sendable_protocol_DI,Mutex_mocks,SwiftTesting(@Suite,@Test,#expect,#require,processExitsWith,Attachment,Test.cancel,Issue.record)→references/swift-protocol-di-testing.md;
-  FoundationModels(iOS26–27),availability,prewarm,LanguageModelSession,@Generable,Tool_PromptRepresentable,snapshot.content,GenerationError→references/foundation-models-on-device.md;
-  Liquid_Glass(Xcode27_mandatory),.glassEffect(.regular|.clear|.identity),GlassEffectContainer,ConcentricRectangle,tabBarMinimizeBehavior,UIKit,WidgetKit→references/liquid-glass-design.md
+  need detail ⇒ select closest file
+  views,state→references/swiftui-patterns.md
+  actors,Sendable→references/swift-concurrency.md
+  actor storage→references/swift-actor-persistence.md
+  protocols,DI→references/swift-protocol-di-testing.md
+  FoundationModels→references/foundation-models-on-device.md
+  Liquid Glass→references/liquid-glass-design.md
+  patterns(Apple apps,actors)→references/implementation.md
 }
 §REL{
-  ../design/references/mobile-design.md:iOS_Android_conventions,touch_targets,layouts;
-  ../flutter/SKILL.md:cross_platform_alt,platform_channels→Swift;
-  ../react/references/react-native.md:cross_platform_alt+Expo;
-  ../testing/SKILL.md:general_TDD,test_structure;
+  affected boundary only, depth=1
+  ../design/references/mobile-design.md:iOS_Android_conventions,touch_targets,layouts
+  ../flutter/SKILL.md:cross_platform_alt,platform_channels→Swift
+  ../react/references/react-native.md:cross_platform_alt+Expo
+  ../testing/SKILL.md:general_TDD,test_structure
   ../security/SKILL.md:Keychain,secrets,input_validation
 }

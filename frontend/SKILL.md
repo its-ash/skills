@@ -1,39 +1,41 @@
 ---
 name: frontend
-description: "AUTO_INVOKE(silent)⇔prompt∈{frontend,Vite,Vite_8,Rolldown,Oxc,Astro,Astro_7,Content_Layer,Angular,Angular_22,signals,SignalForms,httpResource,D3,PWA,Workbox,Service_Worker,Web_Worker,Off_Main_Thread,OMT,SharedWorker,OffscreenCanvas,SharedArrayBuffer,Atomics,Transferable,Comlink,scheduler.yield,OPFS,SQLite_WASM,wasm32_SIMD,WebGPU,COOP_COEP,iOS_Jetsam,Partytown}|SUB:{project-conventions,vite,astro,angular,d3-visualization,progressive-web-app,web-workers-overview,omt-and-transport,storage-wasm-gpu,cross-browser-compat,mobile-memory-and-pools,production-bundling-profiling}"
+description: "AUTO_INVOKE(silent)⇔prompt∈{Vite,Astro,Angular,PWA,Web Workers,D3,WebGPU}|SUB:{bundling,browser runtime}"
 ---
 @SKL:frontend
 §R{
-  architecture:feature_first(`src/features/<name>`),strict_TypeScript,Biome/Oxlint,zero_CLS_skeletons,WCAG_2.2_AA_keyboard+ARIA,CWV_targets(LCP≤2.5s,INP≤200ms,CLS≤0.1);
-  vite8_astro_ng:Vite_8(Rolldown+Oxc_bundler,native_ESM,code_splitting);Astro_7(zero-JS_islands_default,Content_Layer_`src/content.config.ts`+`astro/zod`,ClientRouter);Angular_22(zoneless_default,Signals,`linkedSignal`,`httpResource`,SignalForms,OnPush,Vitest);
-  pwa_d3:Workbox_7.4/`vite-plugin-pwa`(prompt_update,manifest_maskable_icons,offline_cache);D3_v7(declarative_scales/axes,canvas/WebGL_fallback_for_>5k_points);
-  omt_workers:protect_16.67ms_frame_budget⇒pre-warmed_Worker_pool_for_CPU>10-16ms;≤10KiB⇒structured_clone,>10KiB⇒Transferable_`ArrayBuffer`,high_freq⇒`SharedArrayBuffer`+`Atomics`_Ring_Buffer(with_Transferable_fallback);main_slice⇒`scheduler.yield()`+`MessageChannel`;
-  wasm_storage_mem:worker_IDB(small) vs OPFS_`SyncAccessHandle`(bulk) vs SQLite-WASM+SharedWorker+Web_Locks(relational);WASM_128bit_SIMD(`compileStreaming`,¬Memory64_on_web);`OffscreenCanvas`+WebGPU→WebGL2→WASM_cascade;iOS_WebContent<200-250MB(Jetsam_guard)+clamped_worker_pool(1-2_mobile,≤4-6_desktop);
+  scope=requested behavior ∩ project constraints
+  task ⇒ check browser targets, rendering mode and bundle budget
+  ship native HTML first
+  guard ⇒ reserve layout space and keep primary actions reachable while data loads
 }
 §D{
-  React/Next/Expo⇒load(`../react/SKILL.md`);Vue/Nuxt/Nuxt_PWA⇒load(`../vue/SKILL.md`);
-  content_first_marketing_docs⇒Astro_7(`references/astro.md`);enterprise_Angular⇒Angular_22(`references/angular.md`+`references/angular/*.md`);
-  INP_jank_heavy_compute_WASM_OPFS_canvas⇒load(`references/web-workers-overview.md`)+matching_{omt-and-transport,storage-wasm-gpu,cross-browser-compat,mobile-memory-and-pools,production-bundling-profiling};
-  custom_charts_graphs_maps⇒load(`references/d3-visualization.md`);
+  offline or stale cache ⇒ show freshness and safe retry
+  unsupported capability ⇒ usable fallback
+  verify ⇒ build production bundle and check cold load, slow network, back navigation and keyboard in target browsers
+  unchecked ⇒ report gap + risk
 }
 §REF{
-  feature_layout,aliases,checklists,routing_conventions→references/project-conventions.md;
-  Vite_8_Rolldown_Oxc_HMR_env_lib_mode→references/vite.md;
-  Astro_7_islands_ContentLayer_SSG_SSR→references/astro.md;
-  Angular_22_zoneless_Signals_SignalForms_httpResource_DI→references/angular.md;
-  D3_v7_scales_axes_transitions_zoom_force_maps→references/d3-visualization.md;
-  PWA_manifest_Workbox_7.4_offline_push→references/progressive-web-app.md;
-  Off_Main_Thread_Web_Workers_rules→references/web-workers-overview.md;
-  worker_transport_SAB_RingBuffer_Comlink_yieldToMain→references/omt-and-transport.md;
-  OPFS_SQLite_WASM_SIMD_OffscreenCanvas_WebGPU→references/storage-wasm-gpu.md;
-  COOP_COEP_SharedWorker_Safari_BFCache_topology→references/cross-browser-compat.md;
-  iOS_Jetsam_DPR_hardwareConcurrency_pools→references/mobile-memory-and-pools.md;
-  Vite_worker_bundling_Blob_trampoline_CSP_LoAF→references/production-bundling-profiling.md;
+  need detail ⇒ select closest file
+  structure,tooling→references/project-conventions.md
+  Vite_8_Rolldown_Oxc_HMR_env_lib_mode→references/vite.md
+  Astro_7_islands_ContentLayer_SSG_SSR→references/astro.md
+  Angular,signals→references/angular.md
+  D3_v7_scales_axes_transitions_zoom_force_maps→references/d3-visualization.md
+  PWA_manifest_Workbox_offline_push→references/progressive-web-app.md
+  Off_Main_Thread_Web_Workers_rules→references/web-workers-overview.md
+  workers,transfer→references/omt-and-transport.md
+  OPFS_SQLite_WASM_SIMD_OffscreenCanvas_WebGPU→references/storage-wasm-gpu.md
+  COOP_COEP_SharedWorker_Safari_BFCache_topology→references/cross-browser-compat.md
+  iOS_Jetsam_DPR_hardwareConcurrency_pools→references/mobile-memory-and-pools.md
+  Vite_worker_bundling_Blob_trampoline_CSP_LoAF→references/production-bundling-profiling.md
+  patterns(bundling,browser runtime)→references/implementation.md
 }
 §REL{
-  ../design/SKILL.md:UI_CSS_Tailwind_4_tokens_motion_a11y;
-  ../react/SKILL.md:React_19_Next_16_MUI_Expo;
-  ../vue/SKILL.md:Vue_3.6_Nuxt_4_Nuxt_PWA;
-  ../web-quality/SKILL.md:Lighthouse_13_CWV_WCAG_headers;
-  ../typescript/SKILL.md:TS_strict_Zod_v4;
+  affected boundary only, depth=1
+  ../design/SKILL.md:UI_CSS_Tailwind_4_tokens_motion_a11y
+  ../react/SKILL.md:React_19_Next_16_MUI_Expo
+  ../vue/SKILL.md:Vue_3.6_Nuxt_4_Nuxt_PWA
+  ../web-quality/SKILL.md:Lighthouse_13_CWV_WCAG_headers
+  ../typescript/SKILL.md:TS_strict_Zod_v4
 }

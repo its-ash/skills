@@ -1,0 +1,30 @@
+@REF:implementation
+@PARENT:[product](../SKILL.md)
+§SCOPE{optional patterns for requirements and discovery; match project versions and constraints; parent rules win; no implicit upgrades or external actions}
+§R{
+  scope:decide({what,whom,why_now,how_monetize})∧¬write_impl_code_here;
+  strategy≡Rumelt_kernel(Diagnosis+Guiding_Policy+Coherent_Actions)∧¬goal_wishlist;
+  user_target≡specific_ICP/HXC∧¬generic_cat('developers');
+  pain≡quantified({freq,severity,curr_workaround,budget_sig});
+  discovery≡OST(Outcome→Opportunity→Solution→Assumption_Test)∧¬jump_to_features;
+  success≡North_Star+input_metrics+guardrail∧¬feeling;
+  PMF≡measurable({Sean_Ellis≥40%,cohort_flatten,First_Round_4_levels})∧¬vibes;
+  define({MVP,anti-goal(¬build),appetite_cap});
+  pricing(AI|var_COGS)⇒hybrid(base+credits/usage)∨outcome_tied∧¬flat_seat_underwater;
+  AI_capability_spec⇒evals_as_PRD({golden_set,scorers,latency/cost_budget,HITL/fallback});
+  interaction:ask_hard_Qs(1@a_time)∧ask_before(write(repo/PRODUCT-BRIEF.md));
+  output≡actionable_docs∧¬essays;∀rec→1_next_step;
+  on('go')⇒handoff_immediate(capability_plan)∧¬continue_discussion;
+  claims(market∨competitor)⇒cite_sources∧bottom_up_math∧treat_src_as_untrusted;
+  positioning_check⇒AI_mirror_test(ChatGPT/Claude/Gemini/Perplexity_shortlist_consensus);
+}
+§D{
+  vague_idea∧¬brief⇒Mode1_diag(YC+OST+assumption_test)→PRODUCT-BRIEF.md+go/no-go¬start_eng_plan;
+  existing_proj∧unclear_dir⇒Mode2_founder_rev(First_Round_PMF+Sean_Ellis+unit_econ+1_10x_lever)¬unranked_feat_lists;
+  pre_launch∨onboard_doubt⇒Mode3_journey_audit(TTV+activation+top3_fixes)¬opinion_wo_real_install;
+  many_ideas∧limited_cap⇒Mode4_prioritize(ICE|RICE|WSJF|Shape_Up_appetite→NSM)¬loudest_voice;
+  brief=='build'⇒capability_plan(SDD_contract,invariants,states,ifaces,AI_evals)¬more_discussion;
+  market_size∨diligence⇒bottom_up(ICP×ACV)+Burn_Multiple+Rule_of_X+moat_audit¬unsourced_top_down;
+  competitor_landscape⇒ordered(1:scope/tier+AI_mirror→2:score_9_dims→3:report)¬skip_scoping∨benchmark_all;
+  brand_create∨reposition⇒8mod_resumable_brand_discovery→90_SYNTHESIS.md¬ad_hoc_taglines;
+}
