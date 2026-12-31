@@ -26,8 +26,11 @@
   }
 }
 §UX{
-  fitts:finger≈7mm⇒target≥44-48px;
-  thumb_zone:primary_CTA→bottom_center;destructive→top_right(iOS)|top_left(Android);
+  fitts:finger≈7mm⇒target≥44-48px(WCAG_2.5.8_floor=24px,gap≥8px);pad_hit_area_not_glyph(16-24px_SVG_in_44px_btn;never_scale_16px_icon_to_48px);ctrl_h∈{24_compact,32_desk,40_comf,44-48_touch};tbl_row_h∈{24,32,40,48};
+  grid_collapse:compact(<600-640px:4col[1-2_forms],16px_m,8px_g,reflow_320px)|medium(600-1024px:8col,24px_m,16px_g)|expanded(>1024px:12col,32px_m,24px_g);`repeat(n,minmax(0,1fr))`+`overflow-wrap:anywhere`;0_horiz_scroll@320px+200%_zoom(¬`user-scalable=no`/`maximum-scale=1`);non_prop_scale(large_shrinks_faster_than_small);`@media(pointer:coarse)`(44px_ctrls,≥16px_inputs);
+  hover_gest:gate_hover@`@media(hover:hover)and(pointer:fine)`;¬hover_only_actions;drag_physics(momentum_dismiss:`v>~0.11`,rubber_band_damping,ptr_capture,ignore_2nd_touch,WCAG_2.5.7_single-ptr_alt);
+  safe_areas:`env(safe-area-inset-top/right/bottom/left)`_on_all_fixed_bars+full_bleed;
+  thumb_zone:top=read-only|mid=secondary/feeds|bottom=primary_CTA+bottom_tabs(≤5)+drag_bottom_sheets(>centered_modals);destructive→top_right(iOS)|top_left(Android);
   one_handed:¬critical_ctrls@far_top_right(large_phones);
   cog_load:1_task/screen∧¬hover_only∧clear(loading|err_feedback)
 }

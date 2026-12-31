@@ -40,6 +40,9 @@
 }
 §P4:AUDIT{
   lens:Nielsen_10+cognitive_walkthrough(try_right_result?|notice_ctrl?|associate_with_outcome?|see_progress?)∀element_class;
+  cognitive_laws:{Fitts(44-48px_touch,edges,thumb_arc),Hick(limit_choices,1_rec,prog_disc),Jakob(platform_conv,opt-in+return_path),Miller(~4_chunks),Tesler(system_absorbs_bookkeeping:defaults/autofill/inference),Postel(liberal_input_format,strict_output),Doherty(<400ms_flow),Peak-End(remove_worst_friction+clear_completion_receipt),Goal-Gradient(honest_progress,¬fake_bars),Von_Restorff(1_primary_CTA),Aesthetic-Usability(audit_full_task_trace_entry→act→pending→confirm→fail→expiry→return_pre-polish)};
+  wayfinding_ethics:IA=user_mental_model(¬org_chart/DB_schema);breadth>depth;3_Qs(Where_am_I?|Where_can_I_go?|How_go_back?);BAN_dark_patterns:{Roach_Motel(1tap_in/buried_cancel),Confirmshaming/dbl_neg(decline="No thanks"),Privacy_Zuckering(Accept=Reject_prominence,¬bundled_consent)};
+  priority_10_ladder:[1_A11y(CRIT),2_Touch(CRIT),3_Perf(HIGH),4_Style(HIGH),5_Layout_Resp(HIGH),6_Type_Color(MED),7_Anim(MED),8_Forms_Feedback(MED),9_Nav(HIGH),10_Charts_Data(LOW)];
   color_dark:¬color_alone(1.4.1);dark_base#121212-#0F0F0F(¬#000);text_opacity(87%_hi|60%_med|38%_dis);surface_step(+5-8%_lum/elev+rgba(255,255,255,0.08)_hairline);brand_accent_desat(20-40%);color-scheme:light_dark+manual_toggle(persist,¬FOUC);forced-colors⇒system_colors+1px_borders;
   type:web_body/inputs≥16px(1rem);iOS_Body17pt(floor11pt);unitless_line-height(1.5_body,1.1-1.25_head);measure45-75ch;clamp(min,rem+vw,max)¬vw_alone;¬skipped_heading_levels;200%_zoom¬clip(1.4.4);320px_reflow(1.4.10);1.4.12_overrides¬clip;
   buttons:max_1_primary_filled/view∨modal;destructive_separated(visual+spatial);<button>=action,<a>=nav¬div/span_click;label=1-3_word_verb_outcome("Delete project"¬"OK");visible_label⊂accessible_name(2.5.3);7_states:default|hover(@media(hover:hover))|focus-visible(≥2px_perimeter,≥3:1_shift,¬outline:none_without_replacement)|pressed(<100ms)|loading(spinner+fixed_width+block_repeat)|disabled(legible+why)|error;gap≥8px;mobile_primary∈thumb_zone;
@@ -60,6 +63,20 @@
 §P6:REACH_GATE{
   auto_PR(done_for_me):single_step+reversible+100%_deterministic(raw_hex→exact_semantic_token,missing_<label_for>/aria-label,100vh→100dvh,scroll-margin_for_obscured_focus,<16px_input_fix,autocomplete_attr);
   human_approval(done_with_me):∀provisional_sev3-4∨layout/IA_restructure∨nav_change∨modal→drawer∨UX_copy∨dark_palette_tuning∨baseline_update
+}
+§CMDS{
+  director_passes(¬alter_biz_logic/API/state):{
+    `/shape`:plan_UX_task_trace,register,density,layout≺code;
+    `/critique`:score_heuristics+hierarchy,rank_top_fixes;
+    `/audit`:WCAG2.2+APCA+resp+tokens+perf_ranked_P0(block)..P3(polish);
+    `/polish`:optical_align,concentric_r,hover/focus,skeletons,390/1440px_wrap;
+    `/bolder`|`/quieter`|`/distill`:amplify_hier|mute_noise|strip_to_essentials;
+    `/harden`(`break-ui`):inject_80char_unbroken_str/URL,empty_lists,missing_imgs,slow_net,200%_zoom;
+    `/clarify`:tighten_copy,outcome_verbs,inline_errors,empty_states;
+    `/animate`|`/colorize`|`/typeset`|`/layout`:focused_discipline_pass;
+    `/extract`|`/document`:promote_to_3layer_tokens+write/update_`DESIGN.md`
+  };
+  review_table_fmt:`| Before | After | Why |`
 }
 §OUT{
   1_gate_table:pass/fail∀{token_linter,anti_bypass,axe/scanner,WCAG2.2AA+APCA,target/viewport_geometry,visual_regression};

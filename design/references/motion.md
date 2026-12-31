@@ -5,7 +5,8 @@
   freq:100+/d(kbd)=0;10s/d(hover)=subtle∨0;occasional(modal,toast)=std;rare(onboard,ok)=delight;¬anim(kbd);
   why∈{feedback,spatial,state,bridge,explain,delight};¬name⇒¬build;¬move(read_data);
   ease:in/out=ease-out;move=ease-in-out;hover=ease;const=linear;¬ease-in;
-  dur(<300ms):press=100-160ms;tip=125-200ms;drop=150-250ms;modal/drawer=200-400ms;
+  dur(<300ms_UI_ceil,exit<enter):kbd_100+/d=0ms;press=70-160ms(`scale(0.95-0.98)`);hover=100-150ms(`@media(hover:hover)and(pointer:fine)`);tip=125-200ms(`0ms`_adjacent_sibling);drop=150-250ms(`scale(0.9-0.95)+opacity:0`);modal/drawer=200-300ms(`500ms`_sheet);stagger=30-80ms/item;
+  budgets:100ms=instant(suppress_spinner);≤200ms=INP_ceil;400ms=Doherty_Threshold;~1s=geometry_skeleton(`CLS<0.1`);~10s=determinate_%+Cancel;
   tool:CSS_trans>@starting-style>CSS_anim>scroll/ViewTrans>WAAPI>Motion(spring,layout,gesture)
 }
 ```css
@@ -14,8 +15,9 @@
 
 §PAT{6_MECH
   core:anim∈{transform,opacity,clip-path};¬scale(0)⇒scale(0.95)+opacity:0;spring(gesture/interrupt)@live;sym_in/out,orig=trig(¬modal),exit<enter;stag=30-80ms,¬block_in;hover@@media(hover:hover)and(pointer:fine);!:1-sent_why,≤1_marquee/pg;
-  spring:damp=1.0_def;~0.8_post-momentum(flick,drag);move=1.0/0.4,rot=0.8/0.4,drawer=0.8/0.3;`animate(el,{y:0},{type:'spring',bounce:0,duration:0.4})`;
-  gest:v_handoff→spring(v/(tgt-cur)_norm);proj:end=pos+(v/1000)*d/(1-d)(d=0.998)→snap_near;always_interrupt(¬lock,split_XY,blend_v_rev);rubber:(o*dim*0.55)/(dim+0.55*|o|),¬hard_stop;drag:ptr_cap,1_touch,dismiss_v>~0.11;
+  spring:damp=1.0_def;~0.8_post-momentum(flick,drag);subtle_bounce(0.1-0.3)_drag/playful_only(¬elastic_in_std_UI);Apple:`{type:'spring',duration:0.5,bounce:0.2}`;physics:`{type:'spring',mass:1,stiffness:100,damping:10}`;move=1.0/0.4,rot=0.8/0.4,drawer=0.8/0.3;`animate(el,{y:0},{type:'spring',bounce:0,duration:0.4})`;
+  gest:v_handoff→spring(v/(tgt-cur)_norm);proj:end=pos+(v/1000)*d/(1-d)(d=0.998)→snap_near;always_interrupt(¬lock,split_XY,blend_v_rev);rubber:(o*dim*0.55)/(dim+0.55*|o|),¬hard_stop;drag:ptr_cap,1_touch(ignore_2nd_ptr),dismiss_v>~0.11,WCAG_2.5.7_single-ptr_alt;
+  clip_blur:blur_crossfade(`filter:blur(2px)`,strict_<20px_Safari_perf);hold_del(`clip-path:inset(0 100% 0 0)→inset(0)`_2s_lin_in/200ms_out);seamless_tabs(dup_DOM+animate_`clip-path`);scroll_img_reveal(`clip-path:inset(0 0 100% 0)→inset(0)`);
   mat:backdrop-filter_over_scroll;¬light-glass/light-glass;boost_txt_ctr;anim(blur+scale)_sync;solid_if_prefers-reduced-transparency
 }
 
