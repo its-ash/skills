@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agent Skills | Skills, agents and commands for coding assistants</title>
 <meta name="description" content="Search open-source skills, specialist agents and slash commands for Claude Code, GitHub Copilot, Gemini CLI, Codex and Zed.">
 <meta property="og:url" content="https://skills.itsash.in/">
@@ -18,83 +18,112 @@ try {
 <script defer src="library.js"></script>
 </head>
 <body>
+<a class="skip" href="#catalog">Skip to catalog</a>
 <header>
   <div class="wrap row">
-    <a class="brand" href="./"><img src="favicon.svg" width="32" height="32" alt="">Skills</a>
+    <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt=""><span>Skills</span></a>
     <nav aria-label="Main">
-      <a href="https://github.com/its-ash/skills" aria-label="GitHub repository"><svg><use href="#i-github"/></svg><span>GitHub</span></a>
-      <button id="theme" aria-label="Toggle dark mode"><svg><use href="#i-moon"/></svg></button>
-      <button class="primary" id="install"><svg><use href="#i-terminal"/></svg>Install<span> skills</span></button>
+      <a class="ghost" href="https://github.com/its-ash/skills" aria-label="GitHub repository"><svg><use href="#i-github"/></svg><span>GitHub</span></a>
+      <button class="ghost icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle theme"><svg><use href="#i-moon"/></svg></button>
+      <button class="secondary" id="install-nav"><svg><use href="#i-terminal"/></svg><span>Install</span></button>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <section class="hero" aria-labelledby="title">
-    <div>
+    <div class="hero-copy">
       <h1 id="title">Agent Skills<span>.</span></h1>
-      <p>Open-source skills, agents, and slash commands that give your coding assistant specialized knowledge.</p>
-      <ul aria-label="Supported tools">
-        <li><svg><use href="#i-claude"/></svg><span>Claude<span> Code</span></span></li>
-        <li><svg><use href="#i-copilot"/></svg>Copilot</li>
-        <li><svg><use href="#i-codex"/></svg>Codex</li>
-        <li><svg><use href="#i-gemini"/></svg><span>Gemini<span> CLI</span></span></li>
-        <li><svg><use href="#i-zed"/></svg>Zed</li>
-      </ul>
+      <p class="lead">Open-source skills, specialist agents, and slash commands that give your coding assistant deep domain expertise.</p>
+      <div class="hero-actions">
+        <button class="primary" id="install"><svg><use href="#i-terminal"/></svg>Install skills</button>
+        <div class="quick-cmd">
+          <code id="quick-code">git clone https://github.com/its-ash/skills.git ~/skills &amp;&amp; cd ~/skills &amp;&amp; ./setup.sh --overwrite</code>
+          <button class="ghost icon-btn" id="quick-copy" aria-label="Copy install command" title="Copy install command"><svg><use href="#i-copy"/></svg></button>
+        </div>
+      </div>
+      <div class="tools-row">
+        <span class="tools-label">Works with</span>
+        <ul class="tools" aria-label="Supported tools">
+          <li><svg><use href="#i-claude"/></svg><span>Claude<span> Code</span></span></li>
+          <li><svg><use href="#i-copilot"/></svg>Copilot</li>
+          <li><svg><use href="#i-codex"/></svg>Codex</li>
+          <li><svg><use href="#i-gemini"/></svg><span>Gemini<span> CLI</span></span></li>
+          <li><svg><use href="#i-zed"/></svg>Zed</li>
+        </ul>
+      </div>
     </div>
-    <div class="art"><img src="workstation.svg" alt="" width="432" height="228"></div>
+    <div class="art" aria-hidden="true">
+      <div class="art-frame">
+        <img src="workstation.svg" alt="" width="432" height="228" fetchpriority="high">
+      </div>
+    </div>
   </section>
   <section id="catalog" aria-label="Library">
     <div class="toolbar">
       <div class="segment" id="kinds" role="group" aria-label="Resource type">
-        <button data-kind="skill" aria-pressed="true">Skills <span></span></button>
-        <button data-kind="agent" aria-pressed="false">Agents <span></span></button>
-        <button data-kind="command" aria-pressed="false">Commands <span></span></button>
+        <button data-kind="skill" aria-pressed="true">Skills <span class="num"></span></button>
+        <button data-kind="agent" aria-pressed="false">Agents <span class="num"></span></button>
+        <button data-kind="command" aria-pressed="false">Commands <span class="num"></span></button>
       </div>
       <label class="search">
         <svg><use href="#i-search"/></svg>
-        <input id="query" type="search" aria-label="Search library" aria-keyshortcuts="/" placeholder="Search skills…">
-        <kbd>/</kbd>
+        <input id="query" type="search" aria-label="Search library" aria-keyshortcuts="/" placeholder="Search skills…" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
       </label>
       <label class="filter">
         <select id="category" aria-label="Category"><option value="">All categories</option></select>
-        <svg><use href="#i-chevron-down"/></svg>
+        <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </label>
       <div class="segment" id="views" role="group" aria-label="Layout">
-        <button aria-label="Grid view" aria-pressed="true"><svg><use href="#i-layout-grid"/></svg></button>
-        <button aria-label="List view" aria-pressed="false"><svg><use href="#i-list"/></svg></button>
+        <button aria-label="Grid view" title="Grid view" aria-pressed="true"><svg><use href="#i-layout-grid"/></svg></button>
+        <button aria-label="List view" title="List view" aria-pressed="false"><svg><use href="#i-list"/></svg></button>
       </div>
+    </div>
+    <div class="meta-bar">
+      <p class="meta-count num" id="meta-count" aria-hidden="true"></p>
+      <button class="ghost meta-clear" id="meta-clear" hidden>Clear filters</button>
     </div>
     <p class="sr" role="status" id="status"></p>
     <div id="results"></div>
     <div id="empty" hidden>
+      <span class="empty-icon" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
       <h2>No matches found</h2>
-      <p>Try another keyword or category.</p>
+      <p>Try a different keyword or reset the active category filter.</p>
       <button class="primary" id="clear">Clear filters</button>
     </div>
     <noscript>Enable JavaScript to search the library or <a href="https://github.com/its-ash/skills">browse on GitHub</a>.</noscript>
   </section>
 </main>
-<footer class="wrap row"><a href="https://github.com/its-ash">its-ash / skills</a><a href="#title">Back to top ↑</a></footer>
+<footer class="wrap row">
+  <a class="ghost" href="https://github.com/its-ash/skills">its-ash / skills</a>
+  <a class="ghost" href="#title">Back to top ↑</a>
+</footer>
 <template id="card">
   <button class="card" aria-haspopup="dialog">
-    <span class="tile"><svg><use/></svg></span>
-    <strong></strong>
+    <span class="tile" aria-hidden="true"><svg><use/></svg></span>
+    <strong class="card-title"></strong>
     <span class="summary"></span>
     <span class="tag"></span>
-    <svg class="arrow"><use href="#i-arrow-up-right"/></svg>
+    <svg class="arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
   </button>
 </template>
 <dialog id="detail" aria-labelledby="name" closedby="any">
-  <form method="dialog"><button aria-label="Close"><svg><use href="#i-x"/></svg></button></form>
-  <span class="tag"></span>
+  <div class="dialog-head">
+    <span class="tag"></span>
+    <form method="dialog"><button class="ghost icon-btn" aria-label="Close"><svg><use href="#i-x"/></svg></button></form>
+  </div>
   <h2 id="name"></h2>
   <p id="description"></p>
   <div id="metadata"></div>
-  <a class="primary" id="source">View on GitHub <svg><use href="#i-arrow-up-right"/></svg></a>
+  <div class="dialog-foot">
+    <a class="primary" id="source" target="_blank" rel="noopener">View on GitHub <svg><use href="#i-arrow-up-right"/></svg></a>
+  </div>
 </dialog>
 <dialog id="setup" aria-labelledby="setup-title" closedby="any">
-  <form method="dialog"><button aria-label="Close"><svg><use href="#i-x"/></svg></button></form>
-  <h2 id="setup-title">Install skills</h2>
+  <div class="dialog-head">
+    <h2 id="setup-title">Install skills</h2>
+    <form method="dialog"><button class="ghost icon-btn" aria-label="Close"><svg><use href="#i-x"/></svg></button></form>
+  </div>
   <p>Run this in a terminal with Git and Bash. Setup links the collection to your coding tools and replaces matching files and global instructions. Back up custom settings first.</p>
   <div class="segment" id="methods" role="group" aria-label="Setup task">
     <button aria-pressed="true">Install</button>
@@ -102,8 +131,10 @@ try {
     <button aria-pressed="false">Check links</button>
   </div>
   <pre><code id="command"></code></pre>
-  <button class="primary" id="copy"><svg><use href="#i-copy"/></svg><span aria-live="polite">Copy command</span></button>
-  <p><a href="https://github.com/its-ash/skills/blob/main/setup.sh">Review setup.sh</a></p>
+  <div class="dialog-foot">
+    <button class="primary" id="copy"><svg><use href="#i-copy"/></svg><span aria-live="polite">Copy command</span></button>
+    <a class="ghost" href="https://github.com/its-ash/skills/blob/main/setup.sh" target="_blank" rel="noopener">Review setup.sh <svg><use href="#i-arrow-up-right"/></svg></a>
+  </div>
 </dialog>
 <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-moon" viewBox="0 0 24 24">

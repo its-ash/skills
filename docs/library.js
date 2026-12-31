@@ -107,7 +107,7 @@ function render() {
     const card = $('#card').content.firstElementChild.cloneNode(true)
     card.querySelector('use').setAttribute('href','#i-'+item.icon)
     card.style.setProperty('--h',item.hue)
-    card.querySelector('strong').textContent = item.label
+    card.querySelector('.card-title').textContent = item.label
     card.querySelector('.summary').textContent = item.summary
     card.querySelector('.tag').textContent = categories[item.cat]
     card.onclick = () => showItem(item)
@@ -115,7 +115,11 @@ function render() {
   })
   results.replaceChildren(...cards)
   $('#empty').hidden = items.length > 0
-  $('#status').textContent = items.length+' '+kind+(items.length === 1 ? '' : 's')+' found'
+  const countText = items.length+' '+kind+(items.length === 1 ? '' : 's')
+  $('#status').textContent = countText+' found'
+  const filtered = Boolean(query.value.trim() || category.value)
+  $('#meta-count').textContent = filtered ? countText+' matching' : countText
+  $('#meta-clear').hidden = !filtered
 }
 function showItem(item) {
   $('#detail .tag').textContent = categories[item.cat]
@@ -127,7 +131,7 @@ function showItem(item) {
   for (const [label,value] of [
     ['File',item.path],['Usage',item.usage],
     ['Triggers',item.auto && item.triggers?.replaceAll('_',' ')],
-    ['References',item.subs?.join(', ')],['Related',item.related?.join(', ')]
+    ['References',item.subs?.join(', ')]
   ]) {
     if (!value) continue
     const title = document.createElement('h3')
@@ -136,7 +140,29 @@ function showItem(item) {
     content.textContent = value
     metadata.append(title,content)
   }
-  detail.showModal()
+  if (item.related?.length) {
+    const title = document.createElement('h3')
+    title.textContent = 'Related'
+    const chips = document.createElement('div')
+    chips.className = 'chip-list'
+    for (const relName of item.related) {
+      const target = catalog.find(x => x.name === relName && x.kind === 'skill')
+      if (target) {
+        const btn = document.createElement('button')
+        btn.className = 'chip'
+        btn.textContent = target.label
+        btn.onclick = () => showItem(target)
+        chips.append(btn)
+      } else {
+        const span = document.createElement('span')
+        span.className = 'chip'
+        span.textContent = relName
+        chips.append(span)
+      }
+    }
+    metadata.append(title,chips)
+  }
+  if (!detail.open) detail.showModal()
   detail.scrollTop = 0
 }
 for (const [key,label] of Object.entries(categories)) category.add(new Option(label,key))
@@ -150,11 +176,12 @@ segment('#kinds', (_,button) => {
 })
 segment('#views', index => results.classList.toggle('list',index === 1))
 query.oninput = category.onchange = render
-$('#clear').onclick = () => {
+const resetFilters = () => {
   query.value = category.value = ''
   render()
   query.focus()
 }
+$('#clear').onclick = $('#meta-clear').onclick = resetFilters
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey &&
       !detail.open && !setup.open && event.target !== query) {
@@ -182,26 +209,44 @@ const commands = [
   'cd ~/skills && ./setup.sh --status'
 ]
 const copyLabel = $('#copy span')
+const copyIcon = $('#copy use')
 const command = $('#command')
 segment('#methods', index => {
   command.textContent = commands[index]
   copyLabel.textContent = 'Copy command'
+  copyIcon.setAttribute('href','#i-copy')
 })
-$('#install').onclick = () => {
+const openSetup = () => {
   $('#methods button').click()
   setup.showModal()
 }
+$('#install').onclick = $('#install-nav').onclick = openSetup
 $('#copy').onclick = async () => {
   const value = command.textContent
   try {
     await navigator.clipboard.writeText(value)
-    if (value === command.textContent) copyLabel.textContent = 'Copied'
+    if (value === command.textContent) {
+      copyLabel.textContent = 'Copied'
+      copyIcon.setAttribute('href','#i-check')
+    }
   } catch {
     const range = document.createRange()
     range.selectNodeContents(command)
     getSelection().removeAllRanges()
     getSelection().addRange(range)
     copyLabel.textContent = 'Use your device’s Copy action'
+  }
+}
+let quickTimer
+$('#quick-copy').onclick = async () => {
+  const useEl = $('#quick-copy use')
+  try {
+    await navigator.clipboard.writeText(commands[0])
+    useEl.setAttribute('href','#i-check')
+    clearTimeout(quickTimer)
+    quickTimer = setTimeout(() => useEl.setAttribute('href','#i-copy'), 1800)
+  } catch {
+    openSetup()
   }
 }
 updateTheme()
